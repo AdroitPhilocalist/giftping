@@ -21,7 +21,7 @@ export default async function ShopByTypePage() {
         {topLevel.map((t, i) => (
           <Reveal key={t.id} delay={(i % 3) * 70} className="h-full">
             {/* type-<slug> artwork: drop type-jewellery.png into ui-references/batch-1/ + `npm run images:sync` and the card becomes a photo card on its own (see ProductTypeCard) */}
-            <ProductTypeCard productType={t} subcategories={types.filter((c) => c.parent_id === t.id).map((c) => c.name)} image={siteImage(`type-${t.slug}`, theme.id)} />
+            <ProductTypeCard productType={t} image={siteImage(`type-${t.slug}`, theme.id)} />
           </Reveal>
         ))}
       </div>

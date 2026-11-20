@@ -32,9 +32,28 @@ export default function AboutPage() {
       <PageHero eyebrow="About GiftPing" title={<>Gifts that feel <span className="accent-word">chosen.</span></>} subtitle="GiftPing is a gifting mall for India — independent boutiques, our own Originals, and a diary that helps you remember the moments that matter.">
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" asChild><Link href="/mall">Explore the Mall <ArrowRight className="h-4 w-4" /></Link></Button>
-          <Button size="lg" variant="outline" asChild><Link href="/vendor/register">Open a boutique</Link></Button>
         </div>
       </PageHero>
+
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-card border border-brand-dark/[0.06] bg-gradient-to-br from-brand-surface to-brand-accent/60 shadow-card">
+            <div className="relative grid items-center gap-5 px-8 py-10 sm:px-12 md:grid-cols-[auto_1fr_auto]">
+              <Store className="float-slow w-20 sm:w-24 text-brand-secondary-dark" />
+              <div>
+                <h2 className="font-heading text-xl leading-tight text-brand-dark sm:text-2xl">Open a boutique on GiftPing</h2>
+                <p className="mt-1.5 max-w-xl text-sm text-brand-dark/70 sm:text-base">
+                  Sell your own products on GiftPing. Set up your shopfront, list your products, and reach
+                  customers looking for thoughtful, celebratory gifts.
+                </p>
+              </div>
+              <Button size="lg" asChild>
+                <Link href="/vendor/register">Open a boutique <ArrowRight className="h-4 w-4" /></Link>
+              </Button>
+            </div>
+          </div>
+        </Reveal>
+      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">

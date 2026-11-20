@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Grid2x2, Heart, Home, User } from "lucide-react";
 import { BasketIcon } from "@/components/art/BasketIcon";
+import { Logo } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils/cn";
 
 const TABS = [
@@ -19,6 +20,10 @@ export function MobileTabBar({ cartCount, wishlistCount }: { cartCount: number; 
   const pathname = usePathname();
   return (
     <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-dark/[0.08] bg-brand-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden">
+      <div className="mx-auto flex items-center gap-2 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.3em] text-brand-dark/60">
+        <Logo className="h-6 w-6 shrink-0" tone="dark" />
+        <span className="font-heading text-sm">GiftPing Mall</span>
+      </div>
       <ul className="grid grid-cols-5">
         {TABS.map(({ label, href, icon: Icon }) => {
           const current = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

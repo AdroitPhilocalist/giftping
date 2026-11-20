@@ -3,7 +3,7 @@ import { getActiveTheme } from "@/lib/theme/active";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Gift, ShieldCheck, Sparkles, Store, Star, Heart } from "lucide-react";
+import { ArrowRight, Gift, ShieldCheck, Sparkles, Store, Star, Heart } from "lucide-react";
 import { VendorHero, type VendorFeature } from "@/components/shop/VendorHero";
 import { VendorFeatureGrid } from "@/components/shop/VendorFeatureGrid";
 import { ProductGrid } from "@/components/shop/ProductGrid";
@@ -110,6 +110,21 @@ export default async function VendorStorefrontPage({
 
             {vendor.description ? (
               <p className="mt-4 text-sm leading-relaxed text-brand-dark/70">{vendor.description}</p>
+            ) : null}
+
+            {!user || user.role !== "vendor" ? (
+              <div className="mt-6 flex items-center gap-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-4">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-secondary text-brand-on-secondary shadow-card">
+                  <Store className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark/50">Want to sell here too?</p>
+                  <p className="font-heading text-base text-brand-dark">Open your own boutique</p>
+                </div>
+                <Link href="/vendor/register" className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary-dark hover:text-brand-secondary">
+                  Apply <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+              </div>
             ) : null}
           </div>
 

@@ -39,7 +39,6 @@ export function CategoryCard({ category, image }: { category: { slug: string; na
           <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.5} aria-hidden="true" />
         </span>
         <h2 className="relative mt-auto pt-3 font-heading text-lg leading-snug sm:pt-0 sm:text-2xl">{category.name}</h2>
-        {category.description ? <p className="relative mt-1 hidden line-clamp-2 text-sm text-brand-on-primary/75 sm:block">{category.description}</p> : null}
         <p className="relative mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary sm:mt-3 sm:text-sm">
           Explore <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
         </p>
@@ -59,7 +58,6 @@ export function CategoryCard({ category, image }: { category: { slug: string; na
         <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.5} aria-hidden="true" />
       </span>
       <h2 className="relative mt-3 font-heading text-lg leading-snug text-brand-dark sm:mt-5 sm:text-2xl">{category.name}</h2>
-      {category.description ? <p className="relative mt-1 hidden line-clamp-2 text-sm text-brand-dark/65 sm:block">{category.description}</p> : null}
       <p className="relative mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-brand-secondary-dark sm:pt-4 sm:text-sm">
         Explore <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
       </p>

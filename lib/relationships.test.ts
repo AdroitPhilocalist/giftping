@@ -15,7 +15,7 @@ describe("relationships", () => {
     }
   });
   it("looks up by slug", () => {
-    expect(getRelationship("kids")?.title).toBe("For Little Ones");
+    expect(getRelationship("kids")?.title).toBe("Little Ones");
     expect(getRelationship("nobody")).toBeUndefined();
   });
 });

@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Gift, RotateCcw, ShieldCheck, Star, Store, Truck } from "lucide-react";
+import { ArrowRight, ChevronRight, Gift, RotateCcw, ShieldCheck, Star, Store, Truck } from "lucide-react";
 import { DiaryBand } from "@/components/home/DiaryBand";
+import { ShopEntrance } from "@/components/motion/ShopEntrance";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { PersonalizationPreviewProvider } from "@/components/shop/PersonalizationPreview";
 import { ProductGallery } from "@/components/shop/ProductGallery";
@@ -184,8 +185,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       {/* Google rich results (E12): price/rating/stock on the product, and the breadcrumb trail this page already shows — see lib/seo/structured-data.ts. */}
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(productSchema) }} />
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
-      <div className="mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-brand-dark/55">
+      <ShopEntrance shopName={product.vendor?.business_name ?? "The Boutique"} shopLogo={product.vendor?.logo_url ?? null}>
+        <div className="mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-brand-dark/55">
           <Link href="/" className="hover:text-brand-dark hover:underline">Home</Link>
           {product.category ? (
             <>
@@ -251,6 +253,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <ChevronRight className="h-4 w-4 shrink-0 text-brand-dark/40 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             ) : null}
+
+            {!product.is_in_house && product.vendor && (
+              <div className="mt-6 flex items-center gap-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-4">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-secondary text-brand-on-secondary shadow-card">
+                  <Store className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark/50">Want to sell here?</p>
+                  <p className="font-heading text-base text-brand-dark">Open your own boutique</p>
+                </div>
+                <Link href="/vendor/register" className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary-dark hover:text-brand-secondary">
+                  Apply <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
         </PersonalizationPreviewProvider>
@@ -280,7 +297,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </section>
       ) : null}
 
-      <DiaryBand />
+        <DiaryBand />
+      </ShopEntrance>
     </div>
   );
 }

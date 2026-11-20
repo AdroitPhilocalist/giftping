@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Bird } from "lucide-react";
+import { ArrowRight, Bird } from "lucide-react";
+import { cn } from "@/lib/utils/cn";
 import { Jaali } from "@/components/ornaments/Jaali";
 import { Logo } from "@/components/layout/Logo";
 import { RobinCursorToggle } from "@/components/layout/RobinCursorToggle";
@@ -57,8 +58,22 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-brand-on-primary/75 transition-colors duration-300 hover:text-brand-on-primary">
-                      {link.label}
+                    <Link
+                      href={link.href}
+                      className={cn(
+                        "transition-colors duration-300",
+                        link.label === "Become a Vendor"
+                          ? "flex items-center gap-1.5 rounded-full bg-brand-secondary px-4 py-2 text-brand-on-secondary font-medium shadow-md hover:bg-brand-secondary-dark hover:-translate-y-px hover:shadow-lg hover:shadow-[0_0_20px_color-mix(in_srgb,var(--gp-copper)_50%,transparent)]"
+                          : "text-sm text-brand-on-primary/75 hover:text-brand-on-primary"
+                      )}
+                    >
+                      {link.label === "Become a Vendor" ? (
+                        <>
+                          Become a Vendor <ArrowRight className="h-3 w-3" />
+                        </>
+                      ) : (
+                        link.label
+                      )}
                     </Link>
                   </li>
                 ))}

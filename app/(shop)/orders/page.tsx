@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, PackageOpen } from "lucide-react";
+import { ArrowRight, ChevronRight, PackageOpen } from "lucide-react";
 import { Robin } from "@/components/art/Robin";
 import { ProductImage } from "@/components/shop/ProductImage";
 import { Pagination } from "@/components/shop/Pagination";
@@ -95,6 +95,23 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </ul>
       )}
       <Pagination page={page} totalPages={totalPages} buildHref={(p) => `/orders${p > 1 ? `?page=${p}` : ""}`} />
+
+      {orders.length > 0 && (
+        <section className="mt-16 relative overflow-hidden rounded-card border border-brand-dark/[0.06] bg-gradient-to-br from-brand-surface to-brand-accent/60 shadow-card">
+          <div className="relative grid items-center gap-6 px-8 py-10 sm:px-12 md:grid-cols-[auto_1fr_auto]">
+            <Robin pose="search" className="float-slow w-20 sm:w-24" title="The GiftPing robin" />
+            <div>
+              <h2 className="font-heading text-xl leading-tight text-brand-dark sm:text-2xl">Sell what you love</h2>
+              <p className="mt-1.5 max-w-xl text-sm text-brand-dark/70 sm:text-base">
+                Already shopping here? Open your own boutique and start selling on GiftPing.
+              </p>
+            </div>
+            <Button size="lg" asChild>
+              <Link href="/vendor/register">Open a boutique <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
