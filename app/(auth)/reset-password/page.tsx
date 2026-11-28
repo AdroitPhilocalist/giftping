@@ -14,7 +14,7 @@ export default function ResetPasswordPage() {
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Reset your password</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">
+      <p className="mt-1 text-sm text-brand-muted">
         Enter your email and we&apos;ll send you a link to reset it.
       </p>
 
@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
         </form>
       )}
 
-      <p className="mt-6 text-center text-sm text-brand-dark/60">
+      <p className="mt-6 text-center text-sm text-brand-muted">
         <Link href="/sign-in" className="font-medium text-brand-primary hover:underline">
           Back to sign in
         </Link>

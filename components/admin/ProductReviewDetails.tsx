@@ -1,6 +1,11 @@
-import { Image as ImageIcon } from "lucide-react";
+"use client";
+
+import { Eye, Image as ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { ProductImage } from "@/components/shop/ProductImage";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
 import {
   describeEngraving,
   diffProductSnapshots,
@@ -37,12 +42,49 @@ export function ProductReviewDetails({
   current: ProductSnapshot | null;
   everApproved: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const summary = summariseProductReview(history);
+  const after = current ?? summary?.after ?? null;
+
+  const status = !everApproved
+    ? "New listing"
+    : summary
+      ? `${plural(summary.editCount, "save")} since its last approval`
+      : "Listing resubmitted for review";
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-dark/10 bg-brand-light/55 px-3 py-2.5">
+      <div>
+        <p className="text-sm font-medium text-brand-dark">{status}</p>
+        <p className="text-xs text-brand-muted">
+          {after ? "Review the complete listing, photos, variants and any before/after changes." : "Open the submission to see the captured review record."}
+        </p>
+      </div>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+        <Eye className="h-4 w-4" aria-hidden="true" /> View details
+      </Button>
+      <Modal open={open} onOpenChange={setOpen} title="Product review" description={status} className="max-h-[calc(100vh-2rem)] max-w-4xl overflow-y-auto">
+        <ProductReviewContent history={history} current={current} everApproved={everApproved} />
+      </Modal>
+    </div>
+  );
+}
+
+function ProductReviewContent({
+  history,
+  current,
+  everApproved,
+}: {
+  history: ProductReviewAuditRow[];
+  current: ProductSnapshot | null;
+  everApproved: boolean;
+}) {
   const summary = summariseProductReview(history);
   const after = current ?? summary?.after ?? null;
 
   if (!after) {
     return (
-      <p className="mt-3 rounded-xl border border-dashed border-brand-dark/15 bg-brand-light/50 p-3 text-xs text-brand-dark/55">
+      <p className="mt-3 rounded-xl border border-dashed border-brand-dark/15 bg-brand-light/50 p-3 text-xs text-brand-muted">
         No change details were captured for this submission.
       </p>
     );
@@ -52,12 +94,12 @@ export function ProductReviewDetails({
     return (
       <section className="mt-4 rounded-xl border border-brand-dark/10 bg-brand-light/50 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-dark/45">New product submission</h3>
-          <p className="text-xs text-brand-dark/50">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-muted">New product submission</h3>
+          <p className="text-xs text-brand-muted">
             {summary ? `${plural(summary.editCount, "save")} · latest ${formatDate(summary.latestChangedAt)}` : "First submission"}
           </p>
         </div>
-        <p className="mt-1 text-xs text-brand-dark/55">There is no previously approved version to compare against.</p>
+        <p className="mt-1 text-xs text-brand-muted">There is no previously approved version to compare against.</p>
         <SnapshotDetails snapshot={after} />
       </section>
     );
@@ -67,8 +109,8 @@ export function ProductReviewDetails({
     return (
       <section className="mt-4 rounded-xl border border-brand-dark/10 bg-brand-light/50 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-dark/45">Current listing</h3>
-          <p className="text-xs text-brand-dark/50">No before/after snapshot was captured for this edit — showing the current listing</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-muted">Current listing</h3>
+          <p className="text-xs text-brand-muted">No before/after snapshot was captured for this edit — showing the current listing</p>
         </div>
         <SnapshotDetails snapshot={after} />
       </section>
@@ -79,15 +121,15 @@ export function ProductReviewDetails({
   return (
     <section className="mt-4 rounded-xl border border-brand-dark/10 bg-brand-light/50 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-dark/45">Changes since the last approval</h3>
-        <p className="text-xs text-brand-dark/50">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-muted">Changes since the last approval</h3>
+        <p className="text-xs text-brand-muted">
           {plural(summary.editCount, "save")} · latest {formatDate(summary.latestChangedAt)}
         </p>
       </div>
       {diff.hasChanges ? (
         <DiffView diff={diff} />
       ) : (
-        <p className="mt-3 rounded-lg border border-dashed border-brand-dark/15 p-3 text-sm text-brand-dark/60">
+        <p className="mt-3 rounded-lg border border-dashed border-brand-dark/15 p-3 text-sm text-brand-muted">
           No content changes — the vendor resubmitted this listing for review.
         </p>
       )}
@@ -123,9 +165,9 @@ function DiffView({ diff }: { diff: ProductDiff }) {
           <ul className="space-y-2">
             {diff.attributes.map((attribute) => (
               <li key={attribute.id} className="grid gap-1 text-sm sm:grid-cols-[150px_1fr] sm:gap-3">
-                <span className="text-xs font-medium text-brand-dark/50">{attribute.label}</span>
+                <span className="text-xs font-medium text-brand-muted">{attribute.label}</span>
                 <p className="break-words text-brand-dark/80">
-                  <span className="text-brand-dark/40 line-through">{attribute.before}</span>
+                  <span className="text-brand-muted line-through">{attribute.before}</span>
                   <span className="mx-2 text-brand-dark/30">→</span>
                   <span className="font-medium text-brand-dark">{attribute.after}</span>
                 </p>
@@ -151,7 +193,7 @@ function DiffView({ diff }: { diff: ProductDiff }) {
 function DiffGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-brand-dark/40">{title}</h4>
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{title}</h4>
       <div className="mt-2">{children}</div>
     </div>
   );
@@ -161,16 +203,16 @@ function FieldDiff({ field }: { field: ProductFieldChange }) {
   if (field.multiline) {
     return (
       <div>
-        <p className="text-xs font-medium text-brand-dark/55">{field.label}</p>
+        <p className="text-xs font-medium text-brand-muted">{field.label}</p>
         <div className="mt-1 grid gap-2 sm:grid-cols-2">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-red-700/60">Before</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-red-700">Before</p>
             <p className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-red-200/70 bg-red-50 p-2 text-xs text-red-800">
               {field.before}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-primary/70">After</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">After</p>
             <p className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-brand-primary/20 bg-brand-primary/10 p-2 text-xs text-brand-dark">
               {field.after}
             </p>
@@ -182,9 +224,9 @@ function FieldDiff({ field }: { field: ProductFieldChange }) {
 
   return (
     <div className="grid gap-1 text-sm sm:grid-cols-[150px_1fr] sm:gap-3">
-      <span className="text-xs font-medium text-brand-dark/50">{field.label}</span>
+      <span className="text-xs font-medium text-brand-muted">{field.label}</span>
       <p className="break-words text-brand-dark/80">
-        <span className="text-brand-dark/40 line-through">{field.before}</span>
+        <span className="text-brand-muted line-through">{field.before}</span>
         <span className="mx-2 text-brand-dark/30">→</span>
         <span className="font-medium text-brand-dark">{field.after}</span>
       </p>
@@ -205,7 +247,7 @@ function VariantDiff({ change }: { change: ProductVariantChange }) {
     <li className="rounded-lg border border-brand-dark/10 bg-brand-surface/70 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium text-brand-dark">{change.label}</p>
-        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${badge}`}>{label}</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${badge}`}>{label}</span>
       </div>
       {change.kind === "changed" ? (
         <div className="mt-2 space-y-2">
@@ -222,7 +264,7 @@ function VariantDiff({ change }: { change: ProductVariantChange }) {
 
 function VariantSummary({ variant }: { variant: ProductVariantSnapshot }) {
   return (
-    <p className="mt-1 text-xs text-brand-dark/55">
+    <p className="mt-1 text-xs text-brand-muted">
       {formatCurrency(variant.priceAdjustment)} price adjustment · {plural(variant.stockQuantity, "unit")} in stock
     </p>
   );
@@ -244,7 +286,7 @@ function ImageDiff({ change }: { change: ProductImageChange }) {
           <ImageIcon className="h-6 w-6" aria-hidden="true" />
         </div>
       )}
-      <span className="mt-1 block text-[10px] font-medium text-brand-dark/50">{change.label}</span>
+      <span className="mt-1 block text-xs font-medium text-brand-muted">{change.label}</span>
     </li>
   );
 }
@@ -271,7 +313,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {rows.map(([label, value]) => (
           <div key={label} className="grid grid-cols-[110px_1fr] gap-2">
-            <dt className="text-brand-dark/50">{label}</dt>
+            <dt className="text-brand-muted">{label}</dt>
             <dd className="break-words text-brand-dark/80">{value}</dd>
           </div>
         ))}
@@ -282,7 +324,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
 
       <SnapshotGroup title={`Variants (${snapshot.variants.length})`}>
         {snapshot.variants.length === 0 ? (
-          <p className="text-xs text-brand-dark/50">No variants.</p>
+          <p className="text-xs text-brand-muted">No variants.</p>
         ) : (
           <ul className="space-y-1.5">
             {snapshot.variants.map((variant) => (
@@ -290,7 +332,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
                 <p className="text-sm font-medium text-brand-dark">
                   {variant.name}: {variant.value}
                 </p>
-                <p className="text-xs text-brand-dark/55">
+                <p className="text-xs text-brand-muted">
                   {formatCurrency(variant.priceAdjustment)} price adjustment · {plural(variant.stockQuantity, "unit")} in stock
                 </p>
               </li>
@@ -301,12 +343,12 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
 
       <SnapshotGroup title="Specifications">
         {snapshot.attributes.length === 0 ? (
-          <p className="text-xs text-brand-dark/50">No specifications.</p>
+          <p className="text-xs text-brand-muted">No specifications.</p>
         ) : (
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             {snapshot.attributes.map((attribute) => (
               <div key={attribute.id} className="grid grid-cols-[110px_1fr] gap-2">
-                <dt className="text-brand-dark/50">{attribute.label}</dt>
+                <dt className="text-brand-muted">{attribute.label}</dt>
                 <dd className="break-words text-brand-dark/80">{attribute.values.join(", ")}</dd>
               </div>
             ))}
@@ -316,7 +358,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
 
       <SnapshotGroup title={`Photos (${snapshot.images.length})`}>
         {snapshot.images.length === 0 ? (
-          <p className="text-xs text-brand-dark/50">No photos.</p>
+          <p className="text-xs text-brand-muted">No photos.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {snapshot.images.map((image) => (
@@ -328,7 +370,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
                   sizes="96px"
                 />
                 {image.isPrimary ? (
-                  <span className="absolute left-1 top-1 rounded-full bg-brand-secondary px-1.5 py-0.5 text-[9px] font-semibold text-brand-dark">
+                  <span className="absolute left-1 top-1 rounded-full bg-brand-secondary px-1.5 py-0.5 text-xs font-semibold text-brand-dark">
                     Main
                   </span>
                 ) : null}
@@ -344,7 +386,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
 function SnapshotText({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark/40">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{label}</p>
       <p className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-brand-dark/10 bg-brand-surface/70 p-2 text-sm text-brand-dark/75">
         {value || "—"}
       </p>
@@ -355,7 +397,7 @@ function SnapshotText({ label, value }: { label: string; value: string }) {
 function SnapshotGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark/40">{title}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{title}</p>
       <div className="mt-1.5">{children}</div>
     </div>
   );

@@ -45,7 +45,7 @@ export default async function CheckoutPage() {
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><Store className="h-3.5 w-3.5" aria-hidden="true" /></span>
               {group.vendorName}
             </span>
-            <span className="text-xs text-brand-dark/60">
+            <span className="text-xs text-brand-muted">
               Delivery: {(quote.deliveryByVendor[vendorId] ?? 0) === 0 ? "Free" : formatCurrency(quote.deliveryByVendor[vendorId])}
             </span>
           </div>
@@ -60,9 +60,9 @@ export default async function CheckoutPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-brand-dark">{line.name}</p>
-                    {line.variantLabels.length > 0 ? <p className="text-xs text-brand-dark/60">{line.variantLabels.join(" · ")}</p> : null}
-                    {personalisation ? <p className="text-xs text-brand-dark/60">{personalisation}</p> : null}
-                    <p className="text-xs text-brand-dark/50">Qty {line.quantity}</p>
+                    {line.variantLabels.length > 0 ? <p className="text-xs text-brand-muted">{line.variantLabels.join(" · ")}</p> : null}
+                    {personalisation ? <p className="text-xs text-brand-muted">{personalisation}</p> : null}
+                    <p className="text-xs text-brand-muted">Qty {line.quantity}</p>
                     {line.issue ? <p className="mt-1 text-xs font-medium text-red-700">{line.issue}</p> : null}
                   </div>
                   <div className="text-right">
@@ -75,7 +75,7 @@ export default async function CheckoutPage() {
           </ul>
         </div>
       ))}
-      <p className="text-xs text-brand-dark/50">
+      <p className="text-xs text-brand-muted">
         Need to change something? <Link href="/cart" className="underline">Edit your cart</Link>
       </p>
     </div>
@@ -85,7 +85,7 @@ export default async function CheckoutPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Almost there</p>
+          <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Almost there</p>
           <h1 className="mt-2 font-heading text-4xl text-brand-dark">Check<span className="accent-word">out</span></h1>
         </div>
         <CheckoutSteps current={1} />
@@ -101,6 +101,9 @@ export default async function CheckoutPage() {
           itemCount: snapshot.lines.reduce((n, l) => n + l.quantity, 0),
           couponCode: snapshot.couponCode,
           couponMessage: snapshot.couponLookupError ?? quote.couponError,
+          giftScore: snapshot.giftPingScore.tier && !snapshot.coupon
+            ? { score: snapshot.giftPingScore.score, percent: snapshot.giftPingScore.tier.discountPercent, cap: snapshot.giftPingScore.tier.maxDiscountAmount }
+            : { score: snapshot.giftPingScore.score, percent: 0, cap: 0 },
         }}
         giftWrapCharge={snapshot.settings.giftWrapCharge}
         freeDeliveryThreshold={snapshot.settings.freeDeliveryThreshold}

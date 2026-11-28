@@ -29,12 +29,12 @@ export function Modal({ open, onOpenChange, title, description, children, classN
             <div>
               <Dialog.Title className="font-heading text-xl text-brand-dark">{title}</Dialog.Title>
               {description ? (
-                <Dialog.Description className="mt-1 text-sm text-brand-dark/60">
+                <Dialog.Description className="mt-1 text-sm text-brand-muted">
                   {description}
                 </Dialog.Description>
               ) : null}
             </div>
-            <Dialog.Close className="rounded-full p-1 text-brand-dark/50 hover:bg-brand-dark/5 hover:text-brand-dark">
+            <Dialog.Close className="rounded-full p-1 text-brand-muted hover:bg-brand-dark/5 hover:text-brand-dark">
               <X className="h-5 w-5" />
             </Dialog.Close>
           </div>

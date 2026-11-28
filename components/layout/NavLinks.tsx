@@ -47,12 +47,12 @@ export function NavLinks({ categories, vendors, productTypes }: { categories: Me
   };
 
   return (
-    <nav aria-label="Main" className="hidden items-center xl:flex">
+    <nav aria-label="Main" className="gp-nav hidden items-center xl:flex">
       {NAV_ITEMS.map((item, index) => {
         const current = isCurrent(pathname, item.href);
         const mega: "occasions" | "boutiques" | "types" | null =
           item.label === "Occasions" ? "occasions" : item.label === "Boutiques" ? "boutiques" : item.label === "Shop by Type" ? "types" : null;
-        const divider = index < NAV_ITEMS.length - 1 ? <span aria-hidden="true" className="mx-0.5 text-brand-on-primary/25">|</span> : null;
+        const divider = index < NAV_ITEMS.length - 1 ? <span aria-hidden="true" className="gp-nav-divider mx-0.5 text-brand-on-primary/25">|</span> : null;
         const linkEl = (
           <Link
             href={item.href}
@@ -208,7 +208,7 @@ function BoutiquesPanel({ vendors }: { vendors: MegaVendor[] }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-brand-dark transition-colors duration-200 group-hover:text-brand-secondary-dark">{v.business_name}</span>
-                {v.short_description ? <span className="block truncate text-xs text-brand-dark/55">{v.short_description}</span> : null}
+                {v.short_description ? <span className="block truncate text-xs text-brand-muted">{v.short_description}</span> : null}
               </span>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-dark/[0.06] text-brand-secondary-dark transition-colors duration-200 group-hover:bg-brand-secondary group-hover:text-brand-on-secondary">
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />

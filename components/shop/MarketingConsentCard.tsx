@@ -32,8 +32,8 @@ export function MarketingConsentCard({ initialOn, changedLabel }: { initialOn: b
       <div className="min-w-0 flex-1">
         <h2 id="marketing-heading" className="font-medium text-brand-dark">Offers &amp; new arrivals by email</h2>
         <p className="mt-0.5 text-sm text-brand-dark/80">{MARKETING_CONSENT_LABEL}</p>
-        <p className="mt-1 text-xs text-brand-dark/55">{MARKETING_CONSENT_DETAIL}</p>
-        {changedLabel ? <p className="mt-1 text-xs text-brand-dark/45">{changedLabel}</p> : null}
+        <p className="mt-1 text-xs text-brand-muted">{MARKETING_CONSENT_DETAIL}</p>
+        {changedLabel ? <p className="mt-1 text-xs text-brand-muted">{changedLabel}</p> : null}
       </div>
       <button
         type="button"

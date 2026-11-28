@@ -22,10 +22,10 @@ export default async function UpdatePasswordPage({
     return (
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">Link expired</h1>
-        <p className="mt-2 text-sm text-brand-dark/60">
+        <p className="mt-2 text-sm text-brand-muted">
           This password reset link is invalid or has expired. Request a new one to continue.
         </p>
-        <p className="mt-6 text-center text-sm text-brand-dark/60">
+        <p className="mt-6 text-center text-sm text-brand-muted">
           <Link href="/reset-password" className="font-medium text-brand-primary hover:underline">
             Request a new link
           </Link>
@@ -37,7 +37,7 @@ export default async function UpdatePasswordPage({
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Choose a new password</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Make it at least 8 characters.</p>
+      <p className="mt-1 text-sm text-brand-muted">Make it at least 8 characters.</p>
       <UpdatePasswordForm />
     </div>
   );

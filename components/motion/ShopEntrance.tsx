@@ -260,7 +260,6 @@ export function ShopEntrance({ shopName = "The Boutique", shopLogo, interiorImag
     try { returning = Boolean(localStorage.getItem(VISITED_PREFIX + key)); } catch { /* ignore */ }
     const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (seen || reduced) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStage("done");
       return;
     }

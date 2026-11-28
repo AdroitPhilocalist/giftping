@@ -55,12 +55,12 @@ export function SearchSynonymDialog({ initial }: { initial?: SearchSynonymFormVa
           <div>
             <Label htmlFor="syn-term">Term</Label>
             <Input id="syn-term" value={form.term} onChange={(e) => setForm((f) => ({ ...f, term: e.target.value }))} maxLength={30} placeholder="candle" autoFocus />
-            <p className="mt-1 text-xs text-brand-dark/50">One word a shopper might search. Letters and numbers only, no spaces.</p>
+            <p className="mt-1 text-xs text-brand-muted">One word a shopper might search. Letters and numbers only, no spaces.</p>
           </div>
           <div>
             <Label htmlFor="syn-synonyms">Means the same as</Label>
             <Input id="syn-synonyms" value={form.synonymsText} onChange={(e) => setForm((f) => ({ ...f, synonymsText: e.target.value }))} placeholder="scent, fragrance" />
-            <p className="mt-1 text-xs text-brand-dark/50">
+            <p className="mt-1 text-xs text-brand-muted">
               Comma-separated. Searching any of these words now also finds products matching the others — it works both ways, so you only need one row per group.
             </p>
           </div>

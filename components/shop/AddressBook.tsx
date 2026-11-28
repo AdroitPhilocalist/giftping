@@ -90,7 +90,7 @@ export function AddressBook({
               <p className="text-brand-dark/70">
                 {address.city}, {address.state} — {address.pincode}
               </p>
-              <p className="text-brand-dark/60">Mobile: {address.phone}</p>
+              <p className="text-brand-muted">Mobile: {address.phone}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   {address.is_default ? null : (

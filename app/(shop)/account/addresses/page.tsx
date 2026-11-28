@@ -11,11 +11,11 @@ export default async function AddressesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/account" className="text-sm text-brand-dark/60 hover:underline">
+      <Link href="/account" className="text-sm text-brand-muted hover:underline">
         ← My Account
       </Link>
       <h1 className="mt-2 font-heading text-3xl text-brand-dark">Saved Addresses</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Up to 10 addresses. Your default is pre-selected at checkout.</p>
+      <p className="mt-1 text-sm text-brand-muted">Up to 10 addresses. Your default is pre-selected at checkout.</p>
       <div className="mt-6">
         <AddressBook addresses={addresses} />
       </div>

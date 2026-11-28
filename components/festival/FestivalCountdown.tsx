@@ -31,7 +31,7 @@ export function FestivalCountdown({ themeId, variant = "ribbon" }: { themeId: st
         <div className="flex items-center gap-4">
           <span className="gp-festival-days hidden shrink-0 sm:grid" aria-hidden="true">
             <span className="font-heading text-2xl leading-none">{countdown.phase === "festival-day" ? "🪔" : countdown.daysToFestival}</span>
-            {countdown.phase === "festival-day" ? null : <span className="text-[9px] uppercase tracking-[0.18em]">{countdown.daysToFestival === 1 ? "day" : "days"}</span>}
+            {countdown.phase === "festival-day" ? null : <span className="text-xs uppercase tracking-[0.18em]">{countdown.daysToFestival === 1 ? "day" : "days"}</span>}
           </span>
           <div>
             <p className="font-heading text-lg leading-tight sm:text-xl">{festival.greeting} <span className="gp-festival-gold">— {headline}</span></p>

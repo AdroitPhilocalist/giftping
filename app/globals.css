@@ -3,7 +3,12 @@
 @import "./themes/demo-jewel.css";
 @import "./themes/diwali.css";
 @import "./themes/christmas.css";
+/* Shop-entrance styles are disabled (client request — product pages open straight away). The file is kept in the repo; restore this
+   import together with the <ShopEntrance> wrapper in app/(shop)/products/[slug]/page.tsx to bring the animation back.
 @import "./shop-entrance.css";
+*/
+@import "./robin-welcome.css";
+@import "./diary-focus.css";
 /* ============================================================================
    GiftPing design tokens — see docs/design/DESIGN_DIRECTION.md
 
@@ -20,7 +25,10 @@
 
   /* ink */
   --gp-ink: #1c1916;             /* text */
-
+  /* Secondary text. Use these instead of lowering the ink's opacity: 70% ink is the lightest tone that still clears WCAG AA (6.26:1 on canvas,
+     5.97:1 on peach), and it stays readable in every theme because it is derived from --gp-ink. Never go below this for text. */
+  --gp-ink-muted: color-mix(in srgb, var(--gp-ink) 70%, transparent);
+  --gp-ink-placeholder: color-mix(in srgb, var(--gp-ink) 62%, transparent); /* form placeholders only — 4.7:1, still reads as an empty field */
   /* brand */
   --gp-primary: #0c2a1d;         /* deep forest green: bars, main buttons, footer */
   --gp-primary-dark: #061a11;
@@ -28,6 +36,11 @@
   --gp-copper: #b75f22;          /* accent: emphasised words, links, active states, badges */
   --gp-copper-dark: #97490f;
   --gp-on-copper: #fffaf4;
+  /* The diary "ticket" in the header is always a light pill, so its type cannot follow --gp-surface / --gp-copper-dark: the night theme
+     inverts both and the caption vanished into the pill. These three stay dark-on-light in every theme. */
+  --gp-ticket-bg: var(--gp-on-primary);
+  --gp-ticket-ink: var(--gp-primary-dark);
+  --gp-ticket-kicker: var(--gp-copper-dark);
 
   /* shape & depth */
   --gp-radius-card: 1.25rem;
@@ -80,6 +93,8 @@
   --color-brand-surface: var(--gp-surface);
   --color-brand-accent: var(--gp-peach);
   --color-brand-dark: var(--gp-ink);
+  --color-brand-muted: var(--gp-ink-muted);
+  --color-brand-placeholder: var(--gp-ink-placeholder);
   --color-brand-primary: var(--gp-primary);
   --color-brand-primary-dark: var(--gp-primary-dark);
   --color-brand-on-primary: var(--gp-on-primary);
@@ -415,7 +430,7 @@ h1, h2, h3, .font-heading {
   transition: width 0.6s var(--gp-ease), background 0.6s var(--gp-ease);
 }
 .gp-alcove-name { display: block; font-family: var(--gp-font-display); font-size: 1.02rem; line-height: 1.25; color: var(--gp-ink); }
-.gp-alcove-line { display: block; margin-top: 0.2rem; font-size: 0.72rem; line-height: 1.4; color: color-mix(in srgb, var(--gp-ink) 62%, transparent); }
+.gp-alcove-line { display: block; margin-top: 0.2rem; font-size: 0.75rem; line-height: 1.4; color: var(--gp-ink-muted); }
 
 /* The relationship label above each alcove card: name sits proud over the niche — centred, premium, never covering the portrait. */
 .gp-alcove-label { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: 100%; }
@@ -440,7 +455,7 @@ h1, h2, h3, .font-heading {
   transition: width 0.4s var(--gp-ease), left 0.4s var(--gp-ease);
 }
 .gp-alcove-label:hover::after { width: 2.6rem; left: calc(50% - 1.3rem); }
-.gp-alcove-label .gp-alcove-line { font-size: 0.68rem; line-height: 1.4; color: color-mix(in srgb, var(--gp-ink) 55%, transparent); margin-top: 0.1rem; }
+.gp-alcove-label .gp-alcove-line { font-size: 0.75rem; line-height: 1.4; color: var(--gp-ink-muted); margin-top: 0.1rem; }
 
 /* The light comes up. Keyboard focus first — any device, so it is never hover-exclusive — then the mouse. This is a light cue, not motion, so it stays under reduced motion. */
 .gp-alcove:focus-within .gp-alcove-veil { opacity: 0; }
@@ -908,7 +923,7 @@ html[data-hero-header="true"] .gp-header:not([data-condensed="true"]) :is(.gp-lo
 }
 .gp-header[data-condensed="true"] .gp-header-inner {
   height: auto; /* the floating pill sizes to its own (smaller) content instead of stretching to fill the full resting height */
-  width: min(75rem, calc(100% - 1.25rem));
+  width: min(77rem, calc(100% - 2.5rem));
   margin-top: 0.5rem;
   margin-inline: auto;
   padding-top: 0.25rem;
@@ -926,9 +941,9 @@ html[data-hero-header="true"] .gp-header:not([data-condensed="true"]) :is(.gp-lo
 .gp-diary-btn {
   position: relative; display: inline-flex; align-items: center; gap: 0.55rem; flex-shrink: 0; overflow: visible;
   margin-left: 0.35rem; height: 2.5rem; padding: 0 0.4rem; border-radius: 999px;
-  color: var(--gp-primary); white-space: nowrap;
+  color: var(--gp-ticket-ink); white-space: nowrap;
   /* a cream pill: the copper-and-gold book needs a light ground to stand out of — copper on copper (the first try) vanished */
-  background: linear-gradient(135deg, var(--gp-surface), color-mix(in srgb, var(--gp-surface) 82%, var(--gp-copper) 18%));
+  background: linear-gradient(135deg, var(--gp-ticket-bg), color-mix(in srgb, var(--gp-ticket-bg) 82%, var(--gp-copper) 18%));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.55);
   transition: transform 0.35s var(--gp-ease), box-shadow 0.35s var(--gp-ease), padding 0.4s var(--gp-ease);
 }
@@ -951,7 +966,7 @@ html[data-hero-header="true"] .gp-header:not([data-condensed="true"]) :is(.gp-lo
 .gp-diary-sparkle { transform-box: fill-box; transform-origin: center; animation: gp-diary-twinkle 3.2s ease-in-out infinite; }
 @keyframes gp-diary-twinkle { 0%, 100% { transform: scale(0.45) rotate(0); opacity: 0.5; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 .gp-diary-text { display: none; flex-direction: column; line-height: 1.05; padding-right: 0.7rem; text-align: left; }
-.gp-diary-kicker { font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gp-copper-dark); }
+.gp-diary-kicker { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gp-ticket-kicker); }
 .gp-diary-name { font-family: var(--gp-font-display); font-size: 1.02rem; font-weight: 600; }
 /* the caption needs ~190px, so it only appears when the pill is wide enough to hold it (from 1440px up); below that the book chip alone. The logo's
    tagline gives way below 2xl and the whole wordmark+tagline block drops in the condensed bar (see `.gp-logo-text`), so the pill always has room for the
@@ -969,6 +984,20 @@ html[data-hero-header="true"] .gp-header:not([data-condensed="true"]) :is(.gp-lo
 .gp-nav-link::after { content: ""; position: absolute; left: 50%; bottom: 0.15rem; width: 0; height: 2px; border-radius: 999px; background: color-mix(in srgb, var(--gp-copper) 55%, transparent); transform: translateX(-50%); transition: width 0.3s var(--gp-ease), background 0.3s var(--gp-ease); }
 .gp-nav-link--current::after { width: 1.1rem; background: var(--gp-copper); }
 @media (hover: hover) { .gp-nav-link:hover::after { width: 0.9rem; } }
+
+/* Condensed, the pill is narrower and the staff dashboard button must keep its full label on ONE line ("Admin Dashboard", "Vendor Dashboard").
+   The nav yields the room instead of the button: slightly smaller labels, tighter side padding and separators that sit flush against the links.
+   The button also keeps a touch more side padding when condensed, so it still reads as the pill's main highlight rather than a squeezed chip. */
+.gp-header[data-condensed="true"] .gp-nav-link { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.875rem; letter-spacing: 0.01em; }
+.gp-header[data-condensed="true"] .gp-nav-divider { margin-inline: 0; }
+.gp-header[data-condensed="true"] .gp-dashboard-btn { padding-inline: 1.1rem; }
+/* Between the nav appearing (1280px) and a comfortably wide desktop (1440px) the full-size row and the full dashboard label cannot both fit — the button
+   used to break its label across two lines and, once kept on one line, would overrun the pill. Use the same compact nav there at rest, not only when
+   condensed; from 1440px up the roomy version returns. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .gp-nav-link { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.875rem; letter-spacing: 0.01em; }
+  .gp-nav-divider { margin-inline: 0; }
+}
 
 /* The Occasions/Boutiques mega-menu (components/layout/NavLinks.tsx): a light card floating below the dark pill, closing by losing `open` rather than by
    unmounting eagerly, so a short close delay in the component (not here) is what actually forgives the gap while the mouse crosses it. */

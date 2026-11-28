@@ -125,7 +125,7 @@ export function GiftFinderQuiz({ initial, summary, defaultOpen }: { initial: Par
           <div className="flex gap-1.5" aria-hidden="true">
             {STEPS.map((s, i) => <span key={s.id} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-500", i <= step ? "bg-brand-secondary" : "bg-brand-dark/10")} />)}
           </div>
-          <p className="mt-1.5 text-xs text-brand-dark/55" aria-live="polite">Question {step + 1} of {STEPS.length}</p>
+          <p className="mt-1.5 text-xs text-brand-muted" aria-live="polite">Question {step + 1} of {STEPS.length}</p>
         </div>
       ) : null}
 
@@ -137,7 +137,7 @@ export function GiftFinderQuiz({ initial, summary, defaultOpen }: { initial: Par
               <label key={w.id} className="relative block">
                 <input type="radio" name="who" value={w.id} checked={answers.who === w.id} onChange={() => pick("who", w.id)} required={!enhanced} className="peer sr-only" />
                 <span className={card(answers.who === w.id)}>
-                  <span><span className="font-medium">{w.label}</span>{w.sub ? <span className="ml-1.5 text-xs text-brand-dark/50">{w.sub}</span> : null}</span>
+                  <span><span className="font-medium">{w.label}</span>{w.sub ? <span className="ml-1.5 text-xs text-brand-muted">{w.sub}</span> : null}</span>
                   {answers.who === w.id ? <Check className="h-4 w-4 shrink-0 text-brand-secondary-dark" aria-hidden="true" /> : null}
                 </span>
               </label>
@@ -183,7 +183,7 @@ export function GiftFinderQuiz({ initial, summary, defaultOpen }: { initial: Par
       {show("likes") ? (
         <fieldset key={enhanced ? `likes-${step}` : "likes"} className={cn("space-y-3", enhanced ? "gp-quiz-in" : "mt-8")}>
           <legend className="mb-1 font-heading text-2xl text-brand-dark">{STEPS[3].title}</legend>
-          <p className="text-xs text-brand-dark/55">Pick up to {MAX_LIKES} (optional) · {likes.length} chosen</p>
+          <p className="text-xs text-brand-muted">Pick up to {MAX_LIKES} (optional) · {likes.length} chosen</p>
           <div className="flex flex-wrap gap-2.5">
             {INTERESTS.map((i) => {
               const on = likes.includes(i.id);

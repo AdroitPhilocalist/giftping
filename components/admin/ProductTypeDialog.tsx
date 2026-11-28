@@ -93,7 +93,7 @@ export function ProductTypeDialog({ initial, excludedIds = [] }: { initial?: Pro
   }
 
   const field = (label: string, id: string, node: React.ReactNode, hint?: string) => (
-    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-dark/50">{hint}</p> : null}</div>
+    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
   );
 
   return (
@@ -127,7 +127,7 @@ export function ProductTypeDialog({ initial, excludedIds = [] }: { initial?: Pro
 
           <div className="border-t border-brand-dark/10 pt-3">
             <p className="text-sm font-medium text-brand-dark">Attributes</p>
-            <p className="mt-0.5 text-xs text-brand-dark/50">
+            <p className="mt-0.5 text-xs text-brand-muted">
               Filterable features specific to this category — e.g. &ldquo;Flavor&rdquo; on Chocolates &amp; Sweets, &ldquo;Placement&rdquo; on Flowers &amp; Plants. A subcategory also inherits everything defined here.
             </p>
             <div className="mt-3 space-y-3">
@@ -142,8 +142,8 @@ export function ProductTypeDialog({ initial, excludedIds = [] }: { initial?: Pro
                   </div>
                   <Input className="mt-2" value={a.optionsText} placeholder="Chocolate, Vanilla, Red Velvet" onChange={(e) => setAttr(i, { optionsText: e.target.value })} aria-label="Attribute options, comma-separated" />
                   <div className="mt-2 flex items-center justify-between">
-                    <p className="text-[11px] text-brand-dark/40">Key: {a.key || keyify(a.label) || "…"}</p>
-                    <button type="button" onClick={() => removeAttr(i)} className="flex items-center gap-1 text-xs text-brand-dark/50 hover:text-red-700"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                    <p className="text-xs text-brand-muted">Key: {a.key || keyify(a.label) || "…"}</p>
+                    <button type="button" onClick={() => removeAttr(i)} className="flex items-center gap-1 text-xs text-brand-muted hover:text-red-700"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                   </div>
                 </div>
               ))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UserRowActions } from "@/components/admin/UserRowActions";
 import { Badge } from "@/components/ui/Badge";
+import { Select } from "@/components/ui/Select";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
 
@@ -28,13 +29,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Users</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">{count ?? 0} accounts. Suspending blocks sign-in immediately; erasing removes personal data (diary contents are never visible to admins).</p>
+      <p className="mt-1 text-sm text-brand-muted">{count ?? 0} accounts. Suspending blocks sign-in immediately; erasing removes personal data (diary contents are never visible to admins).</p>
 
       <form method="get" className="mt-5 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Search name or email" aria-label="Search users" className="w-64 rounded-xl border border-brand-dark/15 bg-brand-surface px-4 py-2 text-sm" />
-        <select name="role" defaultValue={sp.role ?? ""} aria-label="Filter by role" className="rounded-xl border border-brand-dark/15 bg-brand-surface px-3 py-2 text-sm">
+        <Select name="role" defaultValue={sp.role ?? ""} aria-label="Filter by role" className="w-44">
           <option value="">All roles</option><option value="customer">Customers</option><option value="vendor">Vendors</option><option value="admin">Admins</option>
-        </select>
+        </Select>
         <button className="rounded-xl bg-brand-primary px-4 py-2 text-sm text-brand-light">Filter</button>
       </form>
 
@@ -43,7 +44,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0">
               <p className="truncate font-medium text-brand-dark">{u.full_name}</p>
-              <p className="truncate text-xs text-brand-dark/60">{u.anonymized_at ? "—" : u.email} · joined {new Date(u.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{u.last_login_at ? ` · last seen ${new Date(u.last_login_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : ""}</p>
+              <p className="truncate text-xs text-brand-muted">{u.anonymized_at ? "—" : u.email} · joined {new Date(u.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{u.last_login_at ? ` · last seen ${new Date(u.last_login_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : ""}</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant={u.role === "admin" ? "gold" : u.role === "vendor" ? "primary" : "neutral"}>{u.role}</Badge>
@@ -56,7 +57,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       {pages > 1 ? (
         <nav className="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
           {page > 1 ? <Link href={href({ page: String(page - 1) })} className="text-brand-primary underline">← Newer</Link> : <span />}
-          <span className="text-brand-dark/50">Page {page} of {pages}</span>
+          <span className="text-brand-muted">Page {page} of {pages}</span>
           {page < pages ? <Link href={href({ page: String(page + 1) })} className="text-brand-primary underline">Older →</Link> : <span />}
         </nav>
       ) : null}

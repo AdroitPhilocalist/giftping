@@ -30,7 +30,7 @@ export function PushControls() {
         <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-brand-secondary-dark" />
         <div>
           <p className="font-medium text-brand-dark">Push notifications on this device</p>
-          <p className="text-sm text-brand-dark/60">{copy[status]}</p>
+          <p className="text-sm text-brand-muted">{copy[status]}</p>
         </div>
       </div>
       {status === "off" ? (

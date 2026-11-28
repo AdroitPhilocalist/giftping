@@ -43,7 +43,7 @@ export function CampaignForm({ id, initial, counts }: { id?: string; initial?: C
   }
 
   const field = (label: string, htmlFor: string, node: React.ReactNode, hint?: string) => (
-    <div><Label htmlFor={htmlFor}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-dark/50">{hint}</p> : null}</div>
+    <div><Label htmlFor={htmlFor}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
   );
   const segment = SEGMENTS.find((s) => s.key === form.segment)!;
 

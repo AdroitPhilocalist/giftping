@@ -150,12 +150,12 @@ export function ProductBuyBox({
           <span className="font-heading text-4xl text-brand-dark">{formatCurrency(activePrice)}</span>
           {discountPercent > 0 ? (
             <>
-              <span className="text-lg text-brand-dark/40 line-through">{formatCurrency(basePrice + priceAdjustment)}</span>
+              <span className="text-lg text-brand-muted line-through">{formatCurrency(basePrice + priceAdjustment)}</span>
               <span className="rounded-full bg-brand-secondary px-2.5 py-0.5 text-xs font-semibold text-brand-on-secondary">{discountPercent}% off</span>
             </>
           ) : null}
         </div>
-        <p className="mt-1 text-xs text-brand-dark/50">Inclusive of all taxes</p>
+        <p className="mt-1 text-xs text-brand-muted">Inclusive of all taxes</p>
         {!inStock ? (
           <p className="mt-2 text-sm font-medium text-red-600">Out of stock</p>
         ) : availableStock <= 5 ? (
@@ -192,9 +192,9 @@ export function ProductBuyBox({
           <div className="flex items-end justify-between gap-3">
             <h3 id="engraving-heading" className="font-heading text-lg text-brand-dark">
               {engraving.label}
-              {engraving.required ? <span className="ml-1 text-sm text-brand-secondary-dark" aria-hidden="true">*</span> : <span className="ml-2 text-xs font-sans font-normal text-brand-dark/50">optional</span>}
+              {engraving.required ? <span className="ml-1 text-sm text-brand-secondary-dark" aria-hidden="true">*</span> : <span className="ml-2 text-xs font-sans font-normal text-brand-muted">optional</span>}
             </h3>
-            <span className="mb-0.5 text-xs text-brand-dark/50" aria-live="polite">{[...engravingText].length}/{engraving.maxLength}</span>
+            <span className="mb-0.5 text-xs text-brand-muted" aria-live="polite">{[...engravingText].length}/{engraving.maxLength}</span>
           </div>
           <Input
             id="engraving"
@@ -216,7 +216,7 @@ export function ProductBuyBox({
           {engravingError ? (
             <p id="engraving-error" role="alert" className="mt-1.5 text-xs font-medium text-red-700">{engravingError}</p>
           ) : (
-            <p id="engraving-help" className="mt-1.5 text-xs text-brand-dark/55">Shown on the photo as a preview — the boutique carries it out exactly as you type it.</p>
+            <p id="engraving-help" className="mt-1.5 text-xs text-brand-muted">Shown on the photo as a preview — the boutique carries it out exactly as you type it.</p>
           )}
         </section>
       ) : null}
@@ -225,7 +225,7 @@ export function ProductBuyBox({
         <h3 id="personalise-heading" className="flex items-center gap-2 font-heading text-lg text-brand-dark">
           <Gift className="h-5 w-5 text-brand-secondary" aria-hidden="true" /> Personalise your gift
         </h3>
-        <p className="mt-0.5 text-xs text-brand-dark/60">Optional — a name and a note make it feel handpicked.</p>
+        <p className="mt-0.5 text-xs text-brand-muted">Optional — a name and a note make it feel handpicked.</p>
         <div className="mt-4 space-y-4">
           <div>
             <Label htmlFor="recipientName">Recipient&apos;s name</Label>
@@ -234,7 +234,7 @@ export function ProductBuyBox({
           <div>
             <div className="flex items-end justify-between">
               <Label htmlFor="giftMessage">A personal note</Label>
-              <span className="mb-1.5 text-xs text-brand-dark/50" aria-live="polite">{giftMessage.length}/150</span>
+              <span className="mb-1.5 text-xs text-brand-muted" aria-live="polite">{giftMessage.length}/150</span>
             </div>
             <Textarea id="giftMessage" placeholder="Write something from the heart…" maxLength={150} value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} />
             <GiftCardPreview recipient={recipientName} message={giftMessage} className="mt-4" />

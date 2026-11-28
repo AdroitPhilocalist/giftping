@@ -16,7 +16,7 @@ export function FilterDrawer({ count, total, children }: { count: number; total:
         <button type="button" className="inline-flex items-center gap-2 rounded-full border border-brand-dark/15 bg-brand-surface px-4 py-2 text-sm font-medium text-brand-dark shadow-card transition-colors hover:border-brand-secondary lg:hidden">
           <SlidersHorizontal className="h-4 w-4 text-brand-secondary-dark" strokeWidth={1.8} aria-hidden="true" />
           Filters
-          {count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-secondary px-1.5 text-[11px] font-semibold text-brand-on-secondary">{count}</span> : null}
+          {count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-secondary px-1.5 text-xs font-semibold text-brand-on-secondary">{count}</span> : null}
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -25,7 +25,7 @@ export function FilterDrawer({ count, total, children }: { count: number; total:
           <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-brand-dark/15" aria-hidden="true" />
           <header className="flex items-center justify-between px-5 pb-3 pt-3">
             <Dialog.Title className="font-heading text-xl text-brand-dark">Filters</Dialog.Title>
-            <Dialog.Close aria-label="Close filters" className="rounded-full p-2 text-brand-dark/60 hover:bg-brand-dark/5"><X className="h-5 w-5" /></Dialog.Close>
+            <Dialog.Close aria-label="Close filters" className="rounded-full p-2 text-brand-muted hover:bg-brand-dark/5"><X className="h-5 w-5" /></Dialog.Close>
           </header>
           <div className="gf-scroll flex-1 overflow-y-auto border-t border-brand-secondary/15 px-5 py-3">{children}</div>
           <footer className="border-t border-brand-secondary/15 bg-brand-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">

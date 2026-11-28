@@ -24,7 +24,7 @@ export default async function VendorsPage() {
         <Ambience kind="sparks" count={12} />
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-20">
           <div className="rise max-w-xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-dark/60">GiftPing Mall</p>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-muted">GiftPing Mall</p>
             <h1 className="mt-3 font-heading text-4xl leading-tight text-brand-dark sm:text-5xl lg:text-6xl">Boutique <span className="accent-word">Avenue</span></h1>
             <p className="mt-4 text-base leading-relaxed text-brand-dark/70">Every shopfront is a brand of its own — GiftPing Originals and the partner boutiques we&apos;ve handpicked. Walk down the street and step inside.</p>
           </div>

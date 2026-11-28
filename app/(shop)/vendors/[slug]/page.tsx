@@ -93,7 +93,7 @@ export default async function VendorStorefrontPage({
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand-dark/10 bg-brand-surface text-brand-secondary-dark">
               <Store className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-4 text-xs uppercase tracking-widest text-brand-dark/50">
+            <p className="mt-4 text-xs uppercase tracking-widest text-brand-muted">
               <Link href="/vendors" className="hover:underline">Boutiques</Link> / {vendor.business_name}
             </p>
             <h2 className="mt-1 font-heading text-2xl text-brand-dark">{vendor.business_name}</h2>
@@ -118,7 +118,7 @@ export default async function VendorStorefrontPage({
                   <Store className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark/50">Want to sell here too?</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-brand-muted">Want to sell here too?</p>
                   <p className="font-heading text-base text-brand-dark">Open your own boutique</p>
                 </div>
                 <Link href="/vendor/register" className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary-dark hover:text-brand-secondary">
@@ -133,11 +133,11 @@ export default async function VendorStorefrontPage({
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <p className="mb-4 text-sm text-brand-dark/60">
+        <p className="mb-4 text-sm text-brand-muted">
           {total} {total === 1 ? "product" : "products"}
         </p>
         {products.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">
+          <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
             This boutique doesn&apos;t have any live products yet.
           </p>
         ) : (

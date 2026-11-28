@@ -52,7 +52,7 @@ export function VendorHero({
       <div className="relative flex min-h-[24rem] flex-col justify-end px-4 pb-10 pt-28 sm:px-6 lg:min-h-[28rem] lg:px-8 lg:pb-12">
         <div className="mx-auto w-full max-w-7xl">
           <div className="rise max-w-xl">
-            <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] text-brand-secondary">
+            <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-brand-gold">
               <Link href="/vendors" className="hover:underline">Boutiques</Link>
               <span className="h-px flex-1 bg-brand-secondary/40" aria-hidden="true" />
             </p>

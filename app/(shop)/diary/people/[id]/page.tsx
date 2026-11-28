@@ -3,16 +3,13 @@ import { z } from "zod";
 import { DiaryDesk } from "@/components/diary/book/DiaryDesk";
 import type { TimelineGift } from "@/components/diary/person/GiftTimeline";
 import { PersonSpread } from "@/components/diary/person/PersonSpread";
-import type { PlanViewData } from "@/components/diary/person/PlanSheet";
 import { requireRole } from "@/lib/auth/session";
 import { getDiaryRows } from "@/lib/db/diary";
 import { createClient } from "@/lib/db/server";
 import { getWishlistProductIds } from "@/lib/db/wishlists";
 import { loadCandidatePool } from "@/lib/diary/candidates";
-import { longDate } from "@/lib/diary/format";
 import { giftsForHref } from "@/lib/diary/gift-links";
 import { toIdeaCards } from "@/lib/diary/page-data";
-import { effectivePlanStatus, planFor } from "@/lib/diary/plans";
 import { momentPhrase } from "@/lib/diary/present";
 import { localDateIn } from "@/lib/diary/recurrence";
 import { suggestGifts } from "@/lib/diary/suggestion-matcher";
@@ -39,7 +36,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const view = buildDiaryView({ contacts: [contact], events, gifts, today });
   const photoUrl = (await signedDiaryPhotoUrls([contact.photo_url])).get(contact.photo_url ?? "") ?? null;
 
-  // The occasion the plan and the ideas are about: the one asked for in the link, otherwise the nearest.
+  // The occasion gift ideas are about: the one asked for in the link, otherwise the nearest.
   const asked = eventParam && z.string().uuid().safeParse(eventParam).success ? view.moments.find((m) => m.event.id === eventParam && m.event.is_active) : undefined;
   const target = asked ?? view.nextByContact.get(id);
 
@@ -54,33 +51,6 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     pool,
     wished,
   );
-
-  let planView: PlanViewData | null = null;
-  const savedPlan = target ? planFor(rows.plans, target.event.id, target.occurrence) : null;
-  if (target) {
-    const linked = savedPlan ? rows.linkedOrders.get(savedPlan.id) ?? null : null;
-    const product = savedPlan?.product_id ? pool.byId.get(savedPlan.product_id) : undefined;
-    planView = {
-      eventId: target.event.id,
-      occasionDate: target.occurrence,
-      heading: momentPhrase(contact.name, target.event.event_type, target.event.title),
-      dateLabel: longDate(target.occurrence),
-      daysAway: target.daysAway,
-      plan: savedPlan
-        ? {
-            id: savedPlan.id,
-            status: effectivePlanStatus(savedPlan, linked),
-            giftName: savedPlan.gift_name ?? product?.name ?? null,
-            productId: savedPlan.product_id,
-            productSlug: product?.slug ?? null,
-            note: savedPlan.note,
-            image: product?.thumbnail ?? null,
-            orderId: linked?.id ?? savedPlan.order_id,
-            orderNumber: linked?.orderNumber ?? null,
-          }
-        : null,
-    };
-  }
 
   const timeline: TimelineGift[] = gifts.map((g) => ({
     id: g.id,
@@ -101,10 +71,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         events={events}
         moments={view.moments}
         timeline={timeline}
-        plan={planView}
         ideas={ideas}
         ideasWho={target ? momentPhrase(contact.name, target.event.event_type, target.event.title) : contact.name}
-        pick={target ? { eventId: target.event.id, occasionDate: target.occurrence, pickedProductId: planView?.plan?.productId ?? null } : null}
         defaultEventType={target?.event.event_type}
         giftsHref={giftsForHref(contact.relationship)}
         themeId={theme.id}

@@ -15,8 +15,8 @@ export function UserRowActions({ userId, name, suspended, erased, isAdmin, isSel
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  if (erased) return <span className="text-xs text-brand-dark/40">Erased</span>;
-  if (isAdmin || isSelf) return <span className="text-xs text-brand-dark/40">{isSelf ? "You" : "Protected"}</span>;
+  if (erased) return <span className="text-xs text-brand-muted">Erased</span>;
+  if (isAdmin || isSelf) return <span className="text-xs text-brand-muted">{isSelf ? "You" : "Protected"}</span>;
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string, fail: (e: string) => void) =>
     startTransition(async () => {
@@ -29,10 +29,10 @@ export function UserRowActions({ userId, name, suspended, erased, isAdmin, isSel
 
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending} onClick={() => run(() => suspendUserAction(userId, !suspended), suspended ? "Account reinstated." : "Account suspended.", (e) => toast.error(e))} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending} onClick={() => run(() => suspendUserAction(userId, !suspended), suspended ? "Account reinstated." : "Account suspended.", (e) => toast.error(e))} className="text-brand-muted hover:text-brand-primary">
         {suspended ? "Reinstate" : "Suspend"}
       </button>
-      <button type="button" disabled={pending} onClick={() => { setTyped(""); setError(null); setErasing(true); }} className="text-brand-dark/50 hover:text-red-700">Erase data</button>
+      <button type="button" disabled={pending} onClick={() => { setTyped(""); setError(null); setErasing(true); }} className="text-brand-muted hover:text-red-700">Erase data</button>
       <Modal open={erasing} onOpenChange={setErasing} title={`Erase ${name}?`} description="Use this for a data-erasure request. It permanently removes their diary, addresses, wishlist, reviews and notifications, scrubs their personal details, and disables their login. Order records stay (without their name or address). This cannot be undone.">
         <label htmlFor="erase-confirm" className="mb-1 block text-sm font-medium text-brand-dark">Type ERASE to confirm</label>
         <Input id="erase-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />

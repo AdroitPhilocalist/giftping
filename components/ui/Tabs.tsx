@@ -21,7 +21,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-full px-4 py-1.5 text-sm font-medium text-brand-dark/60 transition-colors data-[state=active]:bg-brand-primary data-[state=active]:text-brand-light",
+        "rounded-full px-4 py-1.5 text-sm font-medium text-brand-muted transition-colors data-[state=active]:bg-brand-primary data-[state=active]:text-brand-light",
         className,
       )}
       {...props}

@@ -20,7 +20,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
       {sp.done ? (
         <div className="mt-6 space-y-3">
           <p className="rounded-xl bg-brand-primary/10 p-4 text-brand-primary">You&apos;re unsubscribed. We won&apos;t send you offers or new-arrival emails any more.</p>
-          <p className="text-sm text-brand-dark/60">You&apos;ll still get emails about your orders and anything you&apos;ve asked us to remind you about. Changed your mind? You can turn marketing emails back on any time in your <Link href="/account/notifications" className="underline">notification settings</Link>.</p>
+          <p className="text-sm text-brand-muted">You&apos;ll still get emails about your orders and anything you&apos;ve asked us to remind you about. Changed your mind? You can turn marketing emails back on any time in your <Link href="/account/notifications" className="underline">notification settings</Link>.</p>
         </div>
       ) : sp.error === "failed" ? (
         <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-900">Something went wrong and we couldn&apos;t update your preference. Please try again, or sign in and switch marketing emails off in your <Link href="/account/notifications" className="underline">notification settings</Link>.</p>
@@ -35,7 +35,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
           <input type="hidden" name="from" value="page" />
           <p className="text-brand-dark/70">Stop receiving offers, new arrivals and gifting ideas from GiftPing by email?</p>
           <Button type="submit">Yes, unsubscribe me</Button>
-          <p className="text-xs text-brand-dark/50">This won&apos;t affect order updates or diary reminders.</p>
+          <p className="text-xs text-brand-muted">This won&apos;t affect order updates or diary reminders.</p>
         </form>
       )}
     </div>

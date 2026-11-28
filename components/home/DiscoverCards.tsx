@@ -52,7 +52,7 @@ export async function DiscoverCards() {
                 </div>
                 <div className="px-3 pb-4 pt-7 sm:px-5 sm:pb-5 sm:pt-9">
                   <h3 className="font-heading text-base leading-snug text-brand-dark sm:text-xl">{card.title}</h3>
-                  <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-brand-dark/65 sm:mt-1.5 sm:line-clamp-none sm:text-sm">{card.text}</p>
+                  <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-brand-muted sm:mt-1.5 sm:line-clamp-none sm:text-sm">{card.text}</p>
                   <p className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary-dark sm:mt-4 sm:text-sm">
                     {card.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                   </p>

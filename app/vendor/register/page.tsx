@@ -112,7 +112,7 @@ export default async function VendorRegisterPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="rise">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Vendor application</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Vendor application</p>
         <h1 className="mt-3 font-heading text-4xl leading-tight text-brand-dark sm:text-5xl">
           Apply to sell on <span className="accent-word">GiftPing</span>.
         </h1>

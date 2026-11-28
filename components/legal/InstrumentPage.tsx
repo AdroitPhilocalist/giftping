@@ -65,9 +65,9 @@ export function InstrumentPage({
     <article className={cn("deed-scope pb-10", caveat.variable, className)} aria-labelledby="deed-title">
       <header className="deed-noprint relative pb-10">
         <div className="flex items-center gap-3 sm:gap-5">
-          <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-brand-secondary-dark">{eyebrow}</p>
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-brand-secondary-dark">{eyebrow}</p>
           <span aria-hidden="true" className="hidden h-px flex-1 bg-brand-dark/10 sm:block" />
-          <p className="hidden text-[10px] uppercase tracking-[0.22em] text-brand-dark/55 sm:block">{SITE.name} · Legal</p>
+          <p className="hidden text-xs uppercase tracking-[0.22em] text-brand-muted sm:block">{SITE.name} · Legal</p>
         </div>
 
         <div className="mt-7 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
@@ -104,10 +104,10 @@ export function InstrumentPage({
                   </span>
                   <div>
                     <p className="font-heading text-[1.3rem] leading-none text-brand-dark">{SITE.name}</p>
-                    <p className="mt-1.5 text-[10px] uppercase tracking-[0.26em] text-brand-dark/65">{recordLabel}</p>
+                    <p className="mt-1.5 text-xs uppercase tracking-[0.26em] text-brand-muted">{recordLabel}</p>
                   </div>
                 </div>
-                <div className="text-left text-[10px] uppercase leading-relaxed tracking-[0.16em] text-brand-dark/65 sm:text-right">
+                <div className="text-left text-xs uppercase leading-relaxed tracking-[0.16em] text-brand-muted sm:text-right">
                   <p>Issued {updated}</p>
                   <p>
                     {sections.length} clauses · about {minutes} min
@@ -120,11 +120,11 @@ export function InstrumentPage({
                 <div className="deed-facts mt-7">
                   {facts.map((fact) => (
                     <div key={fact.label} className="deed-fact">
-                      <p className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-brand-secondary-dark">
+                      <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-brand-secondary-dark">
                         <fact.icon className="h-3.5 w-3.5" aria-hidden="true" />
                         {fact.label}
                       </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-brand-dark/65">{fact.note}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">{fact.note}</p>
                     </div>
                   ))}
                 </div>
@@ -144,9 +144,9 @@ export function InstrumentPage({
               <footer className="mt-14">
                 <div className="flex flex-wrap items-end justify-between gap-8 border-t border-brand-dark/15 pt-8">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.24em] text-brand-dark/65">Issued by</p>
+                    <p className="text-xs uppercase tracking-[0.24em] text-brand-muted">Issued by</p>
                     <p className="deed-signature mt-2">{SITE.name}</p>
-                    <p className="mt-2 text-xs text-brand-dark/65">Vendor relations · {updated}</p>
+                    <p className="mt-2 text-xs text-brand-muted">Vendor relations · {updated}</p>
                   </div>
                   <InstrumentSeal className="-mb-1" />
                 </div>
@@ -160,7 +160,7 @@ export function InstrumentPage({
                   </div>
                 ) : null}
 
-                <p className="mt-12 text-center text-[10px] uppercase tracking-[0.28em] text-brand-dark/50">
+                <p className="mt-12 text-center text-xs uppercase tracking-[0.28em] text-brand-muted">
                   End of record · {sections.length} clauses
                 </p>
               </footer>

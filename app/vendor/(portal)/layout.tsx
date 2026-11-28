@@ -17,7 +17,7 @@ export default async function VendorPortalLayout({ children }: { children: React
   return (
     <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <p className="mb-3 px-1 text-xs uppercase tracking-widest text-brand-dark/40">Vendor Portal</p>
+        <p className="mb-3 px-1 text-xs uppercase tracking-widest text-brand-muted">Vendor Portal</p>
         <p className="mb-4 px-1 font-heading text-lg text-brand-dark">{vendor.business_name}</p>
         <PortalNav items={NAV} />
       </aside>

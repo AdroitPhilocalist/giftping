@@ -52,7 +52,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold text-brand-dark">{user.fullName}</span>
-              <span className="block truncate text-xs text-brand-dark/50">{user.email}</span>
+              <span className="block truncate text-xs text-brand-muted">{user.email}</span>
             </span>
           </div>
 

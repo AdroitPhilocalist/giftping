@@ -64,7 +64,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="font-heading text-lg text-brand-dark">Photos</h2>
-          <p className="text-xs text-brand-dark/50">JPEG, PNG or WebP · at least 400px · up to 8 photos. The first is your main photo.</p>
+          <p className="text-xs text-brand-muted">JPEG, PNG or WebP · at least 400px · up to 8 photos. The first is your main photo.</p>
         </div>
         <Button type="button" variant="secondary" size="sm" disabled={uploading} onClick={() => inputRef.current?.click()}>
           <ImagePlus className="h-4 w-4" />
@@ -81,7 +81,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
       </div>
 
       {images.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-brand-dark/15 p-8 text-center text-sm text-brand-dark/50">
+        <p className="mt-4 rounded-xl border border-dashed border-brand-dark/15 p-8 text-center text-sm text-brand-muted">
           No photos yet — products with photos get approved and sell faster.
         </p>
       ) : (
@@ -90,7 +90,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
             <li key={image.id} className="group relative aspect-square overflow-hidden rounded-xl bg-brand-accent/40">
               <Image src={image.thumb_url ?? image.url} alt="" fill sizes="200px" className="object-cover" />
               {image.is_primary ? (
-                <span className="absolute left-2 top-2 rounded-full bg-brand-secondary px-2 py-0.5 text-[10px] font-semibold text-brand-dark">
+                <span className="absolute left-2 top-2 rounded-full bg-brand-secondary px-2 py-0.5 text-xs font-semibold text-brand-dark">
                   Main
                 </span>
               ) : null}

@@ -160,7 +160,7 @@ export default async function ShopTypePage({
 
       <div className="border-b border-brand-dark/10 bg-brand-surface">
         <div className="mx-auto max-w-[90rem] px-4 py-8 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-brand-dark/55">
+          <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-brand-muted">
             {crumbs.map((c, i) => (
               <span key={c.path} className="flex items-center gap-1">
                 {i > 0 ? <ChevronRight className="h-3 w-3" aria-hidden="true" /> : null}
@@ -173,10 +173,10 @@ export default async function ShopTypePage({
             ))}
           </nav>
           <h1 className="font-heading text-3xl text-brand-dark sm:text-4xl">{productType.name}</h1>
-          {productType.description ? <p className="mt-2 max-w-2xl text-sm text-brand-dark/60">{productType.description}</p> : null}
+          {productType.description ? <p className="mt-2 max-w-2xl text-sm text-brand-muted">{productType.description}</p> : null}
           {chips.length > 0 ? (
             <nav aria-label={chipsLabel} className="mt-5">
-              <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-brand-dark/50">{chipsLabel}</p>
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-brand-muted">{chipsLabel}</p>
               <div className="flex flex-wrap gap-2">
                 {chips.map((t) => (
                   <Link key={t.id} href={chipHref(t)} aria-current={t.id === productType.id ? "true" : undefined} className="gf-chip">{t.name}</Link>
@@ -196,7 +196,7 @@ export default async function ShopTypePage({
           <div>
             <ShopToolbar total={total} vendors={vendors} current={current} hrefFor={hrefFor} attributeSections={attributeSections} />
             {products.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">
+              <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
                 {anyFilter ? (
                   <>
                     No gifts match these filters yet.{" "}

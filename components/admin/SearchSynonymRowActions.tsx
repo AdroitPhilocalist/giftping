@@ -18,7 +18,7 @@ export function SearchSynonymRowActions({ id, term }: { id: string; term: string
       }
     });
   return (
-    <button type="button" disabled={pending} onClick={() => confirm(`Delete the synonym group for "${term}"?`) && run()} className="text-xs text-brand-dark/50 hover:text-red-700">
+    <button type="button" disabled={pending} onClick={() => confirm(`Delete the synonym group for "${term}"?`) && run()} className="text-xs text-brand-muted hover:text-red-700">
       Delete
     </button>
   );

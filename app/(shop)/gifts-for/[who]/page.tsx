@@ -41,7 +41,7 @@ export default async function GiftsForPage({ params, searchParams }: { params: P
         {portrait ? <HeroBackdrop image={portrait} priority className="w-[45%] [mask-image:linear-gradient(to_right,transparent_0%,black_55%)]" /> : <Jaali className="opacity-[0.07]" />}
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="rise max-w-xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-dark/60">
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-muted">
               <Link href="/" className="hover:text-brand-secondary-dark">Shop by relationship</Link> <span className="text-brand-secondary">›</span> {rel.label}
             </p>
             <h1 className="mt-3 font-heading text-4xl leading-tight text-brand-dark sm:text-5xl lg:text-6xl">
@@ -57,7 +57,7 @@ export default async function GiftsForPage({ params, searchParams }: { params: P
           <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-10 text-center">
             <Robin pose="peeking" className="w-32" />
             <h2 className="font-heading text-2xl text-brand-dark">We&apos;re still curating this shelf</h2>
-            <p className="text-brand-dark/65">Nothing is tagged for this yet. Wander the mall — or open your diary and let us suggest something.</p>
+            <p className="text-brand-muted">Nothing is tagged for this yet. Wander the mall — or open your diary and let us suggest something.</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Button asChild><Link href="/mall">Explore the Mall</Link></Button>
               <Button variant="outline" asChild><Link href="/diary">Open my diary</Link></Button>
@@ -65,7 +65,7 @@ export default async function GiftsForPage({ params, searchParams }: { params: P
           </div>
         ) : (
           <>
-            <p className="text-sm text-brand-dark/60">{total} {total === 1 ? "gift" : "gifts"} found</p>
+            <p className="text-sm text-brand-muted">{total} {total === 1 ? "gift" : "gifts"} found</p>
             <ProductGrid className="mt-4">
               {products.map((product) => <ProductCard key={product.id} product={product} isWishlisted={wishlistIds.has(product.id)} />)}
             </ProductGrid>

@@ -40,7 +40,7 @@ export async function getAdminDashboard(days: 7 | 30 | 90) {
     supabase.from("refunds").select("id", { count: "exact", head: true }).in("status", ["pending", "failed"]),
     supabase.from("vendors").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("products").select("id, name, stock_quantity, vendor:vendors ( business_name )").eq("status", "active").lte("stock_quantity", 5).order("stock_quantity").limit(8),
+    supabase.from("products").select("id, name, stock_quantity, vendor:vendors ( business_name, logo_url )").eq("status", "active").lte("stock_quantity", 5).order("stock_quantity").limit(8),
     // a cancelled order whose payment is still captured = a refund that failed and needs a human
     supabase.from("orders").select("id, order_number, payments!inner ( status )").eq("status", "cancelled").eq("payments.status", "captured"),
     supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["created", "payment_initiated"]).lt("created_at", staleBefore),
@@ -69,8 +69,17 @@ export async function getAdminDashboard(days: 7 | 30 | 90) {
     })),
   }));
 
+  const stats = summariseOrders(rows, { days, today });
+
+  // Logos for the boutiques this page names: the top sellers, and the suspended ones holding up paid orders.
+  const logoIds = Array.from(new Set([...stats.topVendors.map((v) => v.id), ...waitingOnSuspended.map((w) => w.vendorId)]));
+  const { data: logoRows } = logoIds.length
+    ? await supabase.from("vendors").select("id, logo_url").in("id", logoIds)
+    : { data: [] };
+  const vendorLogos = Object.fromEntries((logoRows ?? []).map((v) => [v.id, v.logo_url]));
+
   return {
-    stats: summariseOrders(rows, { days, today }),
+    stats,
     refundedCount: cancelRefunds.rows.length + lineRefunds.rows.length,
     refundedAmount: [...cancelRefunds.rows, ...lineRefunds.rows].reduce((s, p) => s + Number(p.amount), 0),
     waitingOnSuspended,
@@ -78,10 +87,11 @@ export async function getAdminDashboard(days: 7 | 30 | 90) {
     unfinishedRefunds: unfinishedRefunds.count ?? 0,
     pendingVendors: pendingVendors.count ?? 0,
     pendingProducts: pendingProducts.count ?? 0,
-    lowStock: (lowStock.data ?? []).map((p) => ({ id: p.id, name: p.name, stock: p.stock_quantity, vendor: one(p.vendor)?.business_name ?? "" })),
+    lowStock: (lowStock.data ?? []).map((p) => ({ id: p.id, name: p.name, stock: p.stock_quantity, vendor: one(p.vendor)?.business_name ?? "", vendorLogoUrl: one(p.vendor)?.logo_url ?? null })),
     stuckRefunds: (stuckRefunds.data ?? []).map((o) => ({ id: o.id, number: o.order_number })),
     staleUnpaid: staleUnpaid.count ?? 0,
     newCustomers: newCustomers.count ?? 0,
     truncated: orders.truncated || cancelRefunds.truncated || lineRefunds.truncated,
+    vendorLogos,
   };
 }

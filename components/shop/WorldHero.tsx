@@ -27,7 +27,7 @@ export function WorldHero({ slug, image, lead, tail, description, name, siblings
       <Ambience kind={ambienceFor(slug)} />
       <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-16 pt-12 sm:px-6 md:grid-cols-[1fr_auto] lg:px-8 lg:pb-24 lg:pt-20">
         <div className="rise max-w-xl">
-          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-dark/60">
+          <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-muted">
             <Link href="/categories" className="hover:text-brand-secondary-dark">Occasions</Link> <span className="text-brand-secondary">›</span> {name}
           </p>
           <h1 className="mt-3 font-heading text-4xl leading-tight text-brand-dark sm:text-5xl lg:text-6xl">

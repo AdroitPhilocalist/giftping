@@ -105,7 +105,7 @@ export function AvatarUpload({ url }: { url: string | null }) {
             onClick={() => input.current?.click()}
             disabled={uploading}
             aria-label="Add a profile photo"
-            className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dashed border-brand-dark/25 bg-brand-accent/40 text-brand-dark/50 hover:bg-brand-accent"
+            className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dashed border-brand-dark/25 bg-brand-accent/40 text-brand-muted hover:bg-brand-accent"
           >
             <UserIcon className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -116,7 +116,7 @@ export function AvatarUpload({ url }: { url: string | null }) {
         <Button type="button" size="sm" variant="secondary" disabled={uploading} onClick={() => input.current?.click()}>
           {uploading ? "Uploading…" : avatarUrl ? "Change photo" : "Add a photo"}
         </Button>
-        <p className="mt-1.5 text-xs text-brand-dark/50">JPEG, PNG, or WebP, up to 4MB.</p>
+        <p className="mt-1.5 text-xs text-brand-muted">JPEG, PNG, or WebP, up to 4MB.</p>
         {error ? <p role="alert" className="mt-1 text-xs text-red-700">{error}</p> : null}
       </div>
     </div>

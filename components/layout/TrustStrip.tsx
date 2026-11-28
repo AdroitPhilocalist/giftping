@@ -19,7 +19,7 @@ export function TrustStrip() {
             <Icon className="mt-0.5 h-6 w-6 shrink-0 text-brand-secondary" strokeWidth={1.5} aria-hidden="true" />
             <div>
               <p className="text-sm font-medium text-brand-dark">{title}</p>
-              <p className="mt-0.5 text-xs leading-snug text-brand-dark/60">{text}</p>
+              <p className="mt-0.5 text-xs leading-snug text-brand-muted">{text}</p>
             </div>
           </li>
         ))}

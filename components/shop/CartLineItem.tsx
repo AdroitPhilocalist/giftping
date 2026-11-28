@@ -50,19 +50,19 @@ export function CartLineItem({ line }: { line: CartLine }) {
                 {line.name}
               </Link>
             ) : (
-              <span className="font-heading text-lg leading-snug text-brand-dark/60">{line.name}</span>
+              <span className="font-heading text-lg leading-snug text-brand-muted">{line.name}</span>
             )}
             {line.variantLabels.length > 0 ? (
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {line.variantLabels.map((label) => (
-                  <span key={label} className="rounded-full bg-brand-accent/70 px-2.5 py-0.5 text-[11px] font-medium text-brand-dark/70">
+                  <span key={label} className="rounded-full bg-brand-accent/70 px-2.5 py-0.5 text-xs font-medium text-brand-dark/70">
                     {label}
                   </span>
                 ))}
               </div>
             ) : null}
             {engraving || recipientName || giftMessage || occasion ? (
-              <div className="mt-1.5 space-y-0.5 text-xs text-brand-dark/60">
+              <div className="mt-1.5 space-y-0.5 text-xs text-brand-muted">
                 {engraving ? <p className="font-medium text-brand-secondary-dark">Engraving: “{engraving}”</p> : null}
                 {recipientName ? <p>For: {recipientName}</p> : null}
                 {occasion ? <p>Occasion: {occasion}</p> : null}
@@ -74,13 +74,13 @@ export function CartLineItem({ line }: { line: CartLine }) {
             <p
               className={cn(
                 "font-heading text-xl font-semibold leading-tight text-brand-dark",
-                line.status !== "ok" && "text-brand-dark/40 line-through",
+                line.status !== "ok" && "text-brand-muted line-through",
               )}
             >
               {formatCurrency(line.lineTotal)}
             </p>
             {line.status === "ok" && line.quantity > 1 ? (
-              <p className="mt-0.5 text-xs text-brand-dark/45">{formatCurrency(line.unitPrice)} each</p>
+              <p className="mt-0.5 text-xs text-brand-muted">{formatCurrency(line.unitPrice)} each</p>
             ) : null}
           </div>
         </div>
@@ -127,7 +127,7 @@ export function CartLineItem({ line }: { line: CartLine }) {
             onClick={remove}
             disabled={isPending}
             aria-label="Remove from cart"
-            className="group flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-xs font-medium text-brand-dark/55 transition-colors duration-200 hover:border-red-100 hover:bg-red-50 hover:text-red-700 disabled:pointer-events-none disabled:opacity-40"
+            className="group flex items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-xs font-medium text-brand-muted transition-colors duration-200 hover:border-red-100 hover:bg-red-50 hover:text-red-700 disabled:pointer-events-none disabled:opacity-40"
           >
             <Trash2 className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
             Remove

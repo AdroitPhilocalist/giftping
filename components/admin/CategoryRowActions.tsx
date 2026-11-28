@@ -19,9 +19,9 @@ export function CategoryRowActions({ id, active, first, last }: { id: string; ac
     });
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending || first} onClick={() => run(() => moveCategoryAction(id, "up"))} aria-label="Move earlier" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↑</button>
-      <button type="button" disabled={pending || last} onClick={() => run(() => moveCategoryAction(id, "down"))} aria-label="Move later" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↓</button>
-      <button type="button" disabled={pending} onClick={() => run(() => setCategoryActiveAction(id, !active), active ? "Category hidden." : "Category shown on the storefront.")} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending || first} onClick={() => run(() => moveCategoryAction(id, "up"))} aria-label="Move earlier" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↑</button>
+      <button type="button" disabled={pending || last} onClick={() => run(() => moveCategoryAction(id, "down"))} aria-label="Move later" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↓</button>
+      <button type="button" disabled={pending} onClick={() => run(() => setCategoryActiveAction(id, !active), active ? "Category hidden." : "Category shown on the storefront.")} className="text-brand-muted hover:text-brand-primary">
         {active ? "Hide" : "Show"}
       </button>
     </span>

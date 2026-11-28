@@ -19,7 +19,7 @@ export default async function WishlistPage() {
         <div>
           <h1 className="font-heading text-3xl text-brand-dark">My Wishlist</h1>
           {items.length > 0 ? (
-            <p className="mt-1 text-sm text-brand-dark/55">
+            <p className="mt-1 text-sm text-brand-muted">
               {items.length} saved {items.length === 1 ? "gift" : "gifts"}
               {unavailable.length > 0 ? ` · ${unavailable.length} temporarily unavailable` : ""}
             </p>
@@ -30,7 +30,7 @@ export default async function WishlistPage() {
       {items.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 rounded-card border border-dashed border-brand-dark/15 p-16 text-center">
           <Robin pose="heart" className="w-32" />
-          <p className="text-brand-dark/60">Nothing saved yet — tap the heart on any gift to keep it here.</p>
+          <p className="text-brand-muted">Nothing saved yet — tap the heart on any gift to keep it here.</p>
           <Button asChild>
             <Link href="/">Explore the Mall</Link>
           </Button>
@@ -53,7 +53,7 @@ export default async function WishlistPage() {
                   {unavailable.length}
                 </span>
               </div>
-              <p className="mt-1 max-w-2xl text-sm text-brand-dark/55">
+              <p className="mt-1 max-w-2xl text-sm text-brand-muted">
                 These saved gifts aren&apos;t available right now. They&apos;ll reappear here automatically if they become live again.
               </p>
               <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">

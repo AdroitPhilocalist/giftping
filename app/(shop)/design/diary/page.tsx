@@ -9,7 +9,7 @@ import { ReviewSpread } from "@/components/diary/review/ReviewSpread";
 import { YearSpread } from "@/components/diary/year/YearSpread";
 import { reviewYear, summariseYear } from "@/lib/diary/memories";
 import { toMonthData } from "@/lib/diary/page-data";
-import { CONTACTS, EVENTS, GIFTS, IDEAS, MOM_MOMENTS, PLAN, POOL, ROWS, TIMELINE, TODAY } from "./fixtures";
+import { CONTACTS, EVENTS, GIFTS, IDEAS, MOM_MOMENTS, POOL, ROWS, TIMELINE, TODAY } from "./fixtures";
 
 export const metadata = { title: "Diary preview — GiftPing", robots: { index: false, follow: false } };
 
@@ -43,10 +43,8 @@ export default async function DiaryPreviewPage({ searchParams }: { searchParams:
           events={EVENTS.filter((e) => e.contact_id === "1")}
           moments={MOM_MOMENTS}
           timeline={TIMELINE}
-          plan={PLAN}
           ideas={IDEAS}
           ideasWho="Mom's birthday"
-          pick={{ eventId: "e1", occasionDate: "2026-10-03", pickedProductId: "p1" }}
           defaultEventType="birthday"
           giftsHref="/gifts-for/parents"
         />

@@ -207,7 +207,7 @@ export function ProductForm({
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </Select>
-              {depth === 0 ? <p className="mt-1 text-xs text-brand-dark/50">Separate from the category above — e.g. Jewellery, Candles, Flowers &amp; Plants.</p> : null}
+              {depth === 0 ? <p className="mt-1 text-xs text-brand-muted">Separate from the category above — e.g. Jewellery, Candles, Flowers &amp; Plants.</p> : null}
             </div>
           ))}
         </div>
@@ -225,7 +225,7 @@ export function ProductForm({
 
       {effectiveAttributes.length > 0 ? (
         <Section title="Type-specific details">
-          <p className="-mt-2 text-xs text-brand-dark/50">Optional, but every answer helps shoppers find this product with the filters on its category page.</p>
+          <p className="-mt-2 text-xs text-brand-muted">Optional, but every answer helps shoppers find this product with the filters on its category page.</p>
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           {effectiveAttributes.map((attr) => (
             <div key={attr.id} className={attr.input_type === "multi_select" ? "sm:col-span-2" : undefined}>
@@ -326,7 +326,7 @@ export function ProductForm({
       </Section>
 
       <Section title="Personalised text on the photo (optional)">
-        <p className="text-sm text-brand-dark/60">For products a customer can have a name or short line put on (an engraved plate, a printed box). Shoppers type their text and watch it appear on your photo before they buy; you then receive the exact words with the order.</p>
+        <p className="text-sm text-brand-muted">For products a customer can have a name or short line put on (an engraved plate, a printed box). Shoppers type their text and watch it appear on your photo before they buy; you then receive the exact words with the order.</p>
         <label className="flex items-center gap-2 text-sm font-medium text-brand-dark">
           <input type="checkbox" className="h-4 w-4 accent-brand-primary" {...register("engraving.enabled")} />
           This product can be personalised with text
@@ -361,7 +361,7 @@ export function ProductForm({
                 <div className="max-w-md">
                   <Label htmlFor="eng-sample">Try a name (to test how it fits)</Label>
                   <Input id="eng-sample" value={sample} onChange={(e) => setSample(e.target.value)} maxLength={80} />
-                  {!sampleCheck.ok ? <p className="mt-1 text-xs text-brand-secondary-dark">{sampleCheck.error} (Customers will be stopped at this limit.)</p> : <p className="mt-1 text-xs text-brand-dark/50">Try the longest name you expect — it shrinks to fit the box.</p>}
+                  {!sampleCheck.ok ? <p className="mt-1 text-xs text-brand-secondary-dark">{sampleCheck.error} (Customers will be stopped at this limit.)</p> : <p className="mt-1 text-xs text-brand-muted">Try the longest name you expect — it shrinks to fit the box.</p>}
                 </div>
                 <EngravingPlacementEditor imageUrl={primaryImageUrl} config={engConfig} sample={sample} onChange={applyPlacement} />
                 <FieldError message={errors.engraving?.x?.message} />
@@ -374,7 +374,7 @@ export function ProductForm({
       </Section>
 
       <Section title="Variants (optional)">
-        <p className="-mt-2 text-xs text-brand-dark/50">
+        <p className="-mt-2 text-xs text-brand-muted">
           e.g. type &ldquo;Wrapping style&rdquo;, value &ldquo;Royal Blue&rdquo;. Removing a variant hides it rather than
           deleting it, so past orders keep their history.
         </p>

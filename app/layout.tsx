@@ -3,8 +3,9 @@ import { baseOpenGraph, siteUrl } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, Newsreader } from "next/font/google";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { Toaster } from "@/components/ui/Toast";
 import { OneSignalIdentity } from "@/components/shop/OneSignalIdentity";
 import { getServerUser } from "@/lib/auth/session";
@@ -77,11 +78,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <NavProgress />
         </Suspense>
         <TooltipProvider>
-          <Navbar />
-          {/* Matches .gp-header's own height exactly (globals.css) — the header is `fixed`, so it no longer reserves this space itself; every
-              page needs it back as padding, except the homepage hero, which cancels it again with a negative margin to bleed under the header. */}
-          <main className="flex-1 pt-[5.5rem] lg:pt-[6.5rem]">{children}</main>
-          <Footer />
+          <SiteChrome navbar={<Navbar />} footer={<Footer />}>
+            {children}
+          </SiteChrome>
           <Toaster />
           {user && oneSignalAppId && pushSdkAllowed ? (
             <OneSignalIdentity appId={oneSignalAppId} userId={user.id} nonce={nonce} />

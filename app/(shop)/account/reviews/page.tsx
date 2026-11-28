@@ -13,14 +13,14 @@ export default async function MyReviewsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/account" className="text-sm text-brand-dark/60 hover:underline">
+      <Link href="/account" className="text-sm text-brand-muted hover:underline">
         ← My Account
       </Link>
       <h1 className="mt-2 font-heading text-3xl text-brand-dark">My Reviews</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Everything you&apos;ve written, and a place to change your mind.</p>
+      <p className="mt-1 text-sm text-brand-muted">Everything you&apos;ve written, and a place to change your mind.</p>
 
       {reviews.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">
+        <p className="mt-6 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
           You haven&apos;t written a review yet — you can write one from a delivered order.
         </p>
       ) : (
@@ -37,13 +37,13 @@ export default async function MyReviewsPage() {
                     {product ? (
                       <Link href={`/products/${product.slug}`} className="font-medium text-brand-dark hover:underline">{product.name}</Link>
                     ) : (
-                      <p className="font-medium text-brand-dark/50">This product is no longer available</p>
+                      <p className="font-medium text-brand-muted">This product is no longer available</p>
                     )}
                     <div className="mt-1 flex items-center gap-0.5" aria-label={`${review.rating} out of 5 stars`}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Star key={n} className={n <= review.rating ? "h-4 w-4 fill-brand-secondary text-brand-secondary" : "h-4 w-4 fill-transparent text-brand-dark/20"} />
                       ))}
-                      <span className="ml-2 text-xs text-brand-dark/40">
+                      <span className="ml-2 text-xs text-brand-muted">
                         {new Date(review.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         {review.updated_at !== review.created_at ? " (edited)" : ""}
                       </span>

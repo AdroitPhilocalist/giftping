@@ -75,7 +75,7 @@ export function EngravingPlacementEditor({ imageUrl, config, sample, onChange }:
 
   const slider = (id: string, label: string, value: number, min: number, max: number, set: (n: number) => EngravingPlacement) => (
     <div>
-      <Label htmlFor={id}>{label} <span className="font-normal text-brand-dark/50">({Math.round(value * 10) / 10})</span></Label>
+      <Label htmlFor={id}>{label} <span className="font-normal text-brand-muted">({Math.round(value * 10) / 10})</span></Label>
       <input id={id} type="range" min={min} max={max} step={0.5} value={Math.min(max, Math.max(min, value))} onChange={(e) => onChange(clampPlacement(set(Number(e.target.value))))} className="w-full accent-brand-primary" />
     </div>
   );
@@ -108,7 +108,7 @@ export function EngravingPlacementEditor({ imageUrl, config, sample, onChange }:
           />
         </div>
       </div>
-      <p className="text-xs text-brand-dark/60">Drag the box to where the text should go; drag the round handle to resize it. This is the crop shoppers see.</p>
+      <p className="text-xs text-brand-muted">Drag the box to where the text should go; drag the round handle to resize it. This is the crop shoppers see.</p>
 
       <details className="rounded-button border border-brand-dark/10 bg-brand-surface p-3 text-sm">
         <summary className="cursor-pointer font-medium text-brand-dark">Fine-tune with sliders</summary>

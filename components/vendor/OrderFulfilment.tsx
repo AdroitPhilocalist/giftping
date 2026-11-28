@@ -56,7 +56,7 @@ export function OrderFulfilment({
     });
   }
 
-  if (cancelled) return <p className="text-sm text-brand-dark/50">This order was cancelled.</p>;
+  if (cancelled) return <p className="text-sm text-brand-muted">This order was cancelled.</p>;
 
   if (shipment?.awb_number) {
     return (
@@ -118,7 +118,7 @@ export function OrderFulfilment({
         <Button size="sm" onClick={book} disabled={isPending || !courierEnabled}>
           {isPending ? "Booking…" : "Book courier"}
         </Button>
-        {!courierEnabled ? <span className="text-xs text-brand-dark/60">Courier booking isn&apos;t switched on yet.</span> : null}
+        {!courierEnabled ? <span className="text-xs text-brand-muted">Courier booking isn&apos;t switched on yet.</span> : null}
       </div>
       {error ? <p className="text-xs text-red-700">{error}</p> : null}
     </div>

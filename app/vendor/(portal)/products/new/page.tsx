@@ -12,7 +12,7 @@ export default async function NewProductPage() {
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Add a product</h1>
-      <p className="mb-6 mt-1 text-sm text-brand-dark/60">Save the details first — you&apos;ll add photos on the next screen.</p>
+      <p className="mb-6 mt-1 text-sm text-brand-muted">Save the details first — you&apos;ll add photos on the next screen.</p>
       <ProductForm productId={null} categories={categories} productTypes={productTypes} productAttributes={productAttributes} />
     </div>
   );

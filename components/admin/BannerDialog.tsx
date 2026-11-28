@@ -84,7 +84,7 @@ export function BannerDialog({ initial }: { initial?: BannerFormValues }) {
   }
 
   const field = (label: string, id: string, node: React.ReactNode, hint?: string) => (
-    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-dark/50">{hint}</p> : null}</div>
+    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
   );
 
   return (
@@ -102,7 +102,7 @@ export function BannerDialog({ initial }: { initial?: BannerFormValues }) {
               type="button"
               onClick={() => fileInput.current?.click()}
               disabled={uploading}
-              className="mt-1 flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-brand-dark/25 bg-brand-accent/40 text-sm text-brand-dark/60 hover:bg-brand-accent"
+              className="mt-1 flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-brand-dark/25 bg-brand-accent/40 text-sm text-brand-muted hover:bg-brand-accent"
             >
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- an admin-side preview of a just-uploaded file
@@ -112,7 +112,7 @@ export function BannerDialog({ initial }: { initial?: BannerFormValues }) {
               )}
             </button>
             <input ref={fileInput} id="bn-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-            <p className="mt-1 text-xs text-brand-dark/50">{uploading ? "Uploading…" : "Wide image, about 16:7 (1920×840 is ideal), JPEG/PNG/WebP up to 4MB. Click the picture to change it."}</p>
+            <p className="mt-1 text-xs text-brand-muted">{uploading ? "Uploading…" : "Wide image, about 16:7 (1920×840 is ideal), JPEG/PNG/WebP up to 4MB. Click the picture to change it."}</p>
           </div>
           {field("Headline", "bn-head", <Input id="bn-head" value={form.headline} maxLength={80} onChange={(e) => set("headline", e.target.value)} placeholder="Festive gifting is here" />, "Shown over the image. Leave blank if the image already says it.")}
           {field("Sub-heading", "bn-sub", <Textarea id="bn-sub" value={form.subheading} maxLength={200} onChange={(e) => set("subheading", e.target.value)} />)}

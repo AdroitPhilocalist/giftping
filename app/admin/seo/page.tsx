@@ -29,7 +29,7 @@ export default async function AdminSeoPage() {
     <div className="max-w-5xl space-y-8">
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">SEO</h1>
-        <p className="mt-1 max-w-2xl text-sm text-brand-dark/60">
+        <p className="mt-1 max-w-2xl text-sm text-brand-muted">
           What search engines and shared links show for GiftPing&apos;s pages. Leave anything blank to use the built-in wording.{" "}
           <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="underline">sitemap.xml ↗</a> · <a href="/robots.txt" target="_blank" rel="noreferrer" className="underline">robots.txt ↗</a>
         </p>
@@ -63,7 +63,7 @@ export default async function AdminSeoPage() {
               {catsNoSeoText.length === 0 ? "Every occasion page has its own search title or description." : `${catsNoSeoText.length} of ${cats.length} have no custom search text — they use their name and short description.`}
             </p>
             {catsNoAnyDescription.length > 0 ? <p className="mt-1 text-sm text-red-700">{catsNoAnyDescription.length} have no description at all: {catsNoAnyDescription.map((c) => c.name).join(", ")}.</p> : null}
-            <p className="mt-2 text-xs text-brand-dark/50">Set the search title and description for each occasion in <Link href="/admin/categories" className="underline">Categories</Link> (Edit → Meta title and Meta description).</p>
+            <p className="mt-2 text-xs text-brand-muted">Set the search title and description for each occasion in <Link href="/admin/categories" className="underline">Categories</Link> (Edit → Meta title and Meta description).</p>
           </div>
           <div className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
             <h3 className="font-medium text-brand-dark">Product pages</h3>
@@ -72,7 +72,7 @@ export default async function AdminSeoPage() {
                 ? `All ${activeProducts ?? 0} live products have a description search engines can use.`
                 : `${noDescription} of ${activeProducts ?? 0} live products have no description at all, so search results show nothing under them.`}
             </p>
-            <p className="mt-2 text-xs text-brand-dark/50">Products use the boutique&apos;s own short description (or the name). Boutiques write these in their product form.</p>
+            <p className="mt-2 text-xs text-brand-muted">Products use the boutique&apos;s own short description (or the name). Boutiques write these in their product form.</p>
           </div>
         </div>
       </section>

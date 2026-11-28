@@ -32,7 +32,7 @@ export function VendorSignupLanding({
       {/* ── the doorway ─────────────────────────────────────────────────────────────────────────────────────────────── */}
       <section className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
         <div className="rise">
-          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Sell on GiftPing</p>
+          <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Sell on GiftPing</p>
           <h1 className="mt-3 font-heading text-4xl leading-tight text-brand-dark sm:text-5xl">
             Open your boutique in <span className="accent-word">the mall</span>.
           </h1>
@@ -50,7 +50,7 @@ export function VendorSignupLanding({
               <Link href="/sign-in?redirectTo=/vendor/register">Sign in</Link>
             </Button>
           </div>
-          <p className="mt-4 text-sm text-brand-dark/55">
+          <p className="mt-4 text-sm text-brand-muted">
             Applying takes about five minutes. Our team reads every application before a boutique goes live — and you can shop with the same
             account while you wait.
           </p>
@@ -64,7 +64,7 @@ export function VendorSignupLanding({
           )}
           <Ambience kind="sparks" count={10} />
           <div className="relative flex min-h-[16rem] flex-col justify-end bg-gradient-to-t from-brand-primary-dark/85 via-brand-primary-dark/25 to-transparent p-6 sm:min-h-[22rem] sm:p-8 lg:min-h-[26rem]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/80">Boutique Avenue</p> {/* theme-safe: text on a photo scrim */}
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/80">Boutique Avenue</p> {/* theme-safe: text on a photo scrim */}
             <p className="mt-2 max-w-xs font-heading text-2xl leading-snug text-white">Every shopfront here is a brand of its own.</p> {/* theme-safe: text on a photo scrim */}
           </div>
         </div>
@@ -72,7 +72,7 @@ export function VendorSignupLanding({
 
       {/* ── how it works ────────────────────────────────────────────────────────────────────────────────────────────── */}
       <Reveal as="section" className="mt-16 border-t border-brand-dark/[0.07] pt-12">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">How it works</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">How it works</p>
         <h2 className="mt-2 font-heading text-3xl text-brand-dark">Three steps to your shopfront.</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-8">
           {[
@@ -94,7 +94,7 @@ export function VendorSignupLanding({
                 {i + 1}
               </span>
               <p className="mt-4 font-heading text-xl text-brand-dark">{step.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-brand-dark/65">{step.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-brand-muted">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -102,7 +102,7 @@ export function VendorSignupLanding({
 
       {/* ── what a boutique actually gets ───────────────────────────────────────────────────────────────────────────── */}
       <Reveal as="section" className="mt-16 border-t border-brand-dark/[0.07] pt-12">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">What you get</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">What you get</p>
         <h2 className="mt-2 font-heading text-3xl text-brand-dark">A storefront, and the till behind it.</h2>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:gap-4">
           {[
@@ -130,7 +130,7 @@ export function VendorSignupLanding({
             <li key={title} className="rounded-card border border-brand-dark/[0.07] bg-brand-surface p-5 shadow-card">
               <Icon className="h-6 w-6 text-brand-secondary" strokeWidth={1.6} aria-hidden="true" />
               <p className="mt-3 font-heading text-lg text-brand-dark">{title}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-brand-dark/65">{text}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">{text}</p>
             </li>
           ))}
         </ul>
@@ -141,29 +141,29 @@ export function VendorSignupLanding({
         <div className="rounded-card border border-brand-dark/[0.07] bg-brand-accent/40 p-6 shadow-card sm:p-8">
           <div className="flex items-center gap-2">
             <Landmark className="h-5 w-5 text-brand-secondary-dark" strokeWidth={1.7} aria-hidden="true" />
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">The money, plainly</p>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">The money, plainly</p>
           </div>
           <h2 className="mt-2 font-heading text-3xl text-brand-dark">How you get paid.</h2>
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             <div>
-              <dt className="text-xs uppercase tracking-widest text-brand-dark/45">Commission</dt>
+              <dt className="text-xs uppercase tracking-widest text-brand-muted">Commission</dt>
               <dd className="mt-1 font-heading text-3xl text-brand-dark">Per order</dd>
-              <p className="mt-1 text-sm leading-relaxed text-brand-dark/60">
+              <p className="mt-1 text-sm leading-relaxed text-brand-muted">
                 taken out of your payout for that order — you are never invoiced for it up front.
               </p>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-widest text-brand-dark/45">Earnings clear</dt>
+              <dt className="text-xs uppercase tracking-widest text-brand-muted">Earnings clear</dt>
               <dd className="mt-1 font-heading text-3xl text-brand-dark">{holdDays} days</dd>
-              <p className="mt-1 text-sm leading-relaxed text-brand-dark/60">after delivery, which covers the returns window before a payout is due.</p>
+              <p className="mt-1 text-sm leading-relaxed text-brand-muted">after delivery, which covers the returns window before a payout is due.</p>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-widest text-brand-dark/45">If an order is refunded</dt>
+              <dt className="text-xs uppercase tracking-widest text-brand-muted">If an order is refunded</dt>
               <dd className="mt-1 font-heading text-3xl text-brand-dark">In proportion</dd>
-              <p className="mt-1 text-sm leading-relaxed text-brand-dark/60">that item&apos;s earnings shrink with it — refunds never touch the rest of your payout.</p>
+              <p className="mt-1 text-sm leading-relaxed text-brand-muted">that item&apos;s earnings shrink with it — refunds never touch the rest of your payout.</p>
             </div>
           </dl>
-          <p className="mt-6 text-xs leading-relaxed text-brand-dark/50">
+          <p className="mt-6 text-xs leading-relaxed text-brand-muted">
             Your commission rate is set for your boutique by GiftPing and applied when we settle your orders — ask us any time. The rest is in the{" "}
             <Link href="/vendor/terms" className="font-medium text-brand-secondary-dark underline underline-offset-2 hover:text-brand-secondary">
               vendor terms
@@ -178,7 +178,7 @@ export function VendorSignupLanding({
         <div className="flex flex-col items-start gap-6 rounded-card border border-brand-dark/[0.07] bg-brand-surface p-6 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="font-heading text-2xl text-brand-dark sm:text-3xl">Ready to open your boutique?</p>
-            <p className="mt-1.5 flex items-start gap-2 text-sm text-brand-dark/60">
+            <p className="mt-1.5 flex items-start gap-2 text-sm text-brand-muted">
               <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-secondary" strokeWidth={1.7} aria-hidden="true" />
               Create an account, apply, and keep shopping as a customer meanwhile.
             </p>

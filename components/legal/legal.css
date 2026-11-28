@@ -126,7 +126,7 @@
   display: block;
   margin-bottom: 0.3rem;
   font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--gp-copper) 78%, transparent);

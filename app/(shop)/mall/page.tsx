@@ -39,7 +39,7 @@ export default async function MallPage() {
       <section className="relative mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 lg:px-8 lg:pt-14">
         <div className="mb-8 max-w-md lg:absolute lg:left-8 lg:top-24 lg:z-10 lg:mb-0">
           <Reveal>
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-dark/70">The mall directory</p>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-dark/70">The mall directory</p>
             <h1 className="mt-3 font-heading text-5xl leading-[1.02] text-brand-dark sm:text-6xl">
               Explore.<br />Discover.<br /><span className="accent-word not-italic">Celebrate.</span>
             </h1>
@@ -73,7 +73,7 @@ export default async function MallPage() {
                 <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-brand-secondary font-heading text-lg text-brand-on-secondary">{z.n}</span>
                 <h3 className="relative mt-16 font-heading text-2xl">{z.title}</h3>
                 <p className="relative mt-1 text-sm text-brand-on-primary/70">{z.sub}</p>
-                <p className="relative mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-secondary">Explore Now <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" /></p>
+                <p className="relative mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-secondary-dark">Explore Now <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" /></p>
               </Link>
             </Reveal>
           ))}

@@ -1,6 +1,6 @@
 import { BarChart3, CalendarCheck, Feather, Gift, Heart, Users } from "lucide-react";
 import type { GiftingScore } from "@/lib/diary/gifting-score";
-import type { IdeaSet, PlanChip } from "@/lib/diary/home-book";
+import type { IdeaSet } from "@/lib/diary/home-book";
 import type { YearSummary } from "@/lib/diary/memories";
 import { diaryPersonHref } from "@/lib/diary/links";
 import { daysShort, possessive, tiltFor } from "@/lib/diary/present";
@@ -29,7 +29,7 @@ import { StreakBadge } from "../StreakBadge";
  */
 
 /** Page 1: whose diary this is, the next moments, and a few ideas for the nearest one. */
-export function FrontLeftPage({ name, moments, plans, ideaSet, options, themeId, preview = false }: { name: string; moments: MomentCardData[]; plans: PlanChip[]; ideaSet?: IdeaSet; options: PersonOption[]; themeId?: string; preview?: boolean }) {
+export function FrontLeftPage({ name, moments, ideaSet, options, themeId, preview = false }: { name: string; moments: MomentCardData[]; ideaSet?: IdeaSet; options: PersonOption[]; themeId?: string; preview?: boolean }) {
   return (
     <div className="flex h-full flex-col gap-3">
       <header className="relative pb-1 pt-1">
@@ -45,7 +45,7 @@ export function FrontLeftPage({ name, moments, plans, ideaSet, options, themeId,
         <BookmarkSeal top="-1.35rem" className="dy-bookmark" />
       </header>
 
-      <MomentTickets moments={moments} plans={plans} themeId={themeId} className="mt-1" addAction={<AddDateButton people={options} />} preview={preview} />
+      <MomentTickets moments={moments} themeId={themeId} className="mt-1" addAction={<AddDateButton people={options} />} preview={preview} />
 
       {ideaSet ? (
         <section aria-labelledby="front-ideas-h" className="mt-auto">

@@ -19,11 +19,11 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <Link href="/account" className="text-sm text-brand-dark/60 hover:underline">
+      <Link href="/account" className="text-sm text-brand-muted hover:underline">
         ← My Account
       </Link>
       <h1 className="mt-2 font-heading text-3xl text-brand-dark">Profile</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Your name, contact number, and photo.</p>
+      <p className="mt-1 text-sm text-brand-muted">Your name, contact number, and photo.</p>
 
       <div className="mt-6 space-y-6 rounded-card border border-brand-dark/10 bg-brand-surface p-5 shadow-card sm:p-6">
         <AvatarUpload url={user?.avatar_url ?? null} />

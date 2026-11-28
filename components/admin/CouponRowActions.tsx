@@ -19,11 +19,11 @@ export function CouponRowActions({ id, active, used }: { id: string; active: boo
     });
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending} onClick={() => run(() => setCouponActiveAction(id, !active), active ? "Coupon paused." : "Coupon activated.")} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending} onClick={() => run(() => setCouponActiveAction(id, !active), active ? "Coupon paused." : "Coupon activated.")} className="text-brand-muted hover:text-brand-primary">
         {active ? "Pause" : "Activate"}
       </button>
       {used ? null : (
-        <button type="button" disabled={pending} onClick={() => confirm("Delete this coupon? This can't be undone.") && run(() => deleteCouponAction(id), "Coupon deleted.")} className="text-brand-dark/50 hover:text-red-700">
+        <button type="button" disabled={pending} onClick={() => confirm("Delete this coupon? This can't be undone.") && run(() => deleteCouponAction(id), "Coupon deleted.")} className="text-brand-muted hover:text-red-700">
           Delete
         </button>
       )}

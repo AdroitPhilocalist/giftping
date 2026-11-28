@@ -16,7 +16,7 @@ export function LegalPage({ eyebrow, title, intro, updated, sections }: { eyebro
             <span className="font-medium text-brand-dark">Draft.</span> This page describes how {SITE.name} works today in plain language. It is awaiting a legal review and may change before launch.
           </p>
         )}
-        <p className="text-xs uppercase tracking-widest text-brand-dark/45">Last updated {updated}</p>
+        <p className="text-xs uppercase tracking-widest text-brand-muted">Last updated {updated}</p>
         <div className="mt-6 space-y-9">
           {sections.map((s, i) => (
             <section key={s.heading} aria-labelledby={`sec-${i}`}>

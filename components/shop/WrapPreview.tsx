@@ -36,7 +36,7 @@ export function WrapPreview({ wrapStyle, message, recipient, className }: { wrap
         {/* the card tucked into the ribbon; keyed on the style so it swings in again whenever the wrap changes */}
         <GiftCardPreview key={active.id} recipient={recipient} message={message} className="gp-wrap-card absolute -bottom-1 -right-1 w-[56%]" />
       </div>
-      <figcaption className="mt-2 text-center text-xs text-brand-dark/60">{active.label} — {active.detail}</figcaption>
+      <figcaption className="mt-2 text-center text-xs text-brand-muted">{active.label} — {active.detail}</figcaption>
     </figure>
   );
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ArrowLeft, Download } from "lucide-react";
 import { SettlementActions } from "@/components/admin/SettlementControls";
+import { VendorMark } from "@/components/admin/VendorIdentity";
 import { Badge } from "@/components/ui/Badge";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
@@ -17,7 +18,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
   await requireRole("admin");
   const supabase = await createClient();
 
-  const { data: s } = await supabase.from("vendor_settlements").select("id, vendor_id, amount, status, item_count, created_at, settled_at, payment_reference, notes, vendor:vendors ( business_name )").eq("id", id).maybeSingle();
+  const { data: s } = await supabase.from("vendor_settlements").select("id, vendor_id, amount, status, item_count, created_at, settled_at, payment_reference, notes, vendor:vendors ( business_name, logo_url )").eq("id", id).maybeSingle();
   if (!s) notFound();
   const { data: lines } = await supabase
     .from("order_item_financials")
@@ -28,12 +29,15 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/settlements" className="inline-flex items-center gap-1 text-sm text-brand-dark/60 hover:underline"><ArrowLeft className="h-4 w-4" /> Payouts</Link>
+      <Link href="/admin/settlements" className="inline-flex items-center gap-1 text-sm text-brand-muted hover:underline"><ArrowLeft className="h-4 w-4" /> Payouts</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-3xl text-brand-dark">{one(s.vendor)?.business_name}</h1>
-          <p className="text-sm text-brand-dark/60">Created {new Date(s.created_at).toLocaleString("en-IN")} · {s.item_count} lines{s.settled_at ? ` · paid ${new Date(s.settled_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : ""}{s.payment_reference ? ` · ref ${s.payment_reference}` : ""}</p>
-          {s.notes ? <p className="text-sm text-brand-dark/60">Note: {s.notes}</p> : null}
+        <div className="flex min-w-0 items-center gap-3">
+          <VendorMark url={one(s.vendor)?.logo_url} name={one(s.vendor)?.business_name ?? "Boutique"} size="md" />
+          <div className="min-w-0">
+            <h1 className="font-heading text-3xl text-brand-dark">{one(s.vendor)?.business_name}</h1>
+            <p className="text-sm text-brand-muted">Created {new Date(s.created_at).toLocaleString("en-IN")} · {s.item_count} lines{s.settled_at ? ` · paid ${new Date(s.settled_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : ""}{s.payment_reference ? ` · ref ${s.payment_reference}` : ""}</p>
+            {s.notes ? <p className="text-sm text-brand-muted">Note: {s.notes}</p> : null}
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <span className="font-heading text-2xl text-brand-dark">{formatCurrency(Number(s.amount))}</span>
@@ -47,7 +51,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
 
       <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
         <h2 className="font-heading text-lg text-brand-dark">Lines</h2>
-        {(lines ?? []).length === 0 ? <p className="mt-2 text-sm text-brand-dark/50">{s.status === "failed" ? "Voided — its lines returned to the payable pool." : "No lines."}</p> : (
+        {(lines ?? []).length === 0 ? <p className="mt-2 text-sm text-brand-muted">{s.status === "failed" ? "Voided — its lines returned to the payable pool." : "No lines."}</p> : (
           <ul className="mt-2 divide-y divide-brand-dark/10 text-sm">
             {(lines ?? []).map((l, i) => {
               const it = one(l.item);

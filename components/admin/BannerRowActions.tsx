@@ -19,12 +19,12 @@ export function BannerRowActions({ id, active, first, last }: { id: string; acti
     });
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending || first} onClick={() => run(() => moveBannerAction(id, "up"))} aria-label="Move earlier" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↑</button>
-      <button type="button" disabled={pending || last} onClick={() => run(() => moveBannerAction(id, "down"))} aria-label="Move later" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↓</button>
-      <button type="button" disabled={pending} onClick={() => run(() => setBannerActiveAction(id, !active), active ? "Banner paused." : "Banner activated.")} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending || first} onClick={() => run(() => moveBannerAction(id, "up"))} aria-label="Move earlier" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↑</button>
+      <button type="button" disabled={pending || last} onClick={() => run(() => moveBannerAction(id, "down"))} aria-label="Move later" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↓</button>
+      <button type="button" disabled={pending} onClick={() => run(() => setBannerActiveAction(id, !active), active ? "Banner paused." : "Banner activated.")} className="text-brand-muted hover:text-brand-primary">
         {active ? "Pause" : "Activate"}
       </button>
-      <button type="button" disabled={pending} onClick={() => confirm("Delete this banner and its image? This can't be undone.") && run(() => deleteBannerAction(id), "Banner deleted.")} className="text-brand-dark/50 hover:text-red-700">
+      <button type="button" disabled={pending} onClick={() => confirm("Delete this banner and its image? This can't be undone.") && run(() => deleteBannerAction(id), "Banner deleted.")} className="text-brand-muted hover:text-red-700">
         Delete
       </button>
     </span>

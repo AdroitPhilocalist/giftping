@@ -146,11 +146,11 @@ export default async function CorporateGiftingPage() {
         <Jaali className="opacity-[0.08]" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-brand-secondary">For teams, clients & milestones</p>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-brand-gold">For teams, clients & milestones</p>
             <h1 className="mt-4 max-w-2xl text-balance font-heading text-4xl leading-[1.06] sm:text-5xl lg:text-6xl">
               Your name on every gift.
               <br />
-              <span className="text-brand-secondary italic">Our care in every detail.</span>
+              <span className="text-brand-gold italic">Our care in every detail.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-on-primary/75 sm:text-lg">
               From client thank-yous to company-wide celebrations, GiftPing curates, personalises and delivers gifts that carry your business with thought.
@@ -191,7 +191,7 @@ export default async function CorporateGiftingPage() {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark/80 via-brand-primary-dark/5 to-transparent" aria-hidden="true" />
               <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-brand-on-primary/15 bg-brand-primary/85 p-4 backdrop-blur-sm sm:inset-x-5 sm:bottom-5">
-                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-brand-secondary">A considered starting point</p>
+                <p className="text-xs font-medium uppercase tracking-[0.22em] text-brand-gold">A considered starting point</p>
                 <p className="mt-1 font-heading text-lg leading-snug text-brand-on-primary">
                   Executive hampers, desk essentials and welcome kits — ready to make your own.
                 </p>
@@ -202,13 +202,13 @@ export default async function CorporateGiftingPage() {
       </section>
 
       <nav aria-label="Corporate gifting sections" className="border-b border-brand-dark/[0.06] bg-brand-surface">
-        <div className="mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-3 text-xs font-medium text-brand-dark/60 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-3 text-xs font-medium text-brand-muted sm:px-6 lg:px-8">
           <a href="#what-we-handle" className="whitespace-nowrap transition-colors hover:text-brand-secondary-dark">What we handle</a>
           <a href="#details" className="whitespace-nowrap transition-colors hover:text-brand-secondary-dark">The details</a>
           <a href="#how-it-works" className="whitespace-nowrap transition-colors hover:text-brand-secondary-dark">How it works</a>
           <a href="#gifts" className="whitespace-nowrap transition-colors hover:text-brand-secondary-dark">Corporate gifts</a>
           <a href="#faqs" className="whitespace-nowrap transition-colors hover:text-brand-secondary-dark">FAQs</a>
-          <a href="#enquiry" className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-brand-secondary-dark hover:text-brand-secondary">
+          <a href="#enquiry" className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-brand-secondary-dark hover:text-brand-dark">
             Request a proposal <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </a>
         </div>
@@ -227,14 +227,14 @@ export default async function CorporateGiftingPage() {
                 <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
               </span>
               <h2 className="mt-4 font-heading text-xl leading-snug text-brand-dark">{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-brand-dark/65">{text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-brand-muted">{text}</p>
             </article>
           ))}
         </div>
         <div className="mt-6 rounded-card border border-brand-dark/[0.07] bg-brand-accent/45 p-5 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-6">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-brand-secondary-dark">Also part of the brief</p>
-            <p className="mt-1 text-sm text-brand-dark/65">Conference kits, branded merchandise, festive hampers, milestone awards — and the list you haven&apos;t written down yet.</p>
+            <p className="text-xs font-medium uppercase tracking-[0.24em] text-brand-secondary-dark">Also part of the brief</p>
+            <p className="mt-1 text-sm text-brand-muted">Conference kits, branded merchandise, festive hampers, milestone awards — and the list you haven&apos;t written down yet.</p>
           </div>
           <Link href="#enquiry" className="mt-3 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand-secondary-dark hover:text-brand-secondary sm:mt-0">
             Tell us what you need <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -245,18 +245,18 @@ export default async function CorporateGiftingPage() {
       <section id="details" className="scroll-mt-24 bg-brand-accent/45">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8 lg:py-20">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">The details, handled</p>
+            <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">The details, handled</p>
             <h2 className="mt-2 font-heading text-3xl leading-tight text-brand-dark sm:text-4xl">
               One brief. One team. <span className="accent-word">Every detail.</span>
             </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-brand-dark/65 sm:text-base">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-brand-muted sm:text-base">
               Corporate gifting gets complicated when twenty small decisions land on your desk. We take the production, personalisation, packing and delivery off it — and keep you in the loop at the moments that matter.
             </p>
             <Link href="#enquiry" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-secondary-dark hover:text-brand-secondary">
               Start with a brief <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="mt-8">
-              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-brand-dark/45">Branding options</p>
+              <p className="text-xs font-medium uppercase tracking-[0.22em] text-brand-muted">Branding options</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {BRANDING_OPTIONS.map((option) => <li key={option} className="rounded-full border border-brand-dark/10 bg-brand-surface px-3 py-1.5 text-xs text-brand-dark/70">{option}</li>)}
               </ul>
@@ -267,7 +267,7 @@ export default async function CorporateGiftingPage() {
               <article key={title} className="rounded-card border border-brand-dark/[0.07] bg-brand-surface p-5 shadow-card">
                 <Icon className="h-5 w-5 text-brand-secondary-dark" strokeWidth={1.6} aria-hidden="true" />
                 <h3 className="mt-3 font-heading text-lg leading-snug text-brand-dark">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-brand-dark/60">{text}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">{text}</p>
               </article>
             ))}
           </div>
@@ -285,11 +285,11 @@ export default async function CorporateGiftingPage() {
             <li key={step.title} className="relative rounded-card border border-brand-dark/[0.07] bg-brand-surface p-5 shadow-card">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-primary font-heading text-lg text-brand-on-primary">{index + 1}</span>
               <h2 className="mt-4 font-heading text-xl leading-snug text-brand-dark">{step.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-brand-dark/65">{step.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-brand-muted">{step.text}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-center text-xs leading-relaxed text-brand-dark/45">
+        <p className="mt-6 text-center text-xs leading-relaxed text-brand-muted">
           Lead times depend on branding and quantity. We&apos;ll confirm dates in your quote before you commit.
         </p>
       </section>
@@ -314,12 +314,12 @@ export default async function CorporateGiftingPage() {
               </ProductGrid>
             </SpotlightSection>
           ) : (
-            <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 bg-brand-surface p-10 text-center text-sm text-brand-dark/55">
+            <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 bg-brand-surface p-10 text-center text-sm text-brand-muted">
               Our corporate collection is being refreshed. Tell us the brief and we&apos;ll curate something for you.
             </p>
           )}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-brand-dark/55">Need something outside the collection? We can source from our boutiques and Originals.</p>
+            <p className="text-sm text-brand-muted">Need something outside the collection? We can source from our boutiques and Originals.</p>
             <Link href="#enquiry" className="inline-flex items-center gap-1 text-sm font-medium text-brand-secondary-dark hover:text-brand-secondary">
               Ask for a curated shortlist <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -332,9 +332,9 @@ export default async function CorporateGiftingPage() {
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-14">
             <div className="lg:sticky lg:top-28">
-              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary">Let&apos;s make it yours</p>
+              <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-gold">Let&apos;s make it yours</p>
               <h2 className="mt-3 text-balance font-heading text-3xl leading-tight sm:text-4xl">
-                A better brief makes <span className="text-brand-secondary italic">a better gift.</span>
+                A better brief makes <span className="text-brand-gold italic">a better gift.</span>
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-brand-on-primary/70 sm:text-base">
                 Tell us about the people, the budget and the moment. We&apos;ll come back with a shortlist and a quote that makes the next decision easy.
@@ -347,7 +347,7 @@ export default async function CorporateGiftingPage() {
                   "We produce, pack and dispatch — keeping you updated.",
                 ].map((point, index) => (
                   <li key={point} className="flex gap-3">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-brand-secondary/40 text-xs text-brand-secondary">{index + 1}</span>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-brand-secondary/40 text-xs text-brand-gold">{index + 1}</span>
                     <span className="text-sm leading-relaxed text-brand-on-primary/70">{point}</span>
                   </li>
                 ))}
@@ -357,7 +357,7 @@ export default async function CorporateGiftingPage() {
                 <p className="mt-1 text-sm leading-relaxed text-brand-on-primary/60">
                   Share your number in the brief and we&apos;ll arrange a call. For anything else, our contact page is the quickest route.
                 </p>
-                <Link href="/contact" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-secondary hover:text-brand-on-primary">
+                <Link href="/contact" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-gold hover:text-brand-on-primary">
                   Contact GiftPing <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -365,7 +365,7 @@ export default async function CorporateGiftingPage() {
             <div>
               <CorporateEnquiryForm minDeliveryDate={minDeliveryDate} />
               <p className="mt-4 text-center text-xs text-brand-on-primary/60 lg:hidden">
-                Prefer to talk it through? <Link href="/contact" className="font-medium text-brand-secondary underline underline-offset-2">Contact GiftPing</Link>.
+                Prefer to talk it through? <Link href="/contact" className="font-medium text-brand-gold underline underline-offset-2">Contact GiftPing</Link>.
               </p>
             </div>
           </div>
@@ -385,7 +385,7 @@ export default async function CorporateGiftingPage() {
                 {faq.question}
                 <ChevronDown className="h-4 w-4 shrink-0 text-brand-secondary-dark transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-dark/65">{faq.answer}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-muted">{faq.answer}</p>
             </details>
           ))}
         </div>

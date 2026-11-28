@@ -50,7 +50,7 @@ export function DeliveryChecker({ productId }: { productId: string }) {
           value={pincode}
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
           placeholder="Enter delivery pincode"
-          className="min-w-0 flex-1 rounded-button border border-brand-dark/15 bg-brand-light/60 px-3 py-2 text-sm text-brand-dark placeholder:text-brand-dark/45 focus:border-brand-secondary focus:outline-none focus:ring-2 focus:ring-brand-secondary/30"
+          className="min-w-0 flex-1 rounded-button border border-brand-dark/15 bg-brand-light/60 px-3 py-2 text-sm text-brand-dark placeholder:text-brand-placeholder focus:border-brand-secondary focus:outline-none focus:ring-2 focus:ring-brand-secondary/30"
         />
         <Button type="submit" size="sm" variant="secondary" disabled={pending || pincode.length !== 6}>{pending ? "Checking…" : "Check"}</Button>
       </form>

@@ -130,7 +130,7 @@ export default async function CategoryPage({
           <div>
             <ShopToolbar total={total} vendors={vendors} hide={hide} current={current} hrefFor={hrefFor} />
             {products.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">
+              <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
                 {anyFilter ? (
                   <>
                     No gifts match these filters yet.{" "}

@@ -42,9 +42,9 @@ export default async function GiftFinderPage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="mx-auto max-w-3xl text-center">
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Gift finder</p>
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Gift finder</p>
         <h1 className="mt-2 font-heading text-4xl text-brand-dark sm:text-5xl">{answers ? <>Gifts they&apos;ll <span className="accent-word">love</span></> : <>Find the perfect gift in <span className="accent-word">four</span> questions</>}</h1>
-        {!answers ? <p className="mt-3 text-brand-dark/65">Tell us a little about who you&apos;re shopping for and we&apos;ll pick from every boutique in the mall.</p> : null}
+        {!answers ? <p className="mt-3 text-brand-muted">Tell us a little about who you&apos;re shopping for and we&apos;ll pick from every boutique in the mall.</p> : null}
       </header>
 
       <div className="mx-auto mt-8 max-w-3xl">
@@ -57,7 +57,7 @@ export default async function GiftFinderPage({ searchParams }: { searchParams: P
             <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-card border border-brand-dark/10 bg-brand-surface p-10 text-center shadow-card">
               <Robin pose="sleeping" className="w-28" title="" />
               <h2 id="results-heading" className="font-heading text-2xl text-brand-dark">Nothing fits just yet</h2>
-              <p className="text-sm text-brand-dark/65">We couldn&apos;t find a match inside that budget. A little more room usually helps — or browse everything for that occasion.</p>
+              <p className="text-sm text-brand-muted">We couldn&apos;t find a match inside that budget. A little more room usually helps — or browse everything for that occasion.</p>
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild><Link href={`/gift-finder?${quizQuery({ ...answers, budget: "any" })}`}>Show gifts at any price</Link></Button>
                 <Button variant="secondary" asChild><Link href="/categories">Browse occasions</Link></Button>
@@ -67,7 +67,7 @@ export default async function GiftFinderPage({ searchParams }: { searchParams: P
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="results-heading" className="font-heading text-2xl text-brand-dark">{results.length} {results.length === 1 ? "idea" : "ideas"} for {labelOf.who(answers.who).toLowerCase()}</h2>
-                <p className="text-sm text-brand-dark/55">Best matches first</p>
+                <p className="text-sm text-brand-muted">Best matches first</p>
               </div>
               <ProductGrid className="mt-5">
                 {results.map(({ card, reasons }, i) => (

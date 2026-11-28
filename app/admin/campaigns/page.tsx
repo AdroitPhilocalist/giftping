@@ -37,7 +37,7 @@ export default async function AdminCampaignsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-3xl text-brand-dark">Email campaigns</h1>
-          <p className="mt-1 max-w-2xl text-sm text-brand-dark/60">Offers and announcements to customers who have <strong>opted in</strong>. Nobody is on the list unless they ticked the box at sign-up or switched it on in their settings, and every email has a one-click unsubscribe.</p>
+          <p className="mt-1 max-w-2xl text-sm text-brand-muted">Offers and announcements to customers who have <strong>opted in</strong>. Nobody is on the list unless they ticked the box at sign-up or switched it on in their settings, and every email has a one-click unsubscribe.</p>
         </div>
         <Button asChild><Link href="/admin/campaigns/new">New campaign</Link></Button>
       </div>
@@ -53,19 +53,19 @@ export default async function AdminCampaignsPage() {
         <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
           <h2 className="font-heading text-lg text-brand-dark">Audience</h2>
           <p className="mt-2 font-heading text-3xl text-brand-dark">{subscribers.length.toLocaleString("en-IN")}</p>
-          <p className="text-sm text-brand-dark/60">{total > 0 ? `of ${total.toLocaleString("en-IN")} customers (${Math.round((subscribers.length / total) * 100)}%) have opted in.` : "customers have opted in."}</p>
-          <p className="mt-2 text-xs text-brand-dark/50">Counts only — individual addresses aren&apos;t listed. Segments: {SEGMENTS.map((s) => s.label).join(", ")}.</p>
+          <p className="text-sm text-brand-muted">{total > 0 ? `of ${total.toLocaleString("en-IN")} customers (${Math.round((subscribers.length / total) * 100)}%) have opted in.` : "customers have opted in."}</p>
+          <p className="mt-2 text-xs text-brand-muted">Counts only — individual addresses aren&apos;t listed. Segments: {SEGMENTS.map((s) => s.label).join(", ")}.</p>
         </section>
         <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
           <h2 className="font-heading text-lg text-brand-dark">Sending limits</h2>
           <p className="mt-1 text-sm text-brand-dark/70">Sent today: <strong>{usage.sentToday}</strong> of {limits.dailyCap} · this month: <strong>{usage.sentThisMonth}</strong> of {limits.monthlyCap} · room left now: <strong>{allowance}</strong></p>
-          <p className="mt-1 text-xs text-brand-dark/50">Order and diary emails use the same email account allowance, so keep these well below your plan&apos;s limits. When you move to a paid email plan, raise them here — nothing else changes.</p>
+          <p className="mt-1 text-xs text-brand-muted">Order and diary emails use the same email account allowance, so keep these well below your plan&apos;s limits. When you move to a paid email plan, raise them here — nothing else changes.</p>
           <CampaignLimitsForm dailyCap={limits.dailyCap} monthlyCap={limits.monthlyCap} />
         </section>
       </div>
 
       {!campaigns || campaigns.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">No campaigns yet.</p>
+        <p className="rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">No campaigns yet.</p>
       ) : (
         <ul className="divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
           {campaigns.map((c) => (
@@ -73,9 +73,9 @@ export default async function AdminCampaignsPage() {
               <Link href={`/admin/campaigns/${c.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-brand-accent/30">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-brand-dark">{c.name} <Badge variant={STATUS_BADGE[c.status as keyof typeof STATUS_BADGE] ?? "neutral"}>{c.status}</Badge></p>
-                  <p className="truncate text-xs text-brand-dark/60">{c.subject} · {SEGMENTS.find((s) => s.key === c.segment)?.label ?? c.segment}</p>
+                  <p className="truncate text-xs text-brand-muted">{c.subject} · {SEGMENTS.find((s) => s.key === c.segment)?.label ?? c.segment}</p>
                 </div>
-                <span className="text-xs text-brand-dark/50">{c.recipient_count > 0 ? `${c.recipient_count} recipients · ` : ""}{new Date(c.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                <span className="text-xs text-brand-muted">{c.recipient_count > 0 ? `${c.recipient_count} recipients · ` : ""}{new Date(c.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
               </Link>
             </li>
           ))}

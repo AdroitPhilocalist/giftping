@@ -227,7 +227,7 @@ export function VendorApplicationForm() {
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-brand-secondary-dark">
               Step {step + 1} of {STEPS.length}
             </p>
-            <p className="text-xs text-brand-dark/45">{active.label}</p>
+            <p className="text-xs text-brand-muted">{active.label}</p>
           </div>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-brand-dark/10" role="presentation">
             <div
@@ -244,7 +244,7 @@ export function VendorApplicationForm() {
             </span>
             <div className="min-w-0">
               <h2 className="font-heading text-xl leading-snug text-brand-dark sm:text-2xl">{active.title}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-brand-dark/55">{active.hint}</p>
+              <p className="mt-1 text-sm leading-relaxed text-brand-muted">{active.hint}</p>
             </div>
           </div>
 
@@ -378,7 +378,7 @@ export function VendorApplicationForm() {
 
                 <div className="rounded-card border border-brand-dark/[0.07] bg-brand-accent/40 p-4">
                   <p className="font-heading text-base text-brand-dark">What happens next</p>
-                  <p className="mt-1 text-sm leading-relaxed text-brand-dark/65">
+                  <p className="mt-1 text-sm leading-relaxed text-brand-muted">
                     A human on the GiftPing team reads every application before a boutique goes live — usually within a day or two. You&apos;ll see the
                     decision on this page and in your notifications, and you can start adding products the moment it&apos;s approved.
                   </p>
@@ -426,7 +426,7 @@ export function VendorApplicationForm() {
               </Button>
             )}
           </div>
-          <p className="mt-3 text-center text-xs text-brand-dark/45 sm:text-right">
+          <p className="mt-3 text-center text-xs text-brand-muted sm:text-right">
             {isLast ? "Nothing is published until our team approves it." : `${step + 1} of ${STEPS.length} — your answers are kept between steps.`}
           </p>
         </div>
@@ -439,12 +439,12 @@ export function VendorApplicationForm() {
             <ShopfrontArt name={values.businessName?.trim() ? values.businessName : undefined} />
           </div>
           <div className="bg-brand-surface px-4 py-3.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-brand-secondary-dark">Your shopfront</p>
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-brand-secondary-dark">Your shopfront</p>
             <p className="mt-1.5 font-heading text-lg leading-snug text-brand-dark">{values.businessName?.trim() || "Your boutique"}</p>
-            <p className="mt-0.5 text-xs text-brand-dark/55">{values.shortDescription?.trim() || values.businessType || "A tagline goes here"}</p>
+            <p className="mt-0.5 text-xs text-brand-muted">{values.shortDescription?.trim() || values.businessType || "A tagline goes here"}</p>
           </div>
         </div>
-        <p className="mt-2.5 text-xs leading-relaxed text-brand-dark/50">
+        <p className="mt-2.5 text-xs leading-relaxed text-brand-muted">
           Drawn as you type. Once you&apos;re approved you&apos;ll upload your own shopfront photo, banner and logo.
         </p>
 
@@ -463,13 +463,13 @@ export function VendorApplicationForm() {
                   aria-current={i === step ? "step" : undefined}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-button px-3 py-2 text-left text-sm transition-colors",
-                    i === step ? "bg-brand-accent/70 text-brand-dark" : reachable ? "text-brand-dark/70 hover:bg-brand-accent/40" : "text-brand-dark/35",
+                    i === step ? "bg-brand-accent/70 text-brand-dark" : reachable ? "text-brand-dark/70 hover:bg-brand-accent/40" : "text-brand-muted",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
-                      state === "done" ? "bg-brand-primary text-brand-on-primary" : state === "current" ? "bg-brand-secondary text-brand-on-secondary" : "border border-brand-dark/15 text-brand-dark/40",
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                      state === "done" ? "bg-brand-primary text-brand-on-primary" : state === "current" ? "bg-brand-secondary text-brand-on-secondary" : "border border-brand-dark/15 text-brand-muted",
                     )}
                   >
                     {state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
@@ -481,7 +481,7 @@ export function VendorApplicationForm() {
           })}
         </ol>
 
-        <p className="mt-5 hidden items-start gap-2 text-xs leading-relaxed text-brand-dark/50 lg:flex">
+        <p className="mt-5 hidden items-start gap-2 text-xs leading-relaxed text-brand-muted lg:flex">
           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-secondary" strokeWidth={1.7} aria-hidden="true" />
           Every application is reviewed by our team. Nothing you enter here is shown to shoppers until your boutique is approved.
         </p>
@@ -505,7 +505,7 @@ function ReviewRow({ label, onEdit, rows }: { label: string; onEdit: () => void;
       <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
         {shown.map(([k, v]) => (
           <div key={k} className="flex gap-2 text-sm">
-            <dt className="shrink-0 text-brand-dark/45">{k}</dt>
+            <dt className="shrink-0 text-brand-muted">{k}</dt>
             <dd className="min-w-0 truncate text-brand-dark/80">{v}</dd>
           </div>
         ))}

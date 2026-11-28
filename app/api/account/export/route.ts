@@ -3,6 +3,7 @@ import { getServerUser } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/db/admin";
 import { appBaseUrl, notifyUser } from "@/lib/notifications/notify";
 import { buildDataExportEmail } from "@/lib/notifications/templates";
+import { buildDataExportPdf } from "@/lib/account/export-pdf";
 
 export const dynamic = "force-dynamic";
 
@@ -49,11 +50,12 @@ export async function POST() {
     }),
   });
 
+  const pdf = await buildDataExportPdf(result.data, user.fullName);
   const day = new Date().toISOString().slice(0, 10);
-  return new NextResponse(JSON.stringify(result.data, null, 2), {
+  return new NextResponse(new Uint8Array(pdf), {
     headers: {
-      "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="giftping-my-data-${day}.json"`,
+      "content-type": "application/pdf",
+      "content-disposition": `attachment; filename="giftping-my-data-${day}.pdf"`,
       "cache-control": "no-store",
     },
   });

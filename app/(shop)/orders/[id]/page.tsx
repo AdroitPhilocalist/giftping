@@ -63,7 +63,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
       <OrderCelebration />
-      <Link href="/orders" className="mb-4 inline-block text-sm text-brand-dark/60 hover:text-brand-dark hover:underline">← All orders</Link>
+      <Link href="/orders" className="mb-4 inline-block text-sm text-brand-muted hover:text-brand-dark hover:underline">← All orders</Link>
       <OrderHero
         orderNumber={order.order_number}
         placedOn={new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
@@ -101,7 +101,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="flex items-center gap-1.5 font-heading text-brand-dark">
                       {group.name}
-                      {expressRequested ? <span className="flex items-center gap-1 rounded-full bg-brand-secondary/15 px-2 py-0.5 font-sans text-[11px] font-semibold text-brand-secondary-dark"><Zap className="h-3 w-3" /> Express</span> : null}
+                      {expressRequested ? <span className="flex items-center gap-1 rounded-full bg-brand-secondary/15 px-2 py-0.5 font-sans text-xs font-semibold text-brand-secondary-dark"><Zap className="h-3 w-3" /> Express</span> : null}
                     </p>
                     <Badge variant={shipmentBadgeVariant(shipment?.status, allPending)}>
                       {shipment?.awb_number
@@ -125,7 +125,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       ) : null}
                     </div>
                   ) : (
-                    <p className="mt-2 text-brand-dark/60">
+                    <p className="mt-2 text-brand-muted">
                       {allPending ? "The vendor will accept your order shortly." : "The vendor is packing your gift and will book a courier soon."}
                     </p>
                   )}
@@ -136,7 +136,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                           <span className="absolute -left-[1.4rem] top-1 h-2 w-2 rounded-full bg-brand-secondary" />
                           <span className="font-medium text-brand-dark">{e.activity ?? e.raw_status.toLowerCase()}</span>
                           {e.location ? ` — ${e.location}` : ""}
-                          <span className="block text-brand-dark/40">
+                          <span className="block text-brand-muted">
                             {new Date(e.occurred_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
                           </span>
                         </li>
@@ -184,9 +184,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         <Link href={`/products/${item.product?.slug}`} className="font-medium text-brand-dark hover:underline">
                           {item.product_name}
                         </Link>
-                        {item.variant_label ? <p className="text-xs text-brand-dark/60">{item.variant_label}</p> : null}
-                        {personalizationSummary(p) ? <p className="text-xs text-brand-dark/60">{personalizationSummary(p)}</p> : null}
-                        <p className="text-xs text-brand-dark/50">
+                        {item.variant_label ? <p className="text-xs text-brand-muted">{item.variant_label}</p> : null}
+                        {personalizationSummary(p) ? <p className="text-xs text-brand-muted">{personalizationSummary(p)}</p> : null}
+                        <p className="text-xs text-brand-muted">
                           Qty {item.quantity} × {formatCurrency(Number(item.unit_price))}
                         </p>
                       </div>
@@ -237,8 +237,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <p className="text-brand-dark/70">
               {address.city}, {address.state} — {address.pincode}
             </p>
-            <p className="text-brand-dark/60">Mobile: {address.phone}</p>
-            {order.gift_message ? <p className="mt-3 text-xs italic text-brand-dark/60">Gift message: “{order.gift_message}”</p> : null}
+            <p className="text-brand-muted">Mobile: {address.phone}</p>
+            {order.gift_message ? <p className="mt-3 text-xs italic text-brand-muted">Gift message: “{order.gift_message}”</p> : null}
           </section>
 
           <section className="rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
@@ -254,7 +254,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <dt>Total</dt>
                 <dd>{formatCurrency(Number(order.total_amount))}</dd>
               </div>
-              <p className="text-xs text-brand-dark/50">Includes {formatCurrency(Number(order.gst_amount))} GST.</p>
+              <p className="text-xs text-brand-muted">Includes {formatCurrency(Number(order.gst_amount))} GST.</p>
             </dl>
           </section>
         </aside>
@@ -266,7 +266,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-brand-dark/60">{label}</dt>
+      <dt className="text-brand-muted">{label}</dt>
       <dd className="text-brand-dark">{value}</dd>
     </div>
   );

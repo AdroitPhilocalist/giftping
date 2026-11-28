@@ -55,7 +55,7 @@ export function InstrumentContents({ items, className }: { items: ContentsItem[]
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-brand-dark [&::-webkit-details-marker]:hidden">
           <span className="flex items-baseline gap-3">
             Contents
-            <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-brand-dark/55">{items.length} clauses</span>
+            <span className="text-xs font-normal uppercase tracking-[0.2em] text-brand-muted">{items.length} clauses</span>
           </span>
           <ChevronDown className="h-4 w-4 text-brand-secondary transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
         </summary>
@@ -70,7 +70,7 @@ export function InstrumentContents({ items, className }: { items: ContentsItem[]
                 }}
                 className="flex gap-3 rounded-button px-2 py-1.5 text-sm text-brand-dark/70 hover:bg-brand-accent/50 hover:text-brand-dark"
               >
-                <span className="font-heading text-xs tabular-nums text-brand-dark/55">{number(i)}</span>
+                <span className="font-heading text-xs tabular-nums text-brand-muted">{number(i)}</span>
                 {item.heading}
               </a>
             </li>
@@ -80,7 +80,7 @@ export function InstrumentContents({ items, className }: { items: ContentsItem[]
 
       {/* wide screens: the rail, with the reader's position marked */}
       <nav aria-label="Contents" className="hidden xl:sticky xl:top-28 xl:block">
-        <p className="flex items-baseline justify-between gap-3 text-[10px] font-medium uppercase tracking-[0.28em] text-brand-dark/65">
+        <p className="flex items-baseline justify-between gap-3 text-xs font-medium uppercase tracking-[0.28em] text-brand-muted">
           Contents
           <span className="tabular-nums tracking-[0.12em]">{items.length} clauses</span>
         </p>
@@ -96,10 +96,10 @@ export function InstrumentContents({ items, className }: { items: ContentsItem[]
                     "flex gap-3 border-l-2 py-1.5 pl-3 text-sm leading-snug transition-colors",
                     current
                       ? "border-brand-secondary text-brand-dark"
-                      : "border-brand-dark/10 text-brand-dark/65 hover:border-brand-secondary/50 hover:text-brand-dark",
+                      : "border-brand-dark/10 text-brand-muted hover:border-brand-secondary/50 hover:text-brand-dark",
                   )}
                 >
-                  <span className={cn("pt-0.5 font-heading text-xs tabular-nums", current ? "text-brand-secondary-dark" : "text-brand-dark/50")}>
+                  <span className={cn("pt-0.5 font-heading text-xs tabular-nums", current ? "text-brand-secondary-dark" : "text-brand-muted")}>
                     {number(i)}
                   </span>
                   <span>{item.heading}</span>

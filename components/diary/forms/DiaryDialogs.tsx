@@ -17,6 +17,7 @@ import { OccasionSticker } from "../art/OccasionSticker";
 import { BudgetField, ChipChoice, FormButtons, InterestsInput, PhotoPicker, SwitchRow } from "./parts";
 import { PaperDialog, PaperError, PaperField } from "./PaperDialog";
 import { cn } from "@/lib/utils/cn";
+import { Select } from "@/components/ui/Select";
 
 type EventType = (typeof EVENT_TYPES)[number];
 const REMINDER_PRESETS = [1, 3, 7, 14, 30];
@@ -180,10 +181,10 @@ export function DateDialog({ people, contactId, contactName, event, defaultType,
         <form onSubmit={submit} noValidate className="space-y-5">
           {!contactId && !event ? (
             <PaperField label="Who is it for?" htmlFor="d-who">
-              <select id="d-who" className="dy-field" value={form.contactId} onChange={(e) => set("contactId", e.target.value)}>
+              <Select id="d-who" value={form.contactId} onChange={(e) => set("contactId", e.target.value)} triggerClassName="dy-field">
                 <option value="">Choose someone…</option>
                 {(people ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
+              </Select>
             </PaperField>
           ) : null}
           <PaperField label="Occasion">
@@ -257,10 +258,10 @@ export function GiftDialog({ contactId, contactName, defaultEventType, trigger }
           <PaperField label="What did you give?" htmlFor="g-name"><input id="g-name" className="dy-field" value={form.giftName} maxLength={120} onChange={(e) => set("giftName", e.target.value)} autoFocus placeholder="A silk scarf" /></PaperField>
           <div className="grid gap-4 sm:grid-cols-2">
             <PaperField label="Occasion" htmlFor="g-type">
-              <select id="g-type" className="dy-field" value={form.eventType} onChange={(e) => set("eventType", e.target.value)}>
+              <Select id="g-type" value={form.eventType} onChange={(e) => set("eventType", e.target.value)} triggerClassName="dy-field">
                 <option value="">—</option>
                 {EVENT_TYPES.map((t) => <option key={t} value={t}>{EVENT_TYPE_LABEL[t]}</option>)}
-              </select>
+              </Select>
             </PaperField>
             <PaperField label="Date" htmlFor="g-date"><input id="g-date" type="date" className="dy-field" value={form.giftedOn} onChange={(e) => set("giftedOn", e.target.value)} /></PaperField>
           </div>

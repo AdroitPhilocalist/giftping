@@ -30,9 +30,9 @@ export function VendorStatusPanel({
       </div>
       <div className="p-6 sm:p-8">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-accent">{icon}</span>
-        <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">{eyebrow}</p>
+        <p className="mt-5 text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">{eyebrow}</p>
         <h1 className="mt-2 font-heading text-2xl leading-snug text-brand-dark sm:text-3xl">{title}</h1>
-        <div className="mt-3 text-sm leading-relaxed text-brand-dark/65">{children}</div>
+        <div className="mt-3 text-sm leading-relaxed text-brand-muted">{children}</div>
         {action ? <div className="mt-6">{action}</div> : null}
       </div>
     </div>

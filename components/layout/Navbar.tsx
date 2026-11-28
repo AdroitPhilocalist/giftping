@@ -20,7 +20,7 @@ import { getUnreadNotificationCount } from "@/lib/db/notifications";
 // The header is dark green (see .gp-header-inner in globals.css), so every icon/link inside it reads in cream, not the usual ink — hover fills with a soft
 // cream wash rather than the usual dark one, and the "current" badge stays copper (the one accent that already reads clearly against forest green).
 const iconButton = "relative rounded-full p-2 text-brand-on-primary/85 transition-colors duration-300 hover:bg-brand-on-primary/12 hover:text-brand-on-primary";
-const badge = "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold ring-2 ring-brand-primary";
+const badge = "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-semibold ring-2 ring-brand-primary";
 export async function Navbar() {
   const user = await getServerUser();
   const [wishlistCount, cartCount, unreadCount, categories, vendors, productTypes] = await Promise.all([
@@ -32,6 +32,15 @@ export async function Navbar() {
     getActiveProductTypes(),
   ]);
   const topLevelProductTypes = productTypes.filter((t) => !t.parent_id).sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
+  // Staff have their own dashboards and no shopper diary: the header's diary door would only take them into a customer
+  // feature they never use. Keep that slot for the role's dashboard instead.
+  const staff = user?.role === "vendor" || user?.role === "admin";
+  const dashboard =
+    user?.role === "vendor"
+      ? { href: "/vendor/dashboard", label: "Vendor Dashboard", Icon: LayoutDashboard }
+      : user?.role === "admin"
+        ? { href: "/admin/dashboard", label: "Admin Dashboard", Icon: ShieldCheck }
+        : null;
 
   return (
     <>
@@ -41,7 +50,7 @@ export async function Navbar() {
           <NavLinks categories={categories} vendors={vendors} productTypes={topLevelProductTypes} />
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <DiaryButton />
+            {staff ? null : <DiaryButton />}
             <Link href="/search" aria-label="Search" className={iconButton}><Search className="h-5 w-5" /></Link>
             {user ? (
               <AccountMenu user={user} />
@@ -54,29 +63,19 @@ export async function Navbar() {
               {wishlistCount > 0 ? <span className={`${badge} bg-brand-secondary text-brand-on-secondary`}>{wishlistCount}</span> : null}
             </Link>
             <MiniBasket cartCount={cartCount} iconClass={iconButton} badgeClass={`${badge} bg-brand-secondary text-brand-on-secondary`} />
-            <MobileMenu signedIn={Boolean(user)} />
+            <MobileMenu signedIn={Boolean(user)} dashboard={dashboard ? { href: dashboard.href, label: dashboard.label } : null} />
 
-            {/* Role-based dashboard buttons — box office style, first-glance visible */}
-            {user?.role === "vendor" && (
+            {/* Role-based dashboard button — box office style, first-glance visible */}
+            {dashboard ? (
               <Link
-                href="/vendor/dashboard"
-                aria-label="Vendor Dashboard"
-                className="flex items-center gap-1.5 rounded-full bg-brand-secondary px-4 py-2 text-brand-on-secondary font-medium shadow-xl hover:-translate-y-px hover:bg-brand-secondary-dark hover:shadow-2xl transition-all duration-300"
+                href={dashboard.href}
+                aria-label={dashboard.label}
+                className="gp-dashboard-btn flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-secondary px-4 py-2 text-brand-on-secondary font-medium shadow-xl hover:-translate-y-px hover:bg-brand-secondary-dark hover:shadow-2xl transition-all duration-300"
               >
-                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Vendor Dashboard</span>
+                <dashboard.Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden whitespace-nowrap sm:inline">{dashboard.label}</span>
               </Link>
-            )}
-            {user?.role === "admin" && (
-              <Link
-                href="/admin/dashboard"
-                aria-label="Admin Dashboard"
-                className="flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2 text-brand-on-primary font-medium shadow-xl hover:-translate-y-px hover:bg-brand-primary-dark hover:shadow-2xl transition-all duration-300"
-              >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Admin Dashboard</span>
-              </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </HeaderShell>

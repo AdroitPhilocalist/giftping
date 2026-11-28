@@ -48,14 +48,14 @@ function BrandingSlot({ kind, url }: { kind: Kind; url: string | null }) {
   return (
     <div>
       <h3 className="text-sm font-medium text-brand-dark">{copy.title}</h3>
-      <p className="mt-0.5 text-xs text-brand-dark/50">{copy.hint}</p>
+      <p className="mt-0.5 text-xs text-brand-muted">{copy.hint}</p>
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={uploading}
         aria-label={url ? `Change ${copy.title.toLowerCase()}` : copy.empty}
         className={cn(
-          "mt-3 flex items-center justify-center overflow-hidden border border-dashed border-brand-dark/25 bg-brand-accent/40 text-sm text-brand-dark/60 hover:bg-brand-accent",
+          "mt-3 flex items-center justify-center overflow-hidden border border-dashed border-brand-dark/25 bg-brand-accent/40 text-sm text-brand-muted hover:bg-brand-accent",
           kind === "logo" ? "h-28 w-28 rounded-full" : "aspect-[16/5] w-full rounded-xl",
         )}
       >
@@ -73,7 +73,7 @@ function BrandingSlot({ kind, url }: { kind: Kind; url: string | null }) {
           <button
             type="button"
             disabled={uploading || pending}
-            className="text-brand-dark/60 hover:text-red-700 disabled:opacity-50"
+            className="text-brand-muted hover:text-red-700 disabled:opacity-50"
             onClick={() =>
               startTransition(async () => {
                 const result = await removeMyBrandingAction(kind);

@@ -10,7 +10,7 @@ export async function listReturnRequests(status: string | undefined) {
     .select(
       `id, status, quantity, reason, details, created_at, order_id, order_item_id, vendor_id,
        order:orders ( order_number ), item:order_items ( product_name ),
-       customer:users!return_requests_customer_id_fkey ( full_name, email ), vendor:vendors ( business_name )`,
+       customer:users!return_requests_customer_id_fkey ( full_name, email ), vendor:vendors ( business_name, logo_url )`,
     )
     .order("created_at", { ascending: false })
     .limit(100);

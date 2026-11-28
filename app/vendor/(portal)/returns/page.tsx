@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { VendorReturnDetails } from "@/components/vendor/VendorReturnDetails";
 import { RETURN_REASONS, type ReturnReason } from "@/lib/commerce/refunds";
 import { createClient } from "@/lib/db/server";
 import { requireApprovedVendor } from "@/lib/db/vendor-portal";
@@ -38,7 +39,7 @@ export default async function VendorReturnsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">Returns &amp; refunds</h1>
-        <p className="mt-1 text-sm text-brand-dark/60">
+        <p className="mt-1 text-sm text-brand-muted">
           GiftPing reviews return requests and handles the customer. You don&apos;t need to do anything here — it&apos;s so you can see what was requested and how it affects your earnings.
           When a refund is issued, your earnings on that item shrink in the same proportion (and, if the item was already paid out, the difference comes off your next payout).
         </p>
@@ -46,15 +47,23 @@ export default async function VendorReturnsPage() {
 
       <section>
         <h2 className="font-heading text-xl text-brand-dark">Return requests</h2>
-        {(requests ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-dark/50">None so far.</p> : (
+        {(requests ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-muted">None so far.</p> : (
           <ul className="mt-3 space-y-3">
             {(requests ?? []).map((r) => {
               const pickup = shipmentByOrder.get(r.order_id);
               return (
                 <li key={r.id} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 text-sm">
                   <p className="font-medium text-brand-dark">{one(r.order)?.order_number} · {one(r.item)?.product_name} × {r.quantity} <Badge variant={r.status === "requested" ? "gold" : r.status === "approved" || r.status === "refunded" ? "primary" : "neutral"}>{r.status}</Badge></p>
-                  <p className="text-xs text-brand-dark/60">{RETURN_REASONS[r.reason as ReturnReason] ?? r.reason} · {new Date(r.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p>
-                  {r.details ? <p className="mt-1 text-brand-dark/80">“{r.details}”</p> : null}
+                  <p className="text-xs text-brand-muted">{RETURN_REASONS[r.reason as ReturnReason] ?? r.reason} · {new Date(r.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p>
+                  <VendorReturnDetails
+                    productName={one(r.item)?.product_name ?? "This item"}
+                    quantity={r.quantity}
+                    reason={RETURN_REASONS[r.reason as ReturnReason] ?? r.reason}
+                    details={r.details}
+                    decisionNote={r.decision_note}
+                    submittedAt={new Date(r.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    pickup={pickup ? { awb: pickup.awb_number, courier: pickup.courier_name, status: pickup.status, url: pickup.tracking_url } : null}
+                  />
                   {pickup?.awb_number ? (
                     <p className="mt-1 text-xs font-medium text-brand-secondary-dark">
                       Pickup booked{pickup.courier_name ? ` · ${pickup.courier_name}` : ""} · AWB {pickup.awb_number} — it&apos;s on its way back to you.
@@ -69,7 +78,7 @@ export default async function VendorReturnsPage() {
 
       <section>
         <h2 className="font-heading text-xl text-brand-dark">Refunds on your items</h2>
-        {(refunds ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-dark/50">None so far.</p> : (
+        {(refunds ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-muted">None so far.</p> : (
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface text-sm">
             {(refunds ?? []).map((r) => (
               <li key={r.id} className="flex flex-wrap justify-between gap-2 p-3">

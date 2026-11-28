@@ -19,10 +19,10 @@ export function ThemeScheduleRowActions({ id, active }: { id: string; active: bo
     });
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending} onClick={() => run(() => setThemeScheduleActiveAction(id, !active), active ? "Paused." : "Activated.")} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending} onClick={() => run(() => setThemeScheduleActiveAction(id, !active), active ? "Paused." : "Activated.")} className="text-brand-muted hover:text-brand-primary">
         {active ? "Pause" : "Activate"}
       </button>
-      <button type="button" disabled={pending} onClick={() => confirm("Delete this schedule entry? This can't be undone.") && run(() => deleteThemeScheduleAction(id), "Deleted.")} className="text-brand-dark/50 hover:text-red-700">
+      <button type="button" disabled={pending} onClick={() => confirm("Delete this schedule entry? This can't be undone.") && run(() => deleteThemeScheduleAction(id), "Deleted.")} className="text-brand-muted hover:text-red-700">
         Delete
       </button>
     </span>

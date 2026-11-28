@@ -900,6 +900,36 @@ export type Database = {
           },
         ]
       }
+      gift_score_tiers: {
+        Row: {
+          created_at: string
+          discount_percent: number
+          id: string
+          is_active: boolean
+          max_discount_amount: number
+          min_score: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          discount_percent: number
+          id?: string
+          is_active?: boolean
+          max_discount_amount: number
+          min_score: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          is_active?: boolean
+          max_discount_amount?: number
+          min_score?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       integration_tokens: {
         Row: {
           expires_at: string
@@ -2861,6 +2891,7 @@ export type Database = {
           logo_url: string | null
           meta_description: string | null
           meta_title: string | null
+          product_limit: number
           review_count: number
           short_description: string | null
           slug: string
@@ -2887,6 +2918,7 @@ export type Database = {
           logo_url?: string | null
           meta_description?: string | null
           meta_title?: string | null
+          product_limit?: number
           review_count?: number
           short_description?: string | null
           slug: string
@@ -2913,6 +2945,7 @@ export type Database = {
           logo_url?: string | null
           meta_description?: string | null
           meta_title?: string | null
+          product_limit?: number
           review_count?: number
           short_description?: string | null
           slug?: string

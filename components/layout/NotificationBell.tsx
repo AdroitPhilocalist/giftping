@@ -24,7 +24,7 @@ interface BellItem {
 
 const iconButton = "relative rounded-full p-2 text-brand-on-primary/85 transition-colors duration-300 hover:bg-brand-on-primary/12 hover:text-brand-on-primary";
 const badge =
-  "absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums shadow-sm ring-2 ring-brand-primary";
+  "absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs font-semibold leading-none tabular-nums shadow-sm ring-2 ring-brand-primary";
 
 /** The row's shared shape. Inset and rounded, so the panel reads as a tray of slips rather than a table with full-bleed rules. */
 const rowClass =
@@ -148,7 +148,7 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
               </span>
               <p className="truncate font-heading text-[1.15rem] leading-none text-brand-dark">Notifications</p>
               {unread > 0 ? (
-                <span className="shrink-0 rounded-full bg-brand-secondary/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-brand-secondary-dark">
+                <span className="shrink-0 rounded-full bg-brand-secondary/15 px-1.5 py-0.5 text-xs font-semibold leading-none tabular-nums text-brand-secondary-dark">
                   {unread} unread
                 </span>
               ) : null}
@@ -159,7 +159,7 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
                   event.preventDefault(); // keep the tray open while the rows settle to "read"
                   markAll();
                 }}
-                className="ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-brand-secondary-dark outline-none transition-colors data-[highlighted]:bg-brand-surface/80"
+                className="ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-brand-secondary-dark outline-none transition-colors data-[highlighted]:bg-brand-surface/80"
               >
                 <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Mark all as read
@@ -201,7 +201,7 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
             ) : !items || items.length === 0 ? (
               <div className="px-4 py-6 text-center">
                 <Robin pose="bell" title="" className="mx-auto w-20" />
-                <p className="mx-auto mt-3 max-w-[15rem] text-sm leading-relaxed text-brand-dark/60">
+                <p className="mx-auto mt-3 max-w-[15rem] text-sm leading-relaxed text-brand-muted">
                   Nothing yet — order updates and diary reminders will appear here.
                 </p>
               </div>
@@ -236,8 +236,8 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
                             <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-secondary ring-4 ring-brand-secondary/15" />
                           ) : null}
                         </span>
-                        <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-brand-dark/60">{item.message}</span>
-                        <span className="mt-1 block text-[11px] text-brand-dark/65">{notificationAgo(item.created_at)}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-brand-muted">{item.message}</span>
+                        <span className="mt-1 block text-xs text-brand-muted">{notificationAgo(item.created_at)}</span>
                       </span>
                     </DropdownMenu.Item>
                   );
@@ -261,7 +261,7 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
                 href="/account/notifications"
                 aria-label="Notification settings"
                 title="Notification settings"
-                className="grid h-9 w-9 place-items-center rounded-xl text-brand-dark/55 outline-none transition-colors data-[highlighted]:bg-brand-accent/70 data-[highlighted]:text-brand-dark"
+                className="grid h-9 w-9 place-items-center rounded-xl text-brand-muted outline-none transition-colors data-[highlighted]:bg-brand-accent/70 data-[highlighted]:text-brand-dark"
               >
                 <Settings2 className="h-4 w-4" aria-hidden="true" />
               </Link>

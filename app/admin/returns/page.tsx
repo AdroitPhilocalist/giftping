@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BookReturnPickupButton, DecideReturnButtons, RetryRefundButton } from "@/components/admin/ReturnRefundControls";
+import { VendorIdentity } from "@/components/admin/VendorIdentity";
+import { ReturnRequestDetails } from "@/components/admin/ReturnRequestDetails";
 import { Badge } from "@/components/ui/Badge";
 import { requireRole } from "@/lib/auth/session";
 import { RETURN_REASONS, type ReturnReason } from "@/lib/commerce/refunds";
@@ -19,7 +21,7 @@ export default async function AdminReturnsPage({ searchParams }: { searchParams:
     <div className="space-y-8">
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">Returns</h1>
-        <p className="mt-1 text-sm text-brand-dark/60">Customers can ask to return a delivered item within the return window. Approve or reject here, then refund from the order once the item is back.</p>
+        <p className="mt-1 text-sm text-brand-muted">Customers can ask to return a delivered item within the return window. Approve or reject here, then refund from the order once the item is back.</p>
       </div>
 
       {unfinished.length > 0 ? (
@@ -46,7 +48,7 @@ export default async function AdminReturnsPage({ searchParams }: { searchParams:
       </nav>
 
       {requests.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-dark/50">Nothing {active}.</p>
+        <p className="rounded-2xl border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-muted">Nothing {active}.</p>
       ) : (
         <ul className="space-y-3">
           {requests.map((r) => (
@@ -56,8 +58,26 @@ export default async function AdminReturnsPage({ searchParams }: { searchParams:
                   <Link href={`/admin/orders/${r.order_id}`} className="underline">{one(r.order)?.order_number}</Link> · {one(r.item)?.product_name} × {r.quantity}{" "}
                   <Badge variant={r.status === "requested" ? "gold" : r.status === "approved" || r.status === "refunded" ? "primary" : "neutral"}>{r.status}</Badge>
                 </p>
-                <p className="text-xs text-brand-dark/60">{one(r.customer)?.full_name} · {one(r.vendor)?.business_name} · {RETURN_REASONS[r.reason as ReturnReason] ?? r.reason} · {new Date(r.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</p>
-                {r.details ? <p className="mt-1 text-brand-dark/80">“{r.details}”</p> : null}
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-brand-muted">
+                  <span>{one(r.customer)?.full_name}</span>
+                  <span aria-hidden="true">·</span>
+                  <VendorIdentity
+                    name={one(r.vendor)?.business_name ?? "Boutique"}
+                    logoUrl={one(r.vendor)?.logo_url}
+                    size="xs"
+                    nameClassName="text-xs font-medium text-brand-dark"
+                  />
+                  <span>· {RETURN_REASONS[r.reason as ReturnReason] ?? r.reason} · {new Date(r.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</span>
+                </div>
+                <ReturnRequestDetails
+                  productName={one(r.item)?.product_name ?? "This item"}
+                  quantity={r.quantity}
+                  reason={RETURN_REASONS[r.reason as ReturnReason] ?? r.reason}
+                  details={r.details}
+                  customer={one(r.customer)?.full_name ?? null}
+                  boutique={one(r.vendor)?.business_name ?? "Boutique"}
+                  submittedAt={new Date(r.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                />
               </div>
               {r.status === "requested" ? <DecideReturnButtons returnId={r.id} productName={one(r.item)?.product_name ?? "this item"} />
                 : r.status === "approved" ? (

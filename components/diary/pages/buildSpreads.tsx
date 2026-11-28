@@ -38,7 +38,7 @@ export function buildHomeSpreads(name: string, d: HomeBookData, themeId?: string
   const spreads: SpreadDef[] = [
     {
       id: "today", tab: "today", label: "Today",
-      left: <FrontLeftPage name={name} moments={d.moments} plans={d.plans} ideaSet={d.ideaSets[0]} options={d.options} themeId={themeId} preview={preview} />,
+      left: <FrontLeftPage name={name} moments={d.moments} ideaSet={d.ideaSets[0]} options={d.options} themeId={themeId} preview={preview} />,
       right: <FrontRightPage today={d.today} marks={d.marks} score={d.score} streak={d.streak} summary={d.summary} people={d.people} themeId={themeId} preview={preview} />,
     },
     {

@@ -8,6 +8,7 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { RelationshipCards } from "@/components/home/RelationshipCards";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
+import { RobinWelcome } from "@/components/motion/RobinWelcome";
 import { SpotlightSection } from "@/components/motion/SpotlightSection";
 import { Button } from "@/components/ui/Button";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -21,14 +22,19 @@ import { getTrendingProducts } from "@/lib/db/products";
 import { getServerUser } from "@/lib/auth/session";
 import { getWishlistProductIds } from "@/lib/db/wishlists";
 import { getHomeBanners } from "@/lib/db/banners";
+import { siteImage } from "@/lib/content/imagery";
 import { pageMetadata } from "@/lib/seo/site-seo";
 import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ account?: string; welcome?: string }> }) {
   const user = await getServerUser();
-  const accountDeleted = (await searchParams).account === "deleted";
+  const params = await searchParams;
+  const accountDeleted = params.account === "deleted";
+  // The cinematic full-screen intro is no longer the default homepage. It remains available as an
+  // explicit campaign/demo mode at /?welcome=1; the everyday welcome is the robin inside the hero.
+  const welcomeOverlay = params.welcome === "1";
   const [vendors, trending, wishlistIds, banners, theme] = await Promise.all([
     getFeaturedVendors(),
     getTrendingProducts(),
@@ -36,12 +42,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     getHomeBanners(user ? (user.role === "vendor" || user.role === "admin" ? user.role : "customer") : "guest"),
     getActiveTheme(),
   ]);
+  // The welcome's robin follows the active theme when that theme has its own art.
+  const welcomeRobin = siteImage("robin-waving", theme.id);
 
   return (
     <>
       {/* Who GiftPing IS (said once, homepage only) — the standard lever for Google to show the real logo/name for this domain, not a guess. */}
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }} />
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }} />
+
+      {welcomeOverlay ? (
+        <RobinWelcome
+          robinSrc={welcomeRobin?.src ?? null}
+          robinWidth={welcomeRobin?.width}
+          robinHeight={welcomeRobin?.height}
+        />
+      ) : null}
 
       {accountDeleted ? (
         <p role="status" className="bg-brand-accent px-4 py-3 text-center text-sm text-brand-dark">

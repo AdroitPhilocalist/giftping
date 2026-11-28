@@ -11,7 +11,7 @@ import { getActiveTheme } from "@/lib/theme/active";
 
 export const metadata: Metadata = {
   title: "A sample person — GiftPing Diary",
-  description: "See how one person's page works in GiftPing's personal gifting diary: dates, gift ideas, plans and notes. Sign in to keep your own.",
+  description: "See how one person's page works in GiftPing's personal gifting diary: dates, gift ideas and notes. Sign in to keep your own.",
   robots: { index: false, follow: true },
 };
 
@@ -36,10 +36,8 @@ export default async function PreviewPersonPage({ params, searchParams }: { para
             events={person.events}
             moments={person.moments}
             timeline={person.timeline}
-            plan={person.plan}
             ideas={person.ideas}
             ideasWho={person.ideasWho}
-            pick={person.pick}
             defaultEventType={person.defaultEventType}
             giftsHref={person.giftsHref}
             themeId={theme.id}

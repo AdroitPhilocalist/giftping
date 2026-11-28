@@ -46,7 +46,7 @@ export function ProfileForm({ fullName, phone, email }: { fullName: string; phon
       <div>
         <Label htmlFor="email">Email</Label>
         <Input id="email" value={email} disabled />
-        <p className="mt-1 text-xs text-brand-dark/50">Your email is how you sign in and can&apos;t be changed here.</p>
+        <p className="mt-1 text-xs text-brand-muted">Your email is how you sign in and can&apos;t be changed here.</p>
       </div>
       {serverError ? <p role="alert" className="text-sm text-red-700">{serverError}</p> : null}
       <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</Button>

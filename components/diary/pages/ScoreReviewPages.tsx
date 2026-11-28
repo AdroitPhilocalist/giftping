@@ -14,7 +14,7 @@ import { ShareYearButton } from "../review/ShareYearButton";
 import { shareTextFor, type ReviewPerson } from "../review/ReviewSpread";
 import { PageHeading } from "./PageBits";
 
-/** Your Gifting Score in wax, what it is made of, and how the year is going. */
+/** Your diary readiness in wax, and how the year is going. */
 export function ScorePage({ score, streak, summary, year }: { score: GiftingScore; streak: number; summary: YearSummary; year: number }) {
   return (
     <div className="flex h-full flex-col">

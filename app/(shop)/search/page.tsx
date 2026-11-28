@@ -36,13 +36,13 @@ export default async function SearchPage({
         {!query ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
             <Robin pose="search" className="w-32" />
-            <p className="text-brand-dark/60">Search for gifts, occasions, or people.</p>
+            <p className="text-brand-muted">Search for gifts, occasions, or people.</p>
           </div>
         ) : products.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <Robin pose="search" className="w-36" />
             <h2 className="font-heading text-2xl text-brand-dark">Nothing found for &ldquo;{query}&rdquo;</h2>
-            <p className="max-w-sm text-brand-dark/60">Try a different word — an occasion, a person, or something they love.</p>
+            <p className="max-w-sm text-brand-muted">Try a different word — an occasion, a person, or something they love.</p>
             {hasRelated ? (
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
                 {related.categories.map((c) => (
@@ -60,7 +60,7 @@ export default async function SearchPage({
           </div>
         ) : (
           <>
-            <p className="mb-4 text-sm text-brand-dark/60">
+            <p className="mb-4 text-sm text-brand-muted">
               {fuzzy ? (
                 <>No exact matches — showing close results for &ldquo;{query}&rdquo;</>
               ) : (

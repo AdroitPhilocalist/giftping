@@ -119,7 +119,7 @@ export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
     <button
       type="button"
       disabled={pending}
-      className="text-xs text-brand-dark/50 underline hover:text-red-700 disabled:opacity-50"
+      className="text-xs text-brand-muted underline hover:text-red-700 disabled:opacity-50"
       onClick={() => {
         if (!confirm("Delete this review? This can't be undone.")) return;
         startTransition(async () => {

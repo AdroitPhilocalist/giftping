@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Briefcase, Cake, Gem, Heart, LayoutGrid, Play } from "lucide-react";
 import { AtriumScene } from "@/components/art/AtriumScene";
 import { HeroHeaderFlag } from "@/components/layout/HeroHeaderFlag";
+import { HeroRobin } from "@/components/home/HeroRobin";
+import { HeroSound } from "@/components/home/HeroSound";
 import { Ambience } from "@/components/shop/Ambience";
 import { OrnamentDivider } from "@/components/ornaments/Divider";
 import { SearchBar } from "@/components/shop/SearchBar";
@@ -24,6 +26,9 @@ export async function HomeHero() {
   const theme = await getActiveTheme();
   const hero = siteImage("hero-atrium", theme.id);
   const heroMobile = siteImage("hero-atrium-mobile", theme.id);
+  // The robin lives in the scene: once a session it crosses the hero, lands on its branch, then leaves.
+  const perchedRobin = siteImage("robin-perched", theme.id);
+  const flyingRobin = siteImage("robin-flying-gift", theme.id);
 
   return (
     <>
@@ -48,6 +53,9 @@ export async function HomeHero() {
             </>
           )}
           <div className="gp-hero-scrim absolute inset-0" aria-hidden="true" />
+          {/* The robin is part of the scene, not a layer over it: it sits above the scrim but behind the
+              drifting motes, so the air still passes in front of it. */}
+          <HeroRobin perched={perchedRobin} flying={flyingRobin} />
           {/* sunlight through the atrium's skylight, catching the dust — the same drifting mechanism occasion pages already use for petals/confetti/
               sparks, just a new, calmer "kind" for the one place in the app that's meant to feel like real, lit, indoor air rather than a themed moment. */}
           <Ambience kind="motes" count={14} />
@@ -75,6 +83,11 @@ export async function HomeHero() {
                   <Link href="/about">Watch Our Story <Play className="h-4 w-4" /></Link>
                 </Button>
               </div>
+              {/* A quiet, opt-in ambience control that belongs to the copy — not a chip floating
+                  over the photograph. Browsers require a real click before audio can start. */}
+              <div className="rise mt-5" style={{ "--rise-delay": "200ms" } as React.CSSProperties}>
+                <HeroSound />
+              </div>
             </div>
           </div>
         </div>
@@ -87,7 +100,7 @@ export async function HomeHero() {
             <ul className="grid grid-cols-5 gap-1 lg:divide-x lg:divide-brand-dark/[0.07]">
               {OCCASIONS.map(({ label, href, icon: Icon }) => (
                 <li key={label}>
-                  <Link href={href} className="group flex flex-col items-center gap-1.5 rounded-button px-2 py-2 text-center text-[11px] text-brand-dark/80 transition-colors duration-300 hover:bg-brand-accent sm:px-4 sm:text-xs">
+                  <Link href={href} className="group flex flex-col items-center gap-1.5 rounded-button px-2 py-2 text-center text-xs text-brand-dark/80 transition-colors duration-300 hover:bg-brand-accent sm:px-4 sm:text-xs">
                     <Icon className="h-5 w-5 text-brand-secondary transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.5} aria-hidden="true" />
                     {label}
                   </Link>

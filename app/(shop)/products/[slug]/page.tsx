@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Gift, RotateCcw, ShieldCheck, Star, Store, Truck } from "lucide-react";
 import { DiaryBand } from "@/components/home/DiaryBand";
-import { ShopEntrance } from "@/components/motion/ShopEntrance";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { PersonalizationPreviewProvider } from "@/components/shop/PersonalizationPreview";
 import { ProductGallery } from "@/components/shop/ProductGallery";
@@ -103,7 +102,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {product.description ? (
           <p className="whitespace-pre-line leading-relaxed text-brand-dark/75">{product.description}</p>
         ) : (
-          <p className="text-brand-dark/55">{product.short_description ?? "More details are coming soon."}</p>
+          <p className="text-brand-muted">{product.short_description ?? "More details are coming soon."}</p>
         )}
         {tags.length > 0 ? (
           <div className="mt-5 flex flex-wrap gap-2">
@@ -112,10 +111,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         ) : null}
       </div>
       <dl className="space-y-3 rounded-card border border-brand-dark/10 bg-brand-surface p-5 text-sm">
-        {product.category ? <div className="flex justify-between gap-4"><dt className="text-brand-dark/55">Category</dt><dd className="text-right"><Link href={`/categories/${product.category.slug}`} className="text-brand-dark hover:underline">{product.category.name}</Link></dd></div> : null}
-        {product.weight_grams ? <div className="flex justify-between gap-4"><dt className="text-brand-dark/55">Weight</dt><dd>{product.weight_grams} g</dd></div> : null}
-        {product.care_instructions ? <div><dt className="text-brand-dark/55">Care</dt><dd className="mt-1 text-brand-dark/80">{product.care_instructions}</dd></div> : null}
-        {product.sku ? <div className="flex justify-between gap-4"><dt className="text-brand-dark/55">Code</dt><dd>{product.sku}</dd></div> : null}
+        {product.category ? <div className="flex justify-between gap-4"><dt className="text-brand-muted">Category</dt><dd className="text-right"><Link href={`/categories/${product.category.slug}`} className="text-brand-dark hover:underline">{product.category.name}</Link></dd></div> : null}
+        {product.weight_grams ? <div className="flex justify-between gap-4"><dt className="text-brand-muted">Weight</dt><dd>{product.weight_grams} g</dd></div> : null}
+        {product.care_instructions ? <div><dt className="text-brand-muted">Care</dt><dd className="mt-1 text-brand-dark/80">{product.care_instructions}</dd></div> : null}
+        {product.sku ? <div className="flex justify-between gap-4"><dt className="text-brand-muted">Code</dt><dd>{product.sku}</dd></div> : null}
       </dl>
     </div>
   );
@@ -125,7 +124,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <dl className="divide-y divide-brand-dark/10 overflow-hidden rounded-card border border-brand-dark/10 bg-brand-surface px-5 text-sm">
         {specifications.map((specification) => (
           <div key={specification.attributeId} className="flex items-start justify-between gap-6 py-3">
-            <dt className="text-brand-dark/55">{specification.label}</dt>
+            <dt className="text-brand-muted">{specification.label}</dt>
             <dd className="text-right text-brand-dark">{specification.values.join(", ")}</dd>
           </div>
         ))}
@@ -185,9 +184,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       {/* Google rich results (E12): price/rating/stock on the product, and the breadcrumb trail this page already shows — see lib/seo/structured-data.ts. */}
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(productSchema) }} />
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
-      <ShopEntrance shopName={product.vendor?.business_name ?? "The Boutique"} shopLogo={product.vendor?.logo_url ?? null}>
-        <div className="mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-brand-dark/55">
+      {/* The shop-entrance animation is switched off at the client's request, so the page opens straight into the product. The component and
+          its stylesheet are kept (components/motion/ShopEntrance.tsx, app/shop-entrance.css) in case it is ever wanted again. */}
+      <div className="mx-auto max-w-7xl px-4 pb-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-brand-muted">
           <Link href="/" className="hover:text-brand-dark hover:underline">Home</Link>
           {product.category ? (
             <>
@@ -214,10 +214,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <h1 className="font-heading text-3xl leading-tight text-brand-dark sm:text-4xl">{product.name}</h1>
               <WishlistButton productId={product.id} initialWishlisted={wishlistIds.has(product.id)} className="static shrink-0 shadow-none" />
             </div>
-            {product.short_description ? <p className="mt-2 text-brand-dark/65">{product.short_description}</p> : null}
+            {product.short_description ? <p className="mt-2 text-brand-muted">{product.short_description}</p> : null}
 
             {product.review_count > 0 ? (
-              <p className="mt-3 flex items-center gap-1.5 text-sm text-brand-dark/60">
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-brand-muted">
                 <Star className="h-4 w-4 fill-brand-secondary text-brand-secondary" aria-hidden="true" />
                 <span className="font-medium text-brand-dark">{product.average_rating.toFixed(1)}</span>
                 <span>({product.review_count} {product.review_count === 1 ? "review" : "reviews"})</span>
@@ -243,14 +243,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <Link href={`/vendors/${product.vendor.slug}`} className="group mt-6 flex items-center gap-4 rounded-card border border-brand-dark/10 bg-brand-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card">
                 <VendorLogo url={product.vendor.logo_url} name={product.vendor.business_name} sizeClass="h-12 w-12" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark/50">Sold by</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-brand-muted">Sold by</p>
                   <p className="font-heading text-base text-brand-dark">{product.vendor.business_name}</p>
-                  {product.vendor.short_description ? <p className="truncate text-xs text-brand-dark/60">{product.vendor.short_description}</p> : null}
+                  {product.vendor.short_description ? <p className="truncate text-xs text-brand-muted">{product.vendor.short_description}</p> : null}
                 </div>
                 {product.vendor.review_count > 0 ? (
                   <Badge variant="gold" className="shrink-0 gap-1"><Star className="h-3 w-3 fill-current" />{product.vendor.average_rating.toFixed(1)}</Badge>
                 ) : null}
-                <ChevronRight className="h-4 w-4 shrink-0 text-brand-dark/40 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-brand-muted transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             ) : null}
 
@@ -260,7 +260,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <Store className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-brand-dark/50">Want to sell here?</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-brand-muted">Want to sell here?</p>
                   <p className="font-heading text-base text-brand-dark">Open your own boutique</p>
                 </div>
                 <Link href="/vendor/register" className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-brand-secondary-dark hover:text-brand-secondary">
@@ -278,7 +278,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {benefits.map((b) => (
             <li key={b.title} className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><b.icon className="h-5 w-5" aria-hidden="true" /></span>
-              <span className="min-w-0"><span className="block text-sm font-medium text-brand-dark">{b.title}</span><span className="block text-xs leading-snug text-brand-dark/60">{b.text}</span></span>
+              <span className="min-w-0"><span className="block text-sm font-medium text-brand-dark">{b.title}</span><span className="block text-xs leading-snug text-brand-muted">{b.text}</span></span>
             </li>
           ))}
         </ul>
@@ -297,8 +297,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </section>
       ) : null}
 
-        <DiaryBand />
-      </ShopEntrance>
+      <DiaryBand />
     </div>
   );
 }

@@ -7,6 +7,7 @@ const NAV = [
   { label: "Returns", href: "/admin/returns" },
   { label: "Payouts", href: "/admin/settlements" },
   { label: "Coupons", href: "/admin/coupons" },
+  { label: "GiftPing Score", href: "/admin/gift-score" },
   { label: "Banners", href: "/admin/banners" },
   { label: "Themes", href: "/admin/themes" },
   { label: "Vendors", href: "/admin/vendors" },
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <p className="mb-4 px-1 text-xs uppercase tracking-widest text-brand-dark/40">Admin</p>
+          <p className="mb-4 px-1 text-xs uppercase tracking-widest text-brand-muted">Admin</p>
           <PortalNav items={NAV} />
         </aside>
         <div className="min-w-0">{children}</div>

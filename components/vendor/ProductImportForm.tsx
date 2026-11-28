@@ -82,7 +82,7 @@ export function ProductImportForm() {
       </button>
       <input ref={input} type="file" accept=".csv,text/csv,.txt" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
 
-      {checking ? <p role="status" className="text-sm text-brand-dark/60">Checking your file…</p> : null}
+      {checking ? <p role="status" className="text-sm text-brand-muted">Checking your file…</p> : null}
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
 
       {preview ? (
@@ -94,12 +94,12 @@ export function ProductImportForm() {
           {preview.errorTotal > 0 ? (
             <section className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm" aria-label="Problems to fix">
               <h2 className="flex items-center gap-2 font-medium text-red-900"><AlertTriangle className="h-4 w-4" /> {preview.errorTotal} {preview.errorTotal === 1 ? "problem" : "problems"} to fix — nothing has been imported</h2>
-              <p className="mt-1 text-red-800/80">Fix these in your spreadsheet, save it as CSV again and choose the file again. Row numbers match the ones in your spreadsheet.</p>
+              <p className="mt-1 text-red-800">Fix these in your spreadsheet, save it as CSV again and choose the file again. Row numbers match the ones in your spreadsheet.</p>
               <ul className="mt-3 max-h-72 space-y-1.5 overflow-y-auto">
                 {preview.errors.map((e, i) => (
                   <li key={i} className="text-red-900"><strong>{e.row ? `Row ${e.row}` : "File"}</strong>{e.column ? ` · ${e.column}` : ""}: {e.message}</li>
                 ))}
-                {preview.errorTotal > preview.errors.length ? <li className="text-red-800/70">…and {preview.errorTotal - preview.errors.length} more. Fix these first and check again.</li> : null}
+                {preview.errorTotal > preview.errors.length ? <li className="text-red-800">…and {preview.errorTotal - preview.errors.length} more. Fix these first and check again.</li> : null}
               </ul>
             </section>
           ) : null}
@@ -119,13 +119,13 @@ export function ProductImportForm() {
               <ul className="mt-3 divide-y divide-brand-dark/10 rounded-xl bg-brand-surface">
                 {preview.sample.map((p) => (
                   <li key={p.row} className="flex flex-wrap justify-between gap-2 p-2.5">
-                    <span className="font-medium text-brand-dark">{p.name} <span className="font-normal text-brand-dark/50">· {p.category}</span></span>
+                    <span className="font-medium text-brand-dark">{p.name} <span className="font-normal text-brand-muted">· {p.category}</span></span>
                     <span className="text-brand-dark/70">{p.salePrice !== null ? `${formatCurrency(p.salePrice)} (was ${formatCurrency(p.price)})` : formatCurrency(p.price)} · {p.stock} in stock{p.variants ? ` · ${p.variants} options` : ""}</span>
                   </li>
                 ))}
-                {preview.validCount > preview.sample.length ? <li className="p-2.5 text-brand-dark/50">…and {preview.validCount - preview.sample.length} more</li> : null}
+                {preview.validCount > preview.sample.length ? <li className="p-2.5 text-brand-muted">…and {preview.validCount - preview.sample.length} more</li> : null}
               </ul>
-              <p className="mt-3 text-xs text-brand-dark/60">They&apos;ll be added as hidden drafts. You&apos;ll add photos and send each one for review afterwards.</p>
+              <p className="mt-3 text-xs text-brand-muted">They&apos;ll be added as hidden drafts. You&apos;ll add photos and send each one for review afterwards.</p>
               <Button className="mt-3" onClick={runImport} disabled={busy || !preview.ok}>{importing ? "Importing…" : `Import ${preview.validCount} ${preview.validCount === 1 ? "product" : "products"}`}</Button>
             </section>
           ) : null}

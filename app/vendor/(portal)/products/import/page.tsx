@@ -34,9 +34,9 @@ export default async function ImportProductsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-brand-dark/60 hover:underline"><ArrowLeft className="h-4 w-4" /> Products</Link>
+        <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-brand-muted hover:underline"><ArrowLeft className="h-4 w-4" /> Products</Link>
         <h1 className="mt-2 font-heading text-3xl text-brand-dark">Import products from a spreadsheet</h1>
-        <p className="mt-1 max-w-2xl text-sm text-brand-dark/60">
+        <p className="mt-1 max-w-2xl text-sm text-brand-muted">
           Add many products at once. Fill in the template (Excel or Google Sheets), save it as CSV and upload it here — we check every row first and only import when everything is fine.
           Up to {MAX_IMPORT_ROWS} products per file. Photos are added afterwards, one product at a time.
         </p>
@@ -53,7 +53,7 @@ export default async function ImportProductsPage() {
             {COLUMNS.map(([name, kind, help]) => (
               <div key={name} className="grid gap-x-3 sm:grid-cols-[13rem_5rem_1fr]">
                 <dt className="font-mono text-xs text-brand-dark">{name}</dt>
-                <dd className="text-xs text-brand-dark/50">{kind}</dd>
+                <dd className="text-xs text-brand-muted">{kind}</dd>
                 <dd className="text-brand-dark/70">{help}</dd>
               </div>
             ))}
@@ -74,7 +74,7 @@ export default async function ImportProductsPage() {
           <h2 className="font-heading text-xl text-brand-dark">Earlier imports</h2>
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface text-sm">
             {(history ?? []).map((h) => (
-              <li key={h.id} className="flex justify-between gap-3 p-3"><span>{h.product_count} {h.product_count === 1 ? "product" : "products"}</span><span className="text-brand-dark/60">{new Date(h.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span></li>
+              <li key={h.id} className="flex justify-between gap-3 p-3"><span>{h.product_count} {h.product_count === 1 ? "product" : "products"}</span><span className="text-brand-muted">{new Date(h.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span></li>
             ))}
           </ul>
         </section>

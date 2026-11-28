@@ -59,7 +59,7 @@ export async function VendorCard({
           className={`absolute ${pick("-top-5 left-3 sm:-top-7 sm:left-5", "-top-7 left-5")} bg-brand-surface shadow-card ring-4 ring-brand-surface`}
         />
         <h3 className={`font-heading text-brand-dark ${pick("text-base leading-snug sm:text-xl", "text-xl")}`}>{vendor.business_name}</h3>
-        {vendor.short_description ? <p className={`mt-1 line-clamp-2 text-brand-dark/65 ${pick("text-xs sm:text-sm", "text-sm")}`}>{vendor.short_description}</p> : null}
+        {vendor.short_description ? <p className={`mt-1 line-clamp-2 text-brand-muted ${pick("text-xs sm:text-sm", "text-sm")}`}>{vendor.short_description}</p> : null}
         <p className={`inline-flex items-center gap-1 font-medium text-brand-secondary-dark ${pick("mt-2 text-xs sm:mt-3 sm:text-sm", "mt-3 text-sm")}`}>
           Visit boutique <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
         </p>

@@ -35,7 +35,7 @@ function Stars({ rating }: { rating: number }) {
 
 export function ReviewList({ reviews, total, productName, ownReview }: { reviews: ReviewData[]; total: number; productName: string; ownReview: OwnReview | null }) {
   if (total === 0) {
-    return <p className="text-sm text-brand-dark/50">No reviews yet — be the first to share your experience.</p>;
+    return <p className="text-sm text-brand-muted">No reviews yet — be the first to share your experience.</p>;
   }
 
   return (
@@ -52,7 +52,7 @@ export function ReviewList({ reviews, total, productName, ownReview }: { reviews
                 </Badge>
               ) : null}
             </div>
-            <span className="text-xs text-brand-dark/40">
+            <span className="text-xs text-brand-muted">
               {new Date(review.created_at).toLocaleDateString("en-IN", {
                 year: "numeric",
                 month: "short",
@@ -63,7 +63,7 @@ export function ReviewList({ reviews, total, productName, ownReview }: { reviews
           {review.title ? <p className="mt-2 font-medium text-brand-dark">{review.title}</p> : null}
           {review.body ? <p className="mt-1 text-sm text-brand-dark/70">{review.body}</p> : null}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-brand-dark/50">{review.reviewer_display_name ?? "GiftPing Customer"}</p>
+            <p className="text-xs text-brand-muted">{review.reviewer_display_name ?? "GiftPing Customer"}</p>
             {ownReview?.id === review.id ? (
               <EditReviewButton
                 reviewId={ownReview.id}

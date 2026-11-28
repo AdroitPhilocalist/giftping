@@ -6,13 +6,13 @@ import { SectionTitle } from "./book/SectionTitle";
 
 const ICONS = { preparedness: Gift, knowing: Heart, coverage: CalendarCheck, consistency: Feather } as const;
 
-/** The Gifting Score, pressed into wax: the number, its label, and one slim bar per factor. Numbers come from computeGiftingScore(). */
+/** Diary readiness is a private planning aid. The account-wide GiftPing Score and its rewards live in My Account and checkout. */
 export function ScoreSeal({ score, streak = 0, className }: { score: GiftingScore; streak?: number; className?: string }) {
   return (
     <section aria-labelledby="score-h" className={className}>
-      <SectionTitle id="score-h" icon={<BarChart3 />} action={streak >= 3 ? <StreakBadge count={streak} variant="chip" /> : null}>Gifting Score</SectionTitle>
+      <SectionTitle id="score-h" icon={<BarChart3 />} action={streak >= 3 ? <StreakBadge count={streak} variant="chip" /> : null}>Diary readiness</SectionTitle>
       <div className="mt-3 grid items-center gap-4 sm:grid-cols-[auto_1fr]">
-        <div className="mx-auto sm:mx-0" role="img" aria-label={`Gifting score ${score.score} out of 100: ${score.label}`}>
+        <div className="mx-auto sm:mx-0" role="img" aria-label={`Diary readiness ${score.score} out of 100: ${score.label}`}>
           <WaxSeal size={116} animate>
             <span className="block">
               <span className="dy-num block text-[3rem]">{score.score}</span>

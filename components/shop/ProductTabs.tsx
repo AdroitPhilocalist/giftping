@@ -19,7 +19,7 @@ export function ProductTabs({
   reviewCount: number;
 }) {
   const trigger =
-    "relative px-1 pb-3 text-sm font-medium text-brand-dark/55 transition-colors hover:text-brand-dark data-[state=active]:text-brand-dark after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-secondary after:transition-transform after:duration-300 data-[state=active]:after:scale-x-100 sm:text-base";
+    "relative px-1 pb-3 text-sm font-medium text-brand-muted transition-colors hover:text-brand-dark data-[state=active]:text-brand-dark after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-secondary after:transition-transform after:duration-300 data-[state=active]:after:scale-x-100 sm:text-base";
   return (
     <TabsPrimitive.Root defaultValue="about">
       <TabsPrimitive.List className="flex gap-7 overflow-x-auto border-b border-brand-dark/10" aria-label="Product details">

@@ -36,7 +36,7 @@ export default function ContactPage() {
           ) : (
             <p className="mt-3 text-sm text-brand-dark/70">Our support contact details will be published here shortly. In the meantime, your order page shows everything we know about your parcel.</p>
           )}
-          <p className="mt-4 text-xs text-brand-dark/55">Please include your order number so we can find it quickly.</p>
+          <p className="mt-4 text-xs text-brand-muted">Please include your order number so we can find it quickly.</p>
         </div>
       </div>
     </div>

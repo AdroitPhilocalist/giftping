@@ -16,7 +16,7 @@ export default function SignUpPage() {
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Create your account</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">
+      <p className="mt-1 text-sm text-brand-muted">
         Join GiftPing to shop, save your Gifting Diary, and never miss a moment.
       </p>
 
@@ -51,14 +51,14 @@ export default function SignUpPage() {
               <input id="marketingOptIn" name="marketingOptIn" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-primary" />
               <label htmlFor="marketingOptIn" className="text-sm text-brand-dark">
                 {MARKETING_CONSENT_LABEL}
-                <span className="mt-0.5 block text-xs text-brand-dark/55">{MARKETING_CONSENT_DETAIL}</span>
+                <span className="mt-0.5 block text-xs text-brand-muted">{MARKETING_CONSENT_DETAIL}</span>
               </label>
             </div>
             {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
             <SubmitButton>Create account</SubmitButton>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-brand-dark/40">
+          <div className="my-6 flex items-center gap-3 text-xs text-brand-muted">
             <span className="h-px flex-1 bg-brand-dark/10" />
             OR
             <span className="h-px flex-1 bg-brand-dark/10" />
@@ -68,7 +68,7 @@ export default function SignUpPage() {
         </>
       )}
 
-      <p className="mt-6 text-center text-sm text-brand-dark/60">
+      <p className="mt-6 text-center text-sm text-brand-muted">
         Already have an account?{" "}
         <Link href="/sign-in" className="font-medium text-brand-primary hover:underline">
           Sign in

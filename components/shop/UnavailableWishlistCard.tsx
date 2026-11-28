@@ -13,7 +13,7 @@ export function UnavailableWishlistCard({ productId }: { productId: string }) {
         <HeartOff className="h-5 w-5" aria-hidden="true" />
       </span>
       <p className="mt-3 font-heading text-base text-brand-dark">Temporarily unavailable</p>
-      <p className="mt-1 text-xs leading-relaxed text-brand-dark/55">
+      <p className="mt-1 text-xs leading-relaxed text-brand-muted">
         This saved gift isn&apos;t available right now. It will reappear here if it becomes live again.
       </p>
       <RemoveWishlistButton productId={productId} />

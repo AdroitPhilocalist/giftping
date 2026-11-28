@@ -1,0 +1,141 @@
+/* ============================================================================
+   THE DIARY AS A FOCUS SPACE              app/(shop)/diary/layout.tsx
+
+   Import ONCE from app/globals.css:   @import "./diary-focus.css";
+
+   The diary is the page. There is no site header, footer, trust strip or site
+   padding: the wooden desk fills the viewport, the book sits in the middle of
+   it, and the only chrome is one small way back to the shop. The root layout
+   decides this server-side (proxy.ts sets x-diary-path), so none of the shop
+   chrome is even rendered on a diary route.
+
+   The book is sized by the space that is actually left in the desk rather than
+   by `100dvh - --dy-chrome`: the sample diary's banner, the section tabs and the
+   desk padding all take part of the screen, and only a flex column knows how
+   much remains. That keeps the whole spread on screen at every size.
+   ============================================================================ */
+
+.gp-diary-focus {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Only a book has to be pinned to the viewport, because its height is what the
+   flex column distributes. Text-led screens (the first-run welcome, the loading
+   state) keep their natural height, so they can still scroll on a short phone. */
+.gp-diary-focus:has(.dy-book) {
+  height: 100dvh;
+}
+
+/* Fill whatever the viewport leaves. The sample diary puts its banner above the
+   desk, so the desk must take the remaining height rather than a fixed 100dvh. */
+.gp-diary-focus .dy-desk {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The book wrapper (and every other diary root) uses `mx-auto max-w-*` to centre
+   itself. In a flex column those auto margins make it shrink to its content width,
+   which collapses the open book into a narrow strip. Give each root the full width
+   so its own max-width + auto margins can centre it as designed. */
+.gp-diary-focus .dy-desk > * {
+  width: 100%;
+}
+
+/* The book column fills the desk. The sample diary's banner and the section tabs
+   are in normal flow above it, so this is what lets the book take exactly the
+   height that is left — no more viewport arithmetic, and no scrolling on a phone
+   just because the banner is showing. */
+.gp-diary-focus .dy-desk > div.relative {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gp-diary-focus .dy-book {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Replace diary.css's `100dvh - --dy-chrome` height with the height the flex
+   column actually has. The old 64rem ceiling still applies so the book does not
+   grow absurdly tall on a very tall display. Higher specificity is needed to beat
+   `.dy-book--flip.dy-book--fit .dy-spread` further down diary.css. */
+.gp-diary-focus .dy-desk .dy-book--fit .dy-spread,
+.gp-diary-focus .dy-desk .dy-stage[data-mode="single"] {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: 64rem;
+}
+
+/* In single-page mode the stage is centred with auto margins, which would stop it
+   stretching inside the flex column; its own max-width still keeps it narrow. */
+.gp-diary-focus .dy-desk .dy-stage[data-mode="single"] {
+  width: 100%;
+}
+
+/* On a phone the section tabs run almost the full width, so the fixed back pill
+   would sit on top of the first one. The sample diary's banner already reserves
+   that space; everywhere else the desk does it. */
+@media (max-width: 639px) {
+  .gp-diary-focus:not(:has(.gp-preview-banner)) .dy-desk {
+    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* ------------------------------------------------------------------ the way back */
+/* A single, quiet pill on the wood. Small caps in the site's gold, a soft ink
+   wash behind it, and nothing else. */
+.gp-diary-back {
+  position: fixed;
+  top: max(0.9rem, env(safe-area-inset-top));
+  left: max(0.9rem, env(safe-area-inset-left));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--gp-hero-gold) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gp-ink) 62%, transparent);
+  color: var(--gp-hero-gold-light);
+  font-family: var(--gp-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.8);
+  transition: background 180ms var(--gp-ease), border-color 180ms var(--gp-ease);
+}
+
+.gp-diary-back:hover {
+  background: color-mix(in srgb, var(--gp-ink) 82%, transparent);
+  border-color: color-mix(in srgb, var(--gp-hero-gold) 68%, transparent);
+}
+
+.gp-diary-back:focus-visible {
+  outline: 2px solid var(--gp-hero-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .gp-diary-back {
+    padding: 0.55rem;
+  }
+
+  .gp-diary-back span {
+    display: none;
+  }
+}

@@ -30,18 +30,18 @@ export default async function VendorPayoutsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">Payouts</h1>
-        <p className="mt-1 text-sm text-brand-dark/60">Earnings become payable {Number(hold?.value ?? 7)} days after delivery. GiftPing pays them to {d?.bank_account_name ?? "your bank account"} (••••{d?.bank_account_last4 ?? "----"}).</p>
+        <p className="mt-1 text-sm text-brand-muted">Earnings become payable {Number(hold?.value ?? 7)} days after delivery. GiftPing pays them to {d?.bank_account_name ?? "your bank account"} (••••{d?.bank_account_last4 ?? "----"}).</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[["Payable now", payable], ["Waiting for the hold period", inHold], ["Paid so far", paid]].map(([label, value]) => (
-          <div key={label as string} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4"><p className="text-xs uppercase tracking-wide text-brand-dark/50">{label as string}</p><p className="mt-1 font-heading text-2xl text-brand-dark">{formatCurrency(value as number)}</p></div>
+          <div key={label as string} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4"><p className="text-xs uppercase tracking-wide text-brand-muted">{label as string}</p><p className="mt-1 font-heading text-2xl text-brand-dark">{formatCurrency(value as number)}</p></div>
         ))}
       </div>
 
       {(openDebits ?? []).length > 0 ? (
         <section>
           <h2 className="font-heading text-xl text-brand-dark">Refund deductions</h2>
-          <p className="mt-1 text-sm text-brand-dark/60">Refunds on items that were already paid out. They&apos;re taken off your next payout{dueLines + debits < 0 ? " — right now they exceed what's payable, so they carry forward" : ""}.</p>
+          <p className="mt-1 text-sm text-brand-muted">Refunds on items that were already paid out. They&apos;re taken off your next payout{dueLines + debits < 0 ? " — right now they exceed what's payable, so they carry forward" : ""}.</p>
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface text-sm">
             {(openDebits ?? []).map((a) => (
               <li key={a.id} className="flex flex-wrap justify-between gap-2 p-3"><span>{a.reason}</span><strong className="text-red-700">{formatCurrency(Number(a.amount))}</strong></li>
@@ -52,12 +52,12 @@ export default async function VendorPayoutsPage() {
 
       <section>
         <h2 className="font-heading text-xl text-brand-dark">Settlements</h2>
-        {(settlements ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-dark/50">No payouts yet.</p> : (
+        {(settlements ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-muted">No payouts yet.</p> : (
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
             {(settlements ?? []).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                <div><p className="font-medium text-brand-dark">{formatCurrency(Number(s.amount))} <span className="font-normal text-brand-dark/50">· {s.item_count} lines</span></p>
-                  <p className="text-xs text-brand-dark/60">{new Date(s.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{s.payment_reference ? ` · bank ref ${s.payment_reference}` : ""}</p></div>
+                <div><p className="font-medium text-brand-dark">{formatCurrency(Number(s.amount))} <span className="font-normal text-brand-muted">· {s.item_count} lines</span></p>
+                  <p className="text-xs text-brand-muted">{new Date(s.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}{s.payment_reference ? ` · bank ref ${s.payment_reference}` : ""}</p></div>
                 <div className="flex items-center gap-3">
                   <Badge variant={s.status === "settled" ? "primary" : s.status === "failed" ? "neutral" : "gold"}>{s.status === "settled" ? "paid" : s.status === "failed" ? "voided" : "being paid"}</Badge>
                   {s.status !== "failed" ? <a href={`/api/settlements/${s.id}/csv`} className="inline-flex items-center gap-1 text-xs text-brand-primary underline"><Download className="h-3 w-3" /> Statement</a> : null}

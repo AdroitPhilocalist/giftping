@@ -54,7 +54,7 @@ export function Footer() {
           </div>
           {columns.map((column) => (
             <div key={column.title}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-secondary">{column.title}</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{column.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
@@ -86,8 +86,8 @@ export function Footer() {
           <RobinCursorToggle className="ml-4 underline underline-offset-2 hover:text-brand-on-primary" />
         </div>
       </footer>
-      {/* room for the fixed phone tab bar */}
-      <div className="h-16 sm:hidden" aria-hidden="true" />
+      {/* room for the fixed phone tab bar — matched to its real height (5.5rem) plus the device's safe-area inset */}
+      <div className="sm:hidden" style={{ height: "calc(5.5rem + env(safe-area-inset-bottom))" }} aria-hidden="true" />
     </>
   );
 }

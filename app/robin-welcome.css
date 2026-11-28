@@ -1,0 +1,563 @@
+/* ============================================================================
+   ROBIN WELCOME — "a robin at first light"          components/motion/RobinWelcome.tsx
+
+   Import ONCE from app/globals.css:   @import "./robin-welcome.css";
+
+   A single, short cinematic hello on the homepage (under 3 seconds, skippable):
+   the first warm light of morning rises behind the robin, it glides in and
+   settles beside a two-line welcome, then the whole scene dissolves into the
+   page. It plays once per browser session and never under reduced motion.
+
+   Everything is CSS; React only mounts/unmounts the overlay and flips
+   `data-leaving`. All colour comes from the theme tokens, so a festival theme
+   warms the sky with it.
+   ============================================================================ */
+
+.gp-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  overflow: hidden;
+  color: var(--gp-on-primary);
+  background:
+    radial-gradient(115% 78% at 50% 112%, color-mix(in srgb, var(--gp-hero-gold) 58%, transparent) 0%, transparent 56%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--gp-primary-dark) 92%, black) 0%,
+      var(--gp-primary) 40%,
+      color-mix(in srgb, var(--gp-copper-dark) 58%, var(--gp-primary)) 74%,
+      color-mix(in srgb, var(--gp-copper) 62%, var(--gp-primary)) 100%
+    );
+  animation: gp-welcome-in 300ms var(--gp-ease) both;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.gp-welcome[data-leaving="true"] {
+  animation: gp-welcome-out 640ms var(--gp-ease) both;
+  pointer-events: none;
+}
+
+/* a soft vignette + grain keeps the flat gradient from banding on large screens */
+.gp-welcome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 52%, rgb(0 0 0 / 0.34) 100%);
+}
+
+@keyframes gp-welcome-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gp-welcome-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ the sky */
+.gp-welcome-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gp-welcome-sun {
+  position: absolute;
+  left: 50%;
+  bottom: -24vmax;
+  width: 78vmax;
+  height: 78vmax;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--gp-hero-gold-light) 68%, transparent) 0%,
+    color-mix(in srgb, var(--gp-hero-gold) 30%, transparent) 30%,
+    transparent 62%
+  );
+  animation: gp-welcome-sun 2.6s var(--gp-ease) both;
+}
+
+@keyframes gp-welcome-sun {
+  from { opacity: 0; transform: translateX(-50%) translateY(7vmax) scale(0.9); }
+  to { opacity: 0.9; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* a low horizon haze */
+.gp-welcome-haze {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--gp-hero-gold) 18%, transparent));
+  filter: blur(28px);
+  opacity: 0.75;
+}
+
+/* ------------------------------------------------------------------ the scene */
+.gp-welcome-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3.25rem);
+  padding: clamp(4rem, 8vh, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(5rem, 10vh, 7rem);
+}
+
+.gp-welcome-copy {
+  max-width: 30rem;
+  animation: gp-welcome-rise 700ms var(--gp-ease) 220ms both;
+}
+
+.gp-welcome-eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gp-hero-gold);
+}
+
+.gp-welcome-title {
+  margin: 0;
+  font-family: var(--gp-font-display);
+  font-size: clamp(2rem, 5.2vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--gp-on-primary);
+  text-wrap: balance;
+}
+
+.gp-welcome-rule {
+  display: block;
+  width: 4.5rem;
+  height: 1px;
+  margin: 1.35rem 0;
+  background: linear-gradient(90deg, transparent, var(--gp-hero-gold), transparent);
+}
+
+.gp-welcome-sub {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--gp-on-primary) 78%, transparent);
+}
+
+@keyframes gp-welcome-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* the robin, gliding in from the light and settling */
+.gp-welcome-robin {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(9rem, 24vw, 15.5rem);
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.28));
+  animation: gp-welcome-fly 900ms var(--gp-ease) 140ms both;
+}
+
+.gp-welcome-robin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gp-welcome-halo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 160%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gp-hero-gold-light) 34%, transparent) 0%, transparent 68%);
+  animation: gp-welcome-halo 2.4s var(--gp-ease) both;
+  pointer-events: none;
+}
+
+@keyframes gp-welcome-fly {
+  0% { opacity: 0; transform: translate3d(30%, 36%, 0) rotate(7deg) scale(0.82); }
+  62% { opacity: 1; transform: translate3d(-2%, -3%, 0) rotate(-2deg) scale(1.02); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+}
+
+@keyframes gp-welcome-halo {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ------------------------------------------------------------------ drifting motes */
+.gp-welcome-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gp-welcome-mote {
+  position: absolute;
+  left: var(--x);
+  bottom: -4%;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gp-hero-gold-light) 82%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gp-hero-gold) 70%, transparent);
+  opacity: 0;
+  animation: gp-welcome-mote var(--d, 5s) linear var(--delay, 0s) both;
+}
+
+@keyframes gp-welcome-mote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.7); }
+  18% { opacity: 0.85; }
+  80% { opacity: 0.5; }
+  100% { opacity: 0; transform: translate3d(var(--sway, 14px), -46vh, 0) scale(1); }
+}
+
+/* ------------------------------------------------------------------ controls */
+.gp-welcome-skip {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--gp-on-primary) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gp-primary-dark) 32%, transparent);
+  color: var(--gp-on-primary);
+  font-family: var(--gp-font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 180ms var(--gp-ease), border-color 180ms var(--gp-ease);
+}
+
+.gp-welcome-skip:hover {
+  background: color-mix(in srgb, var(--gp-on-primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--gp-on-primary) 44%, transparent);
+}
+
+.gp-welcome-skip:focus-visible,
+.gp-welcome-sound:focus-visible {
+  outline: 2px solid var(--gp-hero-gold);
+  outline-offset: 2px;
+}
+
+.gp-welcome-sound {
+  position: absolute;
+  right: max(1.4rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--gp-hero-gold-light) 88%, transparent);
+  font-family: var(--gp-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 180ms var(--gp-ease);
+}
+
+.gp-welcome-sound:hover {
+  color: var(--gp-hero-gold-light);
+}
+
+.gp-welcome-sound[data-on="true"] {
+  color: var(--gp-on-primary);
+}
+
+.gp-welcome-sound:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* three tiny bars that dance while the chorus is playing */
+.gp-welcome-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.gp-welcome-bars i {
+  width: 2px;
+  height: 40%;
+  border-radius: 999px;
+  background: currentColor;
+  animation: gp-welcome-bar 900ms ease-in-out infinite;
+}
+
+.gp-welcome-bars i:nth-child(2) { animation-delay: 160ms; }
+.gp-welcome-bars i:nth-child(3) { animation-delay: 320ms; }
+
+@keyframes gp-welcome-bar {
+  0%, 100% { height: 32%; opacity: 0.6; }
+  50% { height: 100%; opacity: 1; }
+}
+
+/* the timeline hairline along the very bottom */
+.gp-welcome-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 5;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--gp-hero-gold), var(--gp-copper));
+  animation: gp-welcome-progress 2.4s linear both;
+  opacity: 0.85;
+}
+
+@keyframes gp-welcome-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ------------------------------------------------------------------ phones */
+@media (max-width: 640px) {
+  .gp-welcome-scene {
+    flex-direction: column-reverse;
+    gap: 1.25rem;
+    padding: 4.5rem 1.5rem 5.5rem;
+    text-align: center;
+  }
+
+  .gp-welcome-copy { max-width: 22rem; }
+  .gp-welcome-rule { margin-inline: auto; }
+  .gp-welcome-robin { width: clamp(8rem, 42vw, 12rem); }
+  .gp-welcome-sound { font-size: 0.76rem; }
+}
+
+/* The component never mounts under reduced motion; this is a belt-and-braces guard
+   in case a stylesheet alone is loaded (or the preference flips mid-animation). */
+@media (prefers-reduced-motion: reduce) {
+  .gp-welcome {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   THE HERO ROBIN — components/home/HeroRobin.tsx
+
+   The everyday welcome: the robin is part of the atrium scene, not a screen over
+   it. On the first visit of a session it sweeps in from the left edge, crosses
+   the whole hero in a shallow arc (facing the way it travels), lands on its
+   flowering branch at the right edge, rests for a moment, then fades away
+   completely. The branch stays; the bird does not.
+
+   React flips one `data-phase` attribute and CSS does the acting:
+
+     flying → perched → leaving → (unmounted)
+   ============================================================================ */
+
+.gp-hero-robin {
+  position: absolute;
+  top: 28%;
+  right: -3%;
+  width: clamp(9rem, 16vw, 15rem);
+  pointer-events: none;
+  filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.28));
+  opacity: 1;
+  transition: opacity 650ms var(--gp-ease);
+}
+
+/* the final beat: the whole scene fades out, then React unmounts it */
+.gp-hero-robin[data-phase="leaving"] {
+  opacity: 0;
+}
+
+.gp-hero-robin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------------ perched */
+.gp-hero-robin-perched {
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transform-origin: 60% 80%;
+}
+
+/* Touchdown: a short settle, then the slow idle bob. Only while it is actually
+   perched — never while flying, and it fades with the container when leaving. */
+.gp-hero-robin[data-phase="perched"] .gp-hero-robin-perched,
+.gp-hero-robin[data-phase="leaving"] .gp-hero-robin-perched {
+  opacity: 1;
+  animation:
+    gp-hero-robin-land 520ms var(--gp-ease) both,
+    gp-hero-robin-bob 5.5s ease-in-out 1.2s infinite;
+}
+
+/* ------------------------------------------------------------------ flying */
+.gp-hero-robin-flying {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.gp-hero-robin[data-phase="flying"] .gp-hero-robin-flying {
+  opacity: 1;
+}
+
+/* The resting position of the flight layer: the same box as the perch, so the
+   swap at touchdown has no jump. The animation holds this end state (`both`). */
+.gp-hero-robin-flypath {
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+.gp-hero-robin[data-phase="flying"] .gp-hero-robin-flypath {
+  animation: gp-hero-robin-fly 2600ms var(--gp-ease) both;
+}
+
+/* The whole width of the viewport, in one long, unhurried arc. The bird faces
+   right and travels right, so the artwork is used unmirrored. Horizontal travel
+   is in `vw` so it crosses the screen at any size; the `8%` keyframe fades it in
+   as it clears the left edge rather than popping into view. */
+@keyframes gp-hero-robin-fly {
+  0% { transform: translate3d(-108vw, 20%, 0) rotate(9deg) scale(0.7); opacity: 0; }
+  9% { opacity: 1; }
+  30% { transform: translate3d(-72vw, -16%, 0) rotate(-2deg) scale(0.84); }
+  55% { transform: translate3d(-38vw, -28%, 0) rotate(-5deg) scale(0.93); }
+  78% { transform: translate3d(-11vw, -5%, 0) rotate(2deg) scale(0.99); }
+  92% { transform: translate3d(-1vw, 4%, 0) rotate(-1deg) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes gp-hero-robin-land {
+  0% { transform: translateY(-6px) scale(1.035); }
+  60% { transform: translateY(1px) scale(0.995); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes gp-hero-robin-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (max-width: 640px) {
+  .gp-hero-robin {
+    top: 25%;
+    right: -8%;
+    width: clamp(6.5rem, 30vw, 9rem);
+  }
+}
+
+/* Belt and braces: the component never mounts under reduced motion, but if a
+   preference flips mid-flight the bird should not keep moving. */
+@media (prefers-reduced-motion: reduce) {
+  .gp-hero-robin-perched {
+    animation: none !important;
+  }
+  .gp-hero-robin-flying {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the sound control */
+/* A quiet editorial control that lives with the hero copy, not a chip floating over
+   the photograph: small gold capitals, a hairline that draws in on hover, and a tiny
+   equaliser while the dawn chorus is playing. */
+.gp-hero-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--gp-hero-gold) 84%, transparent);
+  font-family: var(--gp-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms var(--gp-ease);
+}
+
+.gp-hero-sound:hover,
+.gp-hero-sound[data-on="true"] {
+  color: var(--gp-hero-gold-light);
+}
+
+.gp-hero-sound:focus-visible {
+  outline: 2px solid var(--gp-hero-gold);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.gp-hero-sound-label {
+  position: relative;
+  padding-bottom: 0.18rem;
+}
+
+.gp-hero-sound-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--gp-ease);
+}
+
+.gp-hero-sound:hover .gp-hero-sound-label::after,
+.gp-hero-sound:focus-visible .gp-hero-sound-label::after,
+.gp-hero-sound[data-on="true"] .gp-hero-sound-label::after {
+  transform: scaleX(1);
+}
+
+.gp-hero-sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.7rem;
+}
+
+.gp-hero-sound-bars i {
+  width: 2px;
+  height: 35%;
+  border-radius: 999px;
+  background: currentColor;
+  animation: gp-hero-sound-bar 900ms ease-in-out infinite;
+}
+
+.gp-hero-sound-bars i:nth-child(2) { animation-delay: 160ms; }
+.gp-hero-sound-bars i:nth-child(3) { animation-delay: 320ms; }
+
+@keyframes gp-hero-sound-bar {
+  0%, 100% { height: 32%; opacity: 0.6; }
+  50% { height: 100%; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-hero-sound-bars i {
+    animation: none;
+    height: 60%;
+  }
+}

@@ -21,19 +21,19 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">
+      <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">
         <Link href="/account" className="hover:underline">My account</Link> <span aria-hidden="true">›</span> Orders
       </p>
       <h1 className="mt-2 font-heading text-4xl text-brand-dark">
         My <span className="accent-word">Orders</span>
-        {total > 0 ? <span className="ml-3 align-middle font-sans text-base text-brand-dark/50">{total}</span> : null}
+        {total > 0 ? <span className="ml-3 align-middle font-sans text-base text-brand-muted">{total}</span> : null}
       </h1>
 
       {orders.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 rounded-card border border-brand-secondary/20 bg-gradient-to-b from-brand-accent/60 to-brand-surface p-10 text-center shadow-card sm:p-14">
           <Robin pose="perched" priority className="w-32" />
           <h2 className="font-heading text-2xl text-brand-dark">No orders yet</h2>
-          <p className="max-w-sm text-brand-dark/65">When you place an order it will appear here, with a live progress bar for every parcel.</p>
+          <p className="max-w-sm text-brand-muted">When you place an order it will appear here, with a live progress bar for every parcel.</p>
           <Button size="lg" className="mt-2" asChild><Link href="/mall"><PackageOpen className="h-4 w-4" /> Explore the Mall</Link></Button>
         </div>
       ) : (
@@ -55,7 +55,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-heading text-lg text-brand-dark">{order.order_number}</p>
-                      <p className="text-xs text-brand-dark/55">Placed {new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {units} {units === 1 ? "item" : "items"}</p>
+                      <p className="text-xs text-brand-muted">Placed {new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {units} {units === 1 ? "item" : "items"}</p>
                     </div>
                     <Badge variant={badgeVariant}>{ORDER_STATUS_LABEL[order.status] ?? order.status}</Badge>
                   </div>
@@ -71,7 +71,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-brand-dark">{order.items.map((i) => i.product_name).join(", ")}</p>
-                      <p className="text-xs text-brand-dark/60">{progress.headline}</p>
+                      <p className="text-xs text-brand-muted">{progress.headline}</p>
                     </div>
                     <div className="text-right">
                       <p className="font-heading text-lg text-brand-dark">{formatCurrency(Number(order.total_amount))}</p>

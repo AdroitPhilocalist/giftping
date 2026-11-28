@@ -11,6 +11,10 @@
   --gp-copper: #e0975a;
   --gp-copper-dark: #f0b07a;
   --gp-on-copper: #14110f;
+  /* the header's diary ticket stays cream here (see --gp-ticket-* in globals.css) */
+  --gp-ticket-bg: #fbf6f1;
+  --gp-ticket-ink: #1d3b2a;
+  --gp-ticket-kicker: #8a4a12;
   --gp-shadow-card: 0 8px 30px rgb(0 0 0 / 0.35);
   --gp-shadow-lift: 0 16px 44px rgb(0 0 0 / 0.5);
 }

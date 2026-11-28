@@ -182,7 +182,7 @@ export function MiniBasket({ cartCount, iconClass, badgeClass }: { cartCount: nu
               onMouseLeave={scheduleClose}
             >
               {data === null ? (
-                <p className="py-6 text-center text-sm text-brand-dark/55">{failed ? "Couldn't load your basket just now." : "Opening your basket…"}</p>
+                <p className="py-6 text-center text-sm text-brand-muted">{failed ? "Couldn't load your basket just now." : "Opening your basket…"}</p>
               ) : data.itemCount === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-3 text-center">
                   <div className="w-24"><LiveBasket items={[]} label="An empty basket" /></div>
@@ -197,7 +197,7 @@ export function MiniBasket({ cartCount, iconClass, badgeClass }: { cartCount: nu
                     </div>
                     <div className="min-w-0">
                       <p className="font-heading text-lg leading-tight text-brand-dark">{justAdded ? "Added to your basket" : "Your basket"}</p>
-                      <p className="text-sm text-brand-dark/60">{provisionalOnly ? "Updating your basket…" : `${data.itemCount} ${data.itemCount === 1 ? "item" : "items"} · ${formatCurrency(data.subtotal)}`}</p>
+                      <p className="text-sm text-brand-muted">{provisionalOnly ? "Updating your basket…" : `${data.itemCount} ${data.itemCount === 1 ? "item" : "items"} · ${formatCurrency(data.subtotal)}`}</p>
                     </div>
                   </div>
 
@@ -208,14 +208,14 @@ export function MiniBasket({ cartCount, iconClass, badgeClass }: { cartCount: nu
                           <ProductImage src={l.imageUrl} alt="" sizes="40px" className="h-10 w-10 shrink-0 rounded-md" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm text-brand-dark">{l.name}</span>
-                            <span className="block text-xs text-brand-dark/55">{l.problem ? <span className="text-red-700">Needs your attention</span> : `${l.quantity} × ${formatCurrency(l.lineTotal / Math.max(1, l.quantity))}`}</span>
+                            <span className="block text-xs text-brand-muted">{l.problem ? <span className="text-red-700">Needs your attention</span> : `${l.quantity} × ${formatCurrency(l.lineTotal / Math.max(1, l.quantity))}`}</span>
                           </span>
                           <span className="shrink-0 text-sm font-medium text-brand-dark">{formatCurrency(l.lineTotal)}</span>
                         </Link>
                       </li>
                     ))}
                   </ul>
-                  {unlisted > 0 ? <p className="mt-1 text-xs text-brand-dark/55">…and {unlisted} more in your basket</p> : null}
+                  {unlisted > 0 ? <p className="mt-1 text-xs text-brand-muted">…and {unlisted} more in your basket</p> : null}
 
                   {data.nudge.kind === "progress" ? <DeliveryRibbon className="mt-3" reached={false} pct={data.nudge.pct} remaining={data.nudge.remaining} boutique={data.nudge.boutique} /> : null}
                   {data.nudge.kind === "unlocked" ? <DeliveryRibbon className="mt-3" reached pct={100} /> : null}

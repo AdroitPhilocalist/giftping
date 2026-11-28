@@ -43,8 +43,8 @@ export default function DesignSystemPage() {
             <Reveal key={s.token}>
               <div className={`h-24 rounded-card border border-brand-dark/10 shadow-card ${s.className}`} />
               <p className="mt-2 text-sm font-medium text-brand-dark">{s.name}</p>
-              <p className="text-xs text-brand-dark/55">{s.use}</p>
-              <p className="font-mono text-[11px] text-brand-dark/40">{s.token}</p>
+              <p className="text-xs text-brand-muted">{s.use}</p>
+              <p className="font-mono text-xs text-brand-muted">{s.token}</p>
             </Reveal>
           ))}
         </div>
@@ -54,16 +54,16 @@ export default function DesignSystemPage() {
         <h2 id="type" className="font-heading text-3xl text-brand-dark">Typography</h2>
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           <Card className="space-y-3">
-            <p className="text-xs uppercase tracking-[0.2em] text-brand-dark/50">Display serif — Newsreader</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-brand-muted">Display serif — Newsreader</p>
             <p className="font-heading text-5xl text-brand-dark">Discover Meaningful Gifting</p>
             <p className="font-heading text-2xl text-brand-dark">Handpicked Just For You</p>
             <p className="font-heading text-xl italic text-brand-secondary-dark">Comes Alive — the italic carries emotion</p>
           </Card>
           <Card className="space-y-3">
-            <p className="text-xs uppercase tracking-[0.2em] text-brand-dark/50">Body — DM Sans</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-brand-muted">Body — DM Sans</p>
             <p className="text-base text-brand-dark">Explore handpicked collections, premium boutiques and unforgettable experiences crafted for every relationship and every occasion.</p>
             <p className="text-sm text-brand-dark/70">Secondary text sits at 70% ink; captions at 55%. Small caps labels are tracked wide.</p>
-            <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-brand-secondary-dark">Curated with love</p>
+            <p className="text-xs font-medium uppercase tracking-[0.25em] text-brand-secondary-dark">Curated with love</p>
           </Card>
         </div>
       </section>
@@ -96,7 +96,7 @@ export default function DesignSystemPage() {
               <Card className="group h-full transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-primary text-brand-on-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
                 <h3 className="mt-4 font-heading text-xl text-brand-dark">{title}</h3>
-                <p className="mt-1 text-sm text-brand-dark/65">{text}</p>
+                <p className="mt-1 text-sm text-brand-muted">{text}</p>
                 <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-secondary-dark">Explore Now <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" /></p>
               </Card>
             </Reveal>

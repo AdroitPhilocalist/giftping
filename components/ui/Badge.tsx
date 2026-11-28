@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils/cn";
 
 const variantClasses = {
   /** Very subtle — order is waiting on the customer (awaiting payment) */
-  waiting: "bg-brand-dark/5 text-brand-dark/50",
+  waiting: "bg-brand-dark/5 text-brand-muted",
   /** Generic low-key — fallback */
-  neutral: "bg-brand-dark/10 text-brand-dark/60",
+  neutral: "bg-brand-dark/10 text-brand-muted",
   /** Forest green — order is being prepared / processed */
   progress: "bg-brand-primary/10 text-brand-primary",
   /** Copper — order is in transit with the courier */
@@ -13,7 +13,7 @@ const variantClasses = {
   /** Solid forest green with white text — order fully delivered */
   done: "bg-brand-primary text-brand-surface",
   /** Darker gray — order cancelled or refunded */
-  cancelled: "bg-brand-dark/15 text-brand-dark/60",
+  cancelled: "bg-brand-dark/15 text-brand-muted",
   /** Legacy alias for progress */
   primary: "bg-brand-primary/10 text-brand-primary",
   /** Legacy alias for shipped */

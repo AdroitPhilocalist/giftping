@@ -19,12 +19,12 @@ export function ProductTypeRowActions({ id, name, active, first, last }: { id: s
     });
   return (
     <span className="flex items-center gap-3 text-xs">
-      <button type="button" disabled={pending || first} onClick={() => run(() => moveProductTypeAction(id, "up"))} aria-label="Move earlier" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↑</button>
-      <button type="button" disabled={pending || last} onClick={() => run(() => moveProductTypeAction(id, "down"))} aria-label="Move later" className="text-brand-dark/60 hover:text-brand-primary disabled:opacity-30">↓</button>
-      <button type="button" disabled={pending} onClick={() => run(() => setProductTypeActiveAction(id, !active), active ? "Hidden from the storefront." : "Shown on the storefront.")} className="text-brand-dark/60 hover:text-brand-primary">
+      <button type="button" disabled={pending || first} onClick={() => run(() => moveProductTypeAction(id, "up"))} aria-label="Move earlier" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↑</button>
+      <button type="button" disabled={pending || last} onClick={() => run(() => moveProductTypeAction(id, "down"))} aria-label="Move later" className="text-brand-muted hover:text-brand-primary disabled:opacity-30">↓</button>
+      <button type="button" disabled={pending} onClick={() => run(() => setProductTypeActiveAction(id, !active), active ? "Hidden from the storefront." : "Shown on the storefront.")} className="text-brand-muted hover:text-brand-primary">
         {active ? "Hide" : "Show"}
       </button>
-      <button type="button" disabled={pending} onClick={() => confirm(`Delete "${name}"? This can't be undone.`) && run(() => deleteProductTypeAction(id), "Product type deleted.")} className="text-brand-dark/50 hover:text-red-700">
+      <button type="button" disabled={pending} onClick={() => confirm(`Delete "${name}"? This can't be undone.`) && run(() => deleteProductTypeAction(id), "Product type deleted.")} className="text-brand-muted hover:text-red-700">
         Delete
       </button>
     </span>

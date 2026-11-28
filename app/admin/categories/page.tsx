@@ -16,7 +16,7 @@ export default async function AdminCategoriesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-3xl text-brand-dark">Categories</h1>
-          <p className="mt-1 text-sm text-brand-dark/60">
+          <p className="mt-1 text-sm text-brand-muted">
             The gift occasions shown across the storefront — the Occasions page, the header menu, and each product&apos;s own category. Order here is the order shoppers see.
           </p>
         </div>
@@ -24,7 +24,7 @@ export default async function AdminCategoriesPage() {
       </div>
 
       {!categories || categories.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">No categories yet.</p>
+        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">No categories yet.</p>
       ) : (
         <ul className="mt-6 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
           {categories.map((c, i) => {
@@ -41,7 +41,7 @@ export default async function AdminCategoriesPage() {
                     {c.name} <Badge variant={c.is_active ? "primary" : "neutral"}>{c.is_active ? "visible" : "hidden"}</Badge>
                     {c.is_featured ? <Badge variant="gold">featured</Badge> : null}
                   </p>
-                  <p className="text-xs text-brand-dark/60">/categories/{c.slug}{c.description ? ` · ${c.description}` : ""}</p>
+                  <p className="text-xs text-brand-muted">/categories/{c.slug}{c.description ? ` · ${c.description}` : ""}</p>
                 </div>
                 <div className="flex items-center gap-5">
                   <CategoryDialog initial={form} />

@@ -27,7 +27,7 @@ export default async function AdminThemesPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-heading text-3xl text-brand-dark">Themes</h1>
-        <p className="mt-1 text-sm text-brand-dark/60">
+        <p className="mt-1 text-sm text-brand-muted">
           The native look is GiftPing&apos;s everyday theme. A festival theme sits on top of it for a set window (like Christmas) and turns itself on and off by date — nothing to remember on the day.
         </p>
       </div>
@@ -43,13 +43,13 @@ export default async function AdminThemesPage() {
         {festivals.length === 0 ? (
           <div className="mt-4 flex flex-col items-center gap-2 rounded-card border border-dashed border-brand-dark/15 p-10 text-center">
             <PartyPopper className="h-8 w-8 text-brand-dark/25" />
-            <p className="max-w-sm text-sm text-brand-dark/55">
+            <p className="max-w-sm text-sm text-brand-muted">
               No festival theme has been built yet — the panel above lets you see the mechanism with the demo themes. Ask for one (Christmas, Diwali…) and it will appear here to schedule, with its own artwork and colours, once it&apos;s built.
             </p>
             <Link href="/design" className="text-xs font-medium text-brand-secondary-dark underline underline-offset-2">See the live style sheet</Link>
           </div>
         ) : !schedules || schedules.length === 0 ? (
-          <p className="mt-4 rounded-card border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-dark/55">Nothing scheduled yet — the site shows the native look until you add one.</p>
+          <p className="mt-4 rounded-card border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-muted">Nothing scheduled yet — the site shows the native look until you add one.</p>
         ) : (
           <ul className="mt-4 divide-y divide-brand-dark/10 overflow-hidden rounded-card border border-brand-dark/10 bg-brand-surface">
             {schedules.map((s) => {
@@ -62,7 +62,7 @@ export default async function AdminThemesPage() {
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-brand-dark">
                       {label} <Badge variant={VARIANT[status]}>{status}</Badge>
                     </p>
-                    <p className="text-xs text-brand-dark/60">
+                    <p className="text-xs text-brand-muted">
                       {[s.note, s.starts_at && `from ${istDate(s.starts_at)}`, s.ends_at && `until ${istDate(s.ends_at)}`].filter(Boolean).join(" · ") || "No dates set — runs until paused."}
                     </p>
                   </div>

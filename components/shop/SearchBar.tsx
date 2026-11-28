@@ -147,7 +147,7 @@ export function SearchBar({ defaultValue, className }: { defaultValue?: string; 
     );
   };
 
-  const groupLabel = (text: string) => <li role="presentation" className="px-3 pb-1 pt-2.5 text-[11px] font-medium uppercase tracking-wide text-brand-dark/45">{text}</li>;
+  const groupLabel = (text: string) => <li role="presentation" className="px-3 pb-1 pt-2.5 text-xs font-medium uppercase tracking-wide text-brand-muted">{text}</li>;
 
   return (
     <form
@@ -163,7 +163,7 @@ export function SearchBar({ defaultValue, className }: { defaultValue?: string; 
         }
       }}
     >
-      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-dark/40" />
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted" />
       <input
         type="search"
         name="q"
@@ -183,7 +183,7 @@ export function SearchBar({ defaultValue, className }: { defaultValue?: string; 
         aria-autocomplete="list"
         aria-activedescendant={expanded && active >= 0 && options[active] ? optionId(options[active].key) : undefined}
         placeholder="Search for gifts, occasions, people..."
-        className="w-full rounded-button border border-brand-dark/10 bg-brand-light/70 py-3.5 pl-11 pr-4 text-sm text-brand-dark placeholder:text-brand-dark/45 transition-colors focus:border-brand-secondary focus:bg-brand-surface focus:outline-none focus:ring-2 focus:ring-brand-secondary/30"
+        className="w-full rounded-button border border-brand-dark/10 bg-brand-light/70 py-3.5 pl-11 pr-4 text-sm text-brand-dark placeholder:text-brand-placeholder transition-colors focus:border-brand-secondary focus:bg-brand-surface focus:outline-none focus:ring-2 focus:ring-brand-secondary/30"
       />
 
       <div className="sr-only" role="status" aria-live="polite">
@@ -206,7 +206,7 @@ export function SearchBar({ defaultValue, className }: { defaultValue?: string; 
                 <ProductImage src={p.image} alt={p.name} sizes="40px" className="h-10 w-10 shrink-0 rounded-md" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate"><Highlight text={p.name} query={query ?? ""} /></span>
-                  {p.vendor ? <span className="block truncate text-xs text-brand-dark/50">{p.vendor}</span> : null}
+                  {p.vendor ? <span className="block truncate text-xs text-brand-muted">{p.vendor}</span> : null}
                 </span>
                 <span className="shrink-0 text-xs font-medium text-brand-dark/70">{formatCurrency(p.price)}</span>
               </>,
@@ -232,11 +232,11 @@ export function SearchBar({ defaultValue, className }: { defaultValue?: string; 
               </>,
             ),
           )}
-          {!hasAny ? <li role="presentation" className="px-3 py-3 text-sm text-brand-dark/60">Nothing matches &ldquo;{query}&rdquo; yet.</li> : null}
+          {!hasAny ? <li role="presentation" className="px-3 py-3 text-sm text-brand-muted">Nothing matches &ldquo;{query}&rdquo; yet.</li> : null}
           {renderRow(
             options[options.length - 1],
             <>
-              <Search className="h-4 w-4 shrink-0 text-brand-dark/50" aria-hidden />
+              <Search className="h-4 w-4 shrink-0 text-brand-muted" aria-hidden />
               <span className="truncate font-medium">See all results for &ldquo;{query}&rdquo;</span>
             </>,
           )}

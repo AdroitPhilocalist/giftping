@@ -144,7 +144,7 @@ export function MallDirectory({ image, previews, summaries }: { image: { src: st
                 <span className="relative block aspect-[4/3] w-full">
                   <Image src={previews[current.id]} alt="" fill sizes="224px" className="object-cover" />
                   <span className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark/85 via-brand-primary-dark/10 to-transparent" aria-hidden="true" />
-                  {summary ? <span className="absolute left-2 top-2 rounded-full bg-brand-surface/90 px-2 py-0.5 text-[10px] font-medium text-brand-secondary-dark">{summary.label}</span> : null}
+                  {summary ? <span className="absolute left-2 top-2 rounded-full bg-brand-surface/90 px-2 py-0.5 text-xs font-medium text-brand-secondary-dark">{summary.label}</span> : null}
                   <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5">
                     <span className="font-heading text-sm leading-tight text-white">{current.n}. {current.title}</span> {/* theme-safe: text on a photo scrim */}
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-secondary text-brand-on-secondary"><ChevronRight className="h-4 w-4" aria-hidden="true" /></span>
@@ -169,7 +169,7 @@ export function MallDirectory({ image, previews, summaries }: { image: { src: st
 
       {/* the directory list */}
       <div className="lg:col-start-3">
-        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.28em] text-brand-dark/60">Directory <span className="text-brand-secondary">—</span></p>
+        <p className="mb-3 text-xs font-medium uppercase tracking-[0.28em] text-brand-muted">Directory <span className="text-brand-secondary">—</span></p>
         <ul className="divide-y divide-brand-dark/[0.07] overflow-hidden rounded-card border border-brand-dark/[0.06] bg-brand-surface shadow-card">
           {MALL_ZONES.map((z) => {
             const Icon = ICONS[z.icon];
@@ -188,9 +188,9 @@ export function MallDirectory({ image, previews, summaries }: { image: { src: st
                   <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors", on ? "bg-brand-secondary text-brand-on-secondary" : "bg-brand-accent text-brand-secondary-dark")}>{z.n}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-brand-dark">{z.title}</span>
-                    <span className="block truncate text-xs text-brand-dark/60">{z.sub}</span>
+                    <span className="block truncate text-xs text-brand-muted">{z.sub}</span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-brand-dark/40 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-brand-muted transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               </li>
             );

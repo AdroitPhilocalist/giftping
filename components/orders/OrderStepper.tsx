@@ -23,7 +23,7 @@ export function OrderStepper({ completed }: { completed: number }) {
               {done ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
               {current ? <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-brand-secondary/30" aria-hidden="true" /> : null}
             </span>
-            <span className={cn("mt-2 text-[11px] leading-tight sm:text-xs", done || current ? "font-medium text-brand-dark" : "text-brand-dark/45")}>{label}</span>
+            <span className={cn("mt-2 text-xs leading-tight sm:text-xs", done || current ? "font-medium text-brand-dark" : "text-brand-muted")}>{label}</span>
           </li>
         );
       })}

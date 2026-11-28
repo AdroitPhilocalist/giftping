@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
+import { DiaryBackButton } from "@/components/diary/DiaryBackButton";
 
-// The diary's own look (paper, desk, handwriting) is applied by <DiaryDesk> on each page, which brings its own font and stylesheet with it —
-// this layout exists so the whole /diary section shares one place for anything that must wrap every diary screen.
+// The diary is its own world: no site navbar, no footer and no trust strip. The root layout
+// detects /diary server-side and drops them; this layout supplies the focus frame and the one
+// small way back to the shop. DiaryDesk brings the paper, wood and handwriting with it.
 export default function DiaryLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <div className="gp-diary-focus">
+      <DiaryBackButton />
+      {children}
+    </div>
+  );
 }

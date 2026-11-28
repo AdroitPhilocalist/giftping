@@ -71,8 +71,8 @@ export function NotificationItem({ item }: { item: InboxItem }) {
               <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-secondary ring-4 ring-brand-secondary/15" />
             ) : null}
           </span>
-          <span className="mt-0.5 block text-[13px] leading-relaxed text-brand-dark/60">{item.message}</span>
-          <span className="mt-1 block text-[11px] text-brand-dark/65">{notificationAgo(item.created_at)}</span>
+          <span className="mt-0.5 block text-[13px] leading-relaxed text-brand-muted">{item.message}</span>
+          <span className="mt-1 block text-xs text-brand-muted">{notificationAgo(item.created_at)}</span>
         </span>
       </button>
     </li>

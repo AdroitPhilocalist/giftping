@@ -73,7 +73,7 @@ export function CorporateEnquiryForm({ minDeliveryDate }: { minDeliveryDate: str
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </span>
         <h3 className="mt-5 font-heading text-2xl text-brand-dark">Your brief is with us.</h3>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-brand-dark/65">
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-brand-muted">
           Our corporate gifting team will read it and reply by email. If you need to add anything, just send another note through the form.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -91,9 +91,9 @@ export function CorporateEnquiryForm({ minDeliveryDate }: { minDeliveryDate: str
   return (
     <form onSubmit={onSubmit} noValidate className="rounded-[1.5rem] border border-brand-dark/[0.08] bg-brand-surface p-5 shadow-card sm:p-7">
       <div className="mb-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-brand-secondary-dark">Your brief</p>
+        <p className="text-xs font-medium uppercase tracking-[0.24em] text-brand-secondary-dark">Your brief</p>
         <h3 className="mt-2 font-heading text-2xl text-brand-dark">Tell us what you have in mind.</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-brand-dark/60">
+        <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
           A few details help us come back with a useful shortlist and a clear quote, not a generic catalogue.
         </p>
       </div>
@@ -155,7 +155,7 @@ export function CorporateEnquiryForm({ minDeliveryDate }: { minDeliveryDate: str
           <FieldError message={errors.deliveryCity?.message} />
         </div>
         <div>
-          <Label htmlFor="deliveryDate">When do you need them? <span className="font-normal text-brand-dark/45">(optional)</span></Label>
+          <Label htmlFor="deliveryDate">When do you need them? <span className="font-normal text-brand-muted">(optional)</span></Label>
           <Input id="deliveryDate" type="date" min={minDeliveryDate} {...register("deliveryDate")} />
           <FieldError message={errors.deliveryDate?.message} />
         </div>
@@ -189,7 +189,7 @@ export function CorporateEnquiryForm({ minDeliveryDate }: { minDeliveryDate: str
       </div>
 
       <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-brand-dark/45">We reply by email, usually with a shortlist and a quote.</p>
+        <p className="text-xs leading-relaxed text-brand-muted">We reply by email, usually with a shortlist and a quote.</p>
         <Button type="submit" size="lg" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
           {isPending ? "Sending your brief…" : "Request a proposal"}

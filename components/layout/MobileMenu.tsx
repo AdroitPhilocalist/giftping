@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Briefcase, BookHeart, ChevronRight, Compass, Gift, Info, Menu, Search, Store, X } from "lucide-react";
+import { Briefcase, BookHeart, ChevronRight, Compass, Gift, Info, LayoutDashboard, Menu, Search, Store, X } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { NAV_ITEMS, isCurrent } from "@/lib/nav";
 import { cn } from "@/lib/utils/cn";
@@ -18,7 +18,7 @@ const NAV_ICONS: Record<string, typeof Gift> = {
 };
 
 /** The phone/tablet menu. It slides in from the right, closes on navigation, traps focus (Radix) and is the only way to reach the links below the desktop breakpoint. */
-export function MobileMenu({ signedIn }: { signedIn: boolean }) {
+export function MobileMenu({ signedIn, dashboard }: { signedIn: boolean; dashboard: { href: string; label: string } | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   return (
@@ -39,7 +39,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
             <Dialog.Close aria-label="Close menu" className="rounded-full p-2 text-brand-dark/70 hover:bg-brand-dark/5"><X className="h-5 w-5" /></Dialog.Close>
           </div>
 
-          <Link href="/search" onClick={() => setOpen(false)} className="mt-6 flex items-center gap-3 rounded-button border border-brand-dark/10 bg-brand-surface px-4 py-3 text-sm text-brand-dark/60">
+          <Link href="/search" onClick={() => setOpen(false)} className="mt-6 flex items-center gap-3 rounded-button border border-brand-dark/10 bg-brand-surface px-4 py-3 text-sm text-brand-muted">
             <Search className="h-4 w-4" /> Search for gifts, occasions, people…
           </Link>
 
@@ -69,9 +69,15 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
           </nav>
 
           <div className="mt-4 space-y-2 border-t border-brand-dark/10 pt-4">
-            <Link href="/diary" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-brand-secondary px-4 py-3 text-sm font-medium text-brand-on-secondary shadow-card">
-              <BookHeart className="h-4 w-4" /> My Diary
-            </Link>
+            {dashboard ? (
+              <Link href={dashboard.href} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-brand-secondary px-4 py-3 text-sm font-medium text-brand-on-secondary shadow-card">
+                <LayoutDashboard className="h-4 w-4" /> {dashboard.label}
+              </Link>
+            ) : (
+              <Link href="/diary" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-brand-secondary px-4 py-3 text-sm font-medium text-brand-on-secondary shadow-card">
+                <BookHeart className="h-4 w-4" /> My Diary
+              </Link>
+            )}
             {!signedIn ? (
               <Link href="/sign-in" onClick={() => setOpen(false)} className="block rounded-full border border-brand-dark/20 px-4 py-3 text-center text-sm font-medium text-brand-dark">Sign in</Link>
             ) : (

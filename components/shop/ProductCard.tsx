@@ -58,18 +58,18 @@ export function ProductCard({
         </div>
         <p className="gift-price">
           {formatCurrency(hasDiscount ? product.sale_price! : product.base_price)}
-          {hasDiscount ? <span className="ml-1.5 font-sans text-[0.7rem] text-brand-dark/40 line-through">{formatCurrency(product.base_price)}</span> : null}
+          {hasDiscount ? <span className="ml-1.5 font-sans text-xs text-brand-muted line-through">{formatCurrency(product.base_price)}</span> : null}
         </p>
 
         <div className="flex flex-1 flex-col gap-1 px-2 pb-1.5 pt-2.5">
-          <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-brand-secondary-dark">
+          <span className="text-xs font-medium uppercase tracking-[0.14em] text-brand-secondary-dark">
             {product.is_in_house ? "GiftPing Originals" : product.vendor?.business_name}
           </span>
           <Link href={`/products/${product.slug}`}>
             <h3 className="line-clamp-2 font-heading text-[1.05rem] leading-snug text-brand-dark transition-colors hover:text-brand-secondary-dark">{product.name}</h3>
           </Link>
           {product.review_count > 0 ? (
-            <div className="mt-auto flex items-center gap-1 pt-0.5 text-xs text-brand-dark/60">
+            <div className="mt-auto flex items-center gap-1 pt-0.5 text-xs text-brand-muted">
               <Star className="h-3.5 w-3.5 fill-brand-secondary text-brand-secondary" />
               <span>{product.average_rating.toFixed(1)}</span>
               <span>({product.review_count})</span>

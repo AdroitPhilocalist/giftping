@@ -24,7 +24,7 @@ function Section({ title, icon: Icon, active = false, defaultOpen = true, childr
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-secondary-dark"><Icon className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" /></span>
         <span className="flex-1 font-heading text-[1.02rem] text-brand-dark">{title}</span>
         {active ? <span className="h-1.5 w-1.5 rounded-full bg-brand-secondary" aria-label="has a filter applied" /> : null}
-        <ChevronDown className="h-4 w-4 text-brand-dark/40 transition-transform duration-300 group-open/sec:rotate-180" aria-hidden="true" />
+        <ChevronDown className="h-4 w-4 text-brand-muted transition-transform duration-300 group-open/sec:rotate-180" aria-hidden="true" />
       </summary>
       <div className="mt-3">{children}</div>
     </details>
@@ -139,7 +139,7 @@ export function ShopFilters({ vendors, current, hrefFor, hide, attributeSections
         <h2 className="flex items-center gap-2 font-heading text-xl text-brand-dark">
           <SlidersHorizontal className="h-4.5 w-4.5 text-brand-secondary-dark" strokeWidth={1.7} aria-hidden="true" />
           Filters
-          {count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-secondary px-1.5 font-sans text-[11px] font-semibold text-brand-on-secondary">{count}</span> : null}
+          {count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-secondary px-1.5 font-sans text-xs font-semibold text-brand-on-secondary">{count}</span> : null}
         </h2>
         {count > 0 ? <FilterAction href={hrefFor(clearAllPatch(attributeSections))} className="text-xs font-medium text-brand-secondary-dark underline-offset-2 hover:underline">Clear all</FilterAction> : null}
       </header>

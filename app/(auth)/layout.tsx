@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <Image src={art.src} alt="" fill priority sizes="(min-width: 1024px) 50vw, 10px" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark/85 via-brand-primary-dark/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/80">Welcome to GiftPing</p> {/* theme-safe: text on a photo scrim */}
+          <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/80">Welcome to GiftPing</p> {/* theme-safe: text on a photo scrim */}
           <p className="mt-3 font-heading text-4xl leading-tight text-white">Every gift tells a story.</p> {/* theme-safe: text on a photo scrim */}
         </div>
       </div>

@@ -55,12 +55,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="max-w-5xl">
-      <Link href="/admin/campaigns" className="text-sm text-brand-dark/60 hover:underline">← Campaigns</Link>
+      <Link href="/admin/campaigns" className="text-sm text-brand-muted hover:underline">← Campaigns</Link>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="font-heading text-3xl text-brand-dark">{c.name}</h1>
         <Badge variant={c.status === "sent" ? "primary" : c.status === "sending" ? "gold" : "neutral"}>{c.status}</Badge>
       </div>
-      <p className="mt-1 text-sm text-brand-dark/60">{segment?.label ?? c.segment} · {audience} {audience === 1 ? "person" : "people"}{c.status === "draft" ? " would receive it" : ""}</p>
+      <p className="mt-1 text-sm text-brand-muted">{segment?.label ?? c.segment} · {audience} {audience === 1 ? "person" : "people"}{c.status === "draft" ? " would receive it" : ""}</p>
 
       <div className="mt-4"><CampaignControls id={c.id} status={c.status} failed={by.failed} startSummary={`This will email ${audience} ${audience === 1 ? "person" : "people"} (${segment?.label ?? c.segment}). ${etaText}`} /></div>
 
@@ -68,15 +68,15 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         <section aria-label="Progress" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {STATUSES.map((s) => (
             <div key={s} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-3">
-              <p className="text-xs uppercase tracking-wide text-brand-dark/50">{s === "sending" ? "in flight" : s}</p>
+              <p className="text-xs uppercase tracking-wide text-brand-muted">{s === "sending" ? "in flight" : s}</p>
               <p className="mt-1 font-heading text-2xl text-brand-dark">{by[s]}</p>
             </div>
           ))}
         </section>
       ) : null}
       {(c.status === "sending" || c.status === "draft") && audience > 0 ? <p className="mt-3 text-sm text-brand-dark/70">{etaText}</p> : null}
-      {by.skipped > 0 ? <p className="mt-1 text-xs text-brand-dark/50">“Skipped” = no longer opted in (or the account was removed) when it was their turn, or the campaign was cancelled.</p> : null}
-      {by.failed > 0 ? <p className="mt-1 text-xs text-brand-dark/50">“Failed” emails are not retried automatically — a timeout can still have delivered, and a duplicate marketing email is worse than a missed one.</p> : null}
+      {by.skipped > 0 ? <p className="mt-1 text-xs text-brand-muted">“Skipped” = no longer opted in (or the account was removed) when it was their turn, or the campaign was cancelled.</p> : null}
+      {by.failed > 0 ? <p className="mt-1 text-xs text-brand-muted">“Failed” emails are not retried automatically — a timeout can still have delivered, and a duplicate marketing email is worse than a missed one.</p> : null}
 
       <div className="mt-8 grid gap-8 xl:grid-cols-2">
         <div>
@@ -91,15 +91,15 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             </div>
           ) : (
             <dl className="mt-3 space-y-2 text-sm">
-              <div><dt className="text-xs uppercase tracking-wide text-brand-dark/50">Subject</dt><dd className="text-brand-dark">{c.subject}</dd></div>
-              <div><dt className="text-xs uppercase tracking-wide text-brand-dark/50">Message</dt><dd className="whitespace-pre-wrap text-brand-dark/80">{c.body}</dd></div>
-              {c.cta_label ? <div><dt className="text-xs uppercase tracking-wide text-brand-dark/50">Button</dt><dd className="text-brand-dark/80">{c.cta_label} → {c.cta_url}</dd></div> : null}
+              <div><dt className="text-xs uppercase tracking-wide text-brand-muted">Subject</dt><dd className="text-brand-dark">{c.subject}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-brand-muted">Message</dt><dd className="whitespace-pre-wrap text-brand-dark/80">{c.body}</dd></div>
+              {c.cta_label ? <div><dt className="text-xs uppercase tracking-wide text-brand-muted">Button</dt><dd className="text-brand-dark/80">{c.cta_label} → {c.cta_url}</dd></div> : null}
             </dl>
           )}
         </div>
         <div>
           <h2 className="font-heading text-lg text-brand-dark">Preview</h2>
-          <p className="mt-1 text-xs text-brand-dark/50">As “Asha” would see it. Links are inert here. The unsubscribe link in each real email is unique to its recipient.</p>
+          <p className="mt-1 text-xs text-brand-muted">As “Asha” would see it. Links are inert here. The unsubscribe link in each real email is unique to its recipient.</p>
           <iframe title="Email preview" sandbox="" srcDoc={preview.html} className="mt-3 h-[34rem] w-full rounded-2xl border border-brand-dark/10 bg-brand-surface" />
         </div>
       </div>

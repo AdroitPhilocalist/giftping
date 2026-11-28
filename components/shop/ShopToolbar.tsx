@@ -29,7 +29,7 @@ export function ShopToolbar({
           <FilterSections vendors={vendors} current={current} hrefFor={hrefFor} hide={hide} attributeSections={attributeSections} />
         </FilterDrawer>
         <nav aria-label="Sort" className="-mx-1 flex w-full items-center gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:ml-auto sm:w-auto sm:pb-0 [&::-webkit-scrollbar]:hidden">
-          <span className="shrink-0 pr-1 text-[11px] font-medium uppercase tracking-[0.18em] text-brand-dark/50">Sort</span>
+          <span className="shrink-0 pr-1 text-xs font-medium uppercase tracking-[0.18em] text-brand-muted">Sort</span>
           {SORT_OPTIONS.map((o) => (
             <FilterAction key={o.value} href={hrefFor({ sort: o.value === DEFAULT_SORT ? undefined : o.value })} aria-current={sort === o.value ? "true" : undefined} className="gf-sort">{o.label}</FilterAction>
           ))}

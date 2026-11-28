@@ -42,7 +42,7 @@ export function VendorSettingsForm({ initial }: { initial: Required<VendorSettin
       </fieldset>
       <fieldset className="space-y-4 rounded-2xl border border-brand-dark/10 bg-brand-surface p-5">
         <legend className="px-1 font-heading text-lg text-brand-dark">Pickup address</legend>
-        <p className="-mt-2 text-xs text-brand-dark/50">Where couriers collect your parcels. Changing it re-registers your pickup with the courier at your next booking.</p>
+        <p className="-mt-2 text-xs text-brand-muted">Where couriers collect your parcels. Changing it re-registers your pickup with the courier at your next booking.</p>
         <Field label="Address" id="s-l1"><Input id="s-l1" value={form.warehouseLine1} onChange={(e) => set("warehouseLine1", e.target.value)} /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="City" id="s-city"><Input id="s-city" value={form.warehouseCity} onChange={(e) => set("warehouseCity", e.target.value)} /></Field>

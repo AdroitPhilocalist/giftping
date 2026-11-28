@@ -8,7 +8,7 @@ import { signInHref } from "@/lib/auth/paths";
  */
 export function diaryPersonHref(id: string, preview = false, eventId?: string) {
   const base = preview ? `/diary/preview/people/${id}` : `/diary/people/${id}`;
-  return eventId ? `${base}?event=${encodeURIComponent(eventId)}#plan` : base;
+  return eventId ? `${base}?event=${encodeURIComponent(eventId)}` : base;
 }
 
 export function diaryYearHref(year: number, preview = false) {

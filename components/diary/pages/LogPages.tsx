@@ -30,7 +30,7 @@ export function LogPage({ gifts, themeId, preview = false }: { gifts: LogGift[];
     <div className="flex h-full flex-col">
       <PageHeading sub="Everything you write down here comes back next year in your reminders">What I&apos;ve Given Lately</PageHeading>
       {gifts.length === 0 ? (
-        <div className="mt-6 max-w-sm"><NoGiftsYet title="No gifts logged yet" line="Open a person's page and press “Log a gift” — or mark a plan as given." /></div>
+        <div className="mt-6 max-w-sm"><NoGiftsYet title="No gifts logged yet" line="Open a person's page and press “Log a gift” to start your history." /></div>
       ) : (
         <ol className="mt-4 space-y-2.5" aria-label="Gifts given, newest first">
           {gifts.slice(0, 6).map((g, i) => (

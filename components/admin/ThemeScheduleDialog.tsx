@@ -47,7 +47,7 @@ export function ThemeScheduleDialog({ themes, initial }: { themes: ThemeDef[]; i
   }
 
   const field = (label: string, id: string, node: React.ReactNode, hint?: string) => (
-    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-dark/50">{hint}</p> : null}</div>
+    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
   );
 
   return (

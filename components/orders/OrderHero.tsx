@@ -17,12 +17,12 @@ export function OrderHero({ orderNumber, placedOn, statusLabel, progress, backdr
       <div className="relative grid items-center gap-6 px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <p className={cn("text-[11px] font-medium uppercase tracking-[0.28em]", cancelled ? "text-red-900" : "text-brand-secondary-dark")}>{progress.eyebrow}</p>
+            <p className={cn("text-xs font-medium uppercase tracking-[0.28em]", cancelled ? "text-red-900" : "text-brand-secondary-dark")}>{progress.eyebrow}</p>
             <Badge variant={progress.tone === "waiting" ? "gold" : "primary"}>{statusLabel}</Badge>
           </div>
           <h1 className={cn("mt-3 font-heading text-3xl leading-tight sm:text-4xl", cancelled ? "text-red-950" : "text-brand-dark")}>{progress.headline}</h1>
           {progress.subline ? <p className={cn("mt-3 max-w-xl text-sm leading-relaxed sm:text-base", cancelled ? "text-red-900/80" : "text-brand-dark/70")}>{progress.subline}</p> : null}
-          <p className="mt-4 text-xs text-brand-dark/55">
+          <p className="mt-4 text-xs text-brand-muted">
             Order <span className="font-medium text-brand-dark">{orderNumber}</span> · placed {placedOn}
           </p>
           {children ? <div className="mt-5">{children}</div> : null}

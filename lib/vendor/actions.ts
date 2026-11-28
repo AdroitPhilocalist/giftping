@@ -162,6 +162,8 @@ export async function saveProductAction(
       .select("id")
       .single();
     if (error || !data) {
+      const limit = /VENDOR_PRODUCT_LIMIT:(\d+)/.exec(error?.message ?? "")?.[1];
+      if (limit) return { error: `You've reached your product limit of ${limit}. Contact GiftPing if you need more listings.` };
       return { error: error?.code === "23505" ? "That SKU is already in use." : "Couldn't save the product." };
     }
     id = data.id;

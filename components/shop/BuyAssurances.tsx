@@ -8,7 +8,7 @@ export function BuyAssurances({ returnDays }: { returnDays: number }) {
     { icon: Gift, text: "Gift wrap and a personal note, if you like" },
   ];
   return (
-    <ul className="space-y-2.5 border-t border-brand-dark/10 pt-4 text-xs text-brand-dark/65">
+    <ul className="space-y-2.5 border-t border-brand-dark/10 pt-4 text-xs text-brand-muted">
       {items.map(({ icon: Icon, text }) => (
         <li key={text} className="flex items-start gap-2.5">
           <Icon className="mt-px h-4 w-4 shrink-0 text-brand-secondary-dark" aria-hidden="true" />

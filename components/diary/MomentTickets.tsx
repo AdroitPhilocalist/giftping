@@ -7,7 +7,6 @@ import { Sprig } from "./art/Sprig";
 import { SectionTitle } from "./book/SectionTitle";
 import { RobinSleeping } from "./EmptyStates";
 import { diaryPersonHref } from "@/lib/diary/links";
-import { PLAN_COPY, PLAN_STEPS, stepIndex, type PlanStatus } from "@/lib/diary/plans";
 import { daysLabel, tiltFor } from "@/lib/diary/present";
 import type { MomentCardData } from "@/lib/diary/ui-types";
 import { cn } from "@/lib/utils/cn";
@@ -15,12 +14,9 @@ import { cn } from "@/lib/utils/cn";
 const TAPES = ["blush", "sage", "mustard"] as const;
 const NOTE_TONES = ["dy-note--cream", "dy-note--peach", "dy-note--sage"] as const;
 
-/** "Next 3 special moments": torn paper tickets, tilted like they were pinned by hand. The nearest one you haven't sorted offers "Choose a gift". */
-export interface TicketPlan { eventId: string; daysAway: number; status: PlanStatus; giftName: string | null }
-
-export function MomentTickets({ moments, themeId, addAction, className, plans = [], preview = false }: { moments: MomentCardData[]; themeId?: string; addAction?: React.ReactNode; className?: string; /** gift plans in progress: a ticket whose plan is under way says so instead of "Choose a gift" */ plans?: TicketPlan[]; preview?: boolean }) {
+/** "Next 3 special moments": torn paper tickets, tilted like they were pinned by hand. */
+export function MomentTickets({ moments, themeId, addAction, className, preview = false }: { moments: MomentCardData[]; themeId?: string; addAction?: React.ReactNode; className?: string; preview?: boolean }) {
   const shown = moments.slice(0, 3);
-  const firstOpen = shown.findIndex((m) => !m.handled);
   return (
     <section aria-labelledby="moments-h" className={className}>
       <SectionTitle id="moments-h" icon={<Sparkles />}>Next {shown.length === 1 ? "special moment" : shown.length === 2 ? "2 special moments" : "3 special moments"}</SectionTitle>
@@ -29,7 +25,6 @@ export function MomentTickets({ moments, themeId, addAction, className, plans = 
       ) : (
         <ul className="mt-5 grid gap-5 sm:grid-cols-3 xl:mt-4 xl:gap-4">
           {shown.map((m, i) => {
-            const plan = m.handled ? undefined : plans.find((p) => p.eventId === m.eventId && p.daysAway === m.daysAway);
             return (
             <li key={m.key} className="dy-in" style={{ ["--in-delay" as string]: `${140 + i * 110}ms` } as CSSProperties}>
               <Link
@@ -46,17 +41,8 @@ export function MomentTickets({ moments, themeId, addAction, className, plans = 
                 <DateRibbon daysAway={m.daysAway} label={daysLabel(m.daysAway)} className="mt-2 xl:mt-1" />
                 {m.handled ? (
                   <span className="dy-hand mt-1.5 inline-flex items-center gap-1.5 text-[1.15rem] text-[var(--gp-primary)]"><Check className="h-4 w-4" aria-hidden="true" /> Gift sorted</span>
-                ) : plan ? (
-                  <span className="mt-1.5 block">
-                    <span className="flex items-center gap-1" role="img" aria-label={`Plan step: ${PLAN_COPY[plan.status].title}`}>
-                      {PLAN_STEPS.map((s) => <span key={s} className="h-2.5 w-2.5 rounded-full border border-[var(--gp-copper)]/50" style={{ background: stepIndex(s) <= stepIndex(plan.status) ? "var(--gp-primary)" : "transparent" }} />)}
-                    </span>
-                    <span className="dy-hand mt-0.5 block truncate text-[1.1rem] leading-[1.05] text-[var(--gp-copper-dark)]">{PLAN_COPY[plan.status].title}{plan.giftName ? ` · ${plan.giftName}` : ""}</span>
-                  </span>
-                ) : i === firstOpen ? (
-                  <span className="dy-btn dy-btn--copper dy-btn--sm mt-2">Choose a gift →</span>
                 ) : (
-                  <span className="dy-link mt-1.5 inline-block">Plan a gift →</span>
+                  <span className="dy-link mt-1.5 inline-block">See gift ideas →</span>
                 )}
                 <Sprig variant={i % 2 ? "wild" : "daisy"} className="absolute -bottom-1 right-0.5 h-20 w-10 opacity-80" flip={i % 2 === 1} />
               </Link>

@@ -5,6 +5,7 @@ import { resolveCommissionRate } from "@/lib/commerce/commission";
 import { lookupCoupon } from "@/lib/commerce/coupons";
 import { computeUnitPrice, effectiveStock } from "@/lib/commerce/pricing";
 import { getCommerceSettings } from "@/lib/commerce/settings";
+import { getGiftPingScore, giftScoreCoupon, type GiftPingScore } from "@/lib/gifting-score/service";
 import { computeQuote, type CouponRule, type Quote, type QuoteLineInput } from "@/lib/commerce/totals";
 import type { Personalization } from "@/lib/validation/cart.schema";
 import type { Json } from "@/lib/db/types";
@@ -42,6 +43,7 @@ export interface CheckoutSnapshot {
   coupon: CouponRule | null;
   /** Why the stored coupon can't be used (invalid/expired/limit reached) — distinct from a scope/minimum failure, which computeQuote reports. */
   couponLookupError: string | null;
+  giftPingScore: GiftPingScore;
 }
 
 function asPersonalization(value: unknown): Personalization {
@@ -71,7 +73,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
   const productIds = Array.from(new Set(rows.map((r) => r.product_id)));
   const variantIds = Array.from(new Set(rows.flatMap((r) => r.variant_ids)));
 
-  const [{ data: products }, { data: variants }, settings] = await Promise.all([
+  const [{ data: products }, { data: variants }, settings, giftPingScore] = await Promise.all([
     catalogue
       .from("products")
       .select(
@@ -86,6 +88,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
           .in("id", variantIds)
       : Promise.resolve({ data: [] as never[] }),
     getCommerceSettings(),
+    getGiftPingScore(userId),
   ]);
 
   const productById = new Map((products ?? []).map((p) => [p.id, p]));
@@ -175,13 +178,17 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
     settings,
     coupon,
     couponLookupError,
+    giftPingScore,
   };
 }
 
 export function quoteFor(snapshot: CheckoutSnapshot, giftWrap: boolean, expressVendorIds?: ReadonlySet<string>): Quote {
   return computeQuote({
     lines: snapshot.lines,
-    coupon: snapshot.coupon,
+    // A score reward is automatic, platform-funded and deliberately does not stack
+    // with an entered code. Customers can still use the code if it gives them a
+    // better deal; we keep that choice clear at checkout.
+    coupon: snapshot.coupon ?? giftScoreCoupon(snapshot.giftPingScore),
     giftWrap,
     settings: snapshot.settings,
     expressVendorIds,
@@ -231,6 +238,7 @@ export async function persistOrder(args: {
       return [vendorId, express ? { speed: "express", courierId: express.courierId, etdDays: express.etdDays } : { speed: "standard", courierId: null, etdDays: null }];
     }),
   );
+  // Score discounts are not coupons: only a real stored coupon gets a redemption row.
   const applied = snapshot.coupon && !quote.couponError ? snapshot.coupon : null;
   const quoteByKey = new Map(quote.lines.map((l) => [l.key, l]));
 

@@ -28,7 +28,7 @@ const STATE_TEXT: Record<SeoLengthState, string> = {
   "too-long": "Too long",
 };
 const STATE_CLASS: Record<SeoLengthState, string> = {
-  empty: "text-brand-dark/45",
+  empty: "text-brand-muted",
   good: "text-brand-primary",
   long: "text-brand-secondary-dark",
   "too-long": "text-red-700",
@@ -68,7 +68,7 @@ export function SeoPageForm({ pageKey, label, path, defaultTitle, defaultDescrip
     <section aria-labelledby={`seo-${pageKey}`} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={`seo-${pageKey}`} className="font-heading text-lg text-brand-dark">{label}</h2>
-        <a href={path} target="_blank" rel="noreferrer" className="text-xs text-brand-dark/50 underline">{path === "/" ? "/ (home)" : path} ↗</a>
+        <a href={path} target="_blank" rel="noreferrer" className="text-xs text-brand-muted underline">{path === "/" ? "/ (home)" : path} ↗</a>
       </div>
 
       <div className="mt-3 grid gap-5 lg:grid-cols-2">
@@ -85,19 +85,19 @@ export function SeoPageForm({ pageKey, label, path, defaultTitle, defaultDescrip
           </div>
           <label className="flex items-start gap-2 text-sm text-brand-dark">
             <input type="checkbox" checked={noindex} onChange={(e) => setNoindex(e.target.checked)} className="mt-1 h-4 w-4 accent-brand-primary" />
-            <span>Hide this page from search engines<span className="block text-xs text-brand-dark/50">Also removes it from the sitemap. The page still works for anyone with the link.</span></span>
+            <span>Hide this page from search engines<span className="block text-xs text-brand-muted">Also removes it from the sitemap. The page still works for anyone with the link.</span></span>
           </label>
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-wide text-brand-dark/50">How it may look on Google</p>
+          <p className="text-xs uppercase tracking-wide text-brand-muted">How it may look on Google</p>
           <div className="mt-2 rounded-xl border border-brand-dark/10 bg-brand-light p-3">
-            <p className="truncate text-xs text-brand-dark/60">{siteHost}{path === "/" ? "" : path}</p>
+            <p className="truncate text-xs text-brand-muted">{siteHost}{path === "/" ? "" : path}</p>
             <p className="mt-0.5 text-[17px] leading-snug text-brand-primary">{truncateText(shownTitle, SEO_LIMITS.titleIdeal)}</p>
             <p className="mt-0.5 text-sm text-brand-dark/70">{truncateText(shownDescription, SEO_LIMITS.descriptionIdeal)}</p>
             {noindex ? <p className="mt-2 rounded-md bg-brand-accent/70 px-2 py-1 text-xs text-brand-dark">Hidden from search engines</p> : null}
           </div>
-          <p className="mt-2 text-xs text-brand-dark/50">Search engines decide the final wording; this is a good guide. Leave a box empty to use the default shown inside it.</p>
+          <p className="mt-2 text-xs text-brand-muted">Search engines decide the final wording; this is a good guide. Leave a box empty to use the default shown inside it.</p>
         </div>
       </div>
 

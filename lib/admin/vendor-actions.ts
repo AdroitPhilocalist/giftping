@@ -76,6 +76,26 @@ export async function setVendorFeaturedAction(vendorId: string, featured: boolea
 }
 
 const rateSchema = z.union([z.literal(""), z.coerce.number().min(0, "Can't be negative").max(100, "Can't exceed 100")]);
+const productLimitSchema = z.coerce.number().int("Enter a whole number.").min(0, "Can't be negative.").max(100000, "Can't exceed 100,000.");
+
+/** A vendor-specific catalogue cap. The database trigger enforces this for form saves and bulk imports too. */
+export async function setVendorProductLimitAction(vendorId: string, limit: string): Promise<{ ok: boolean; error?: string }> {
+  const g = await gate(); if ("error" in g) return { ok: false, error: g.error };
+  if (!id.safeParse(vendorId).success) return { ok: false, error: "Invalid vendor." };
+  const parsed = productLimitSchema.safeParse(limit.trim());
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid product limit." };
+
+  const admin = createAdminClient();
+  const { data: before, error: readError } = await admin.from("vendors").select("product_limit").eq("id", vendorId).maybeSingle();
+  if (readError || !before) return { ok: false, error: "Vendor not found." };
+  const { error } = await admin.from("vendors").update({ product_limit: parsed.data }).eq("id", vendorId);
+  if (error) return { ok: false, error: "Couldn't save the product limit." };
+  await admin.from("audit_logs").insert({ actor_id: g.user.id, action: "vendor.product_limit_changed", entity_type: "vendor", entity_id: vendorId, before_data: { product_limit: before.product_limit } as never, after_data: { product_limit: parsed.data } as never });
+  revalidatePath("/admin/vendors");
+  revalidatePath("/vendor/products");
+  revalidatePath("/vendor/dashboard");
+  return { ok: true };
+}
 
 /** Blank clears the override (category → platform default applies). Only affects FUTURE orders: every order snapshots its own commission. */
 export async function setCommissionOverrideAction(vendorId: string, rate: string): Promise<{ ok: boolean; error?: string }> {

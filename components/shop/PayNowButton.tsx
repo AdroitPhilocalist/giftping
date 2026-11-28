@@ -129,9 +129,9 @@ export function PayNowButton({ orderId, total, enabled }: { orderId: string; tot
         {isPending ? "Opening secure payment…" : `Pay ${formatCurrency(total)}`}
       </Button>
       {enabled ? (
-        <p className="mt-2 text-xs text-brand-dark/50">Secure payment by Razorpay — UPI, cards, netbanking and wallets.</p>
+        <p className="mt-2 text-xs text-brand-muted">Secure payment by Razorpay — UPI, cards, netbanking and wallets.</p>
       ) : (
-        <p className="mt-2 text-xs text-brand-dark/60">Online payments aren&apos;t switched on yet. Your order is saved.</p>
+        <p className="mt-2 text-xs text-brand-muted">Online payments aren&apos;t switched on yet. Your order is saved.</p>
       )}
     </div>
   );

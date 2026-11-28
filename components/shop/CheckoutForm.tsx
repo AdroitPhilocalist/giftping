@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Check, Gift, Tag, X } from "lucide-react";
+import { Check, Gift, Sparkles, Tag, X } from "lucide-react";
 import { AddressBook } from "@/components/shop/AddressBook";
 import { BuyAssurances } from "@/components/shop/BuyAssurances";
 import { WrapPreview } from "@/components/shop/WrapPreview";
@@ -28,6 +28,7 @@ export interface CheckoutQuoteView {
   itemCount: number;
   couponCode: string | null;
   couponMessage: string | null;
+  giftScore: { score: number; percent: number; cap: number };
 }
 
 /**
@@ -171,17 +172,17 @@ export function CheckoutForm({
           </div>
           {selectedId && (deliveryChecking || deliveryLines.length > 0) ? (
             <ul className="mt-3 space-y-2 text-sm" aria-live="polite">
-              {deliveryChecking && deliveryLines.length === 0 ? <li className="text-brand-dark/50">Checking delivery…</li> : null}
+              {deliveryChecking && deliveryLines.length === 0 ? <li className="text-brand-muted">Checking delivery…</li> : null}
               {deliveryLines.map((line) => (
-                <li key={line.key} className={line.bad ? "font-medium text-red-700" : "text-brand-dark/60"}>
+                <li key={line.key} className={line.bad ? "font-medium text-red-700" : "text-brand-muted"}>
                   {line.text}
                   {line.express ? (
                     <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label={`Delivery speed for ${line.express.vendorName}`}>
-                      <label className={cn("flex cursor-pointer items-center gap-1.5 rounded-button border px-3 py-1.5 text-xs transition-colors duration-200", !expressVendors.has(line.express.vendorId) ? "border-brand-secondary bg-brand-accent/60 font-medium text-brand-dark" : "border-brand-dark/15 text-brand-dark/60 hover:border-brand-dark/30")}>
+                      <label className={cn("flex cursor-pointer items-center gap-1.5 rounded-button border px-3 py-1.5 text-xs transition-colors duration-200", !expressVendors.has(line.express.vendorId) ? "border-brand-secondary bg-brand-accent/60 font-medium text-brand-dark" : "border-brand-dark/15 text-brand-muted hover:border-brand-dark/30")}>
                         <input type="radio" name={`speed-${line.express.vendorId}`} className="sr-only" checked={!expressVendors.has(line.express.vendorId)} onChange={() => toggleExpress(line.express!.vendorId, false)} />
                         Standard — {line.express.standardEtdDays ?? line.express.etdDays} {(line.express.standardEtdDays ?? line.express.etdDays) === 1 ? "day" : "days"}
                       </label>
-                      <label className={cn("flex cursor-pointer items-center gap-1.5 rounded-button border px-3 py-1.5 text-xs transition-colors duration-200", expressVendors.has(line.express.vendorId) ? "border-brand-secondary bg-brand-accent/60 font-medium text-brand-dark" : "border-brand-dark/15 text-brand-dark/60 hover:border-brand-dark/30")}>
+                      <label className={cn("flex cursor-pointer items-center gap-1.5 rounded-button border px-3 py-1.5 text-xs transition-colors duration-200", expressVendors.has(line.express.vendorId) ? "border-brand-secondary bg-brand-accent/60 font-medium text-brand-dark" : "border-brand-dark/15 text-brand-muted hover:border-brand-dark/30")}>
                         <input type="radio" name={`speed-${line.express.vendorId}`} className="sr-only" checked={expressVendors.has(line.express.vendorId)} onChange={() => toggleExpress(line.express!.vendorId, true)} />
                         Express — {line.express.expressEtdDays} {line.express.expressEtdDays === 1 ? "day" : "days"} (+{formatCurrency(expressSurcharge)})
                       </label>
@@ -208,9 +209,9 @@ export function CheckoutForm({
               <span>
                 <span className="flex items-center gap-1 font-medium text-brand-dark">
                   <Gift className="h-4 w-4 text-brand-secondary-dark" /> Add gift wrapping
-                  <span className="font-normal text-brand-dark/60">(+ {formatCurrency(giftWrapCharge)})</span>
+                  <span className="font-normal text-brand-muted">(+ {formatCurrency(giftWrapCharge)})</span>
                 </span>
-                <span className="text-brand-dark/60">Each vendor wraps their own items before dispatch.</span>
+                <span className="text-brand-muted">Each vendor wraps their own items before dispatch.</span>
               </span>
             </label>
             {giftWrap ? (
@@ -226,13 +227,13 @@ export function CheckoutForm({
                         <span className="relative block aspect-square w-full overflow-hidden rounded-button peer-focus-visible:ring-2 peer-focus-visible:ring-brand-secondary">
                           {img ? <Image src={img.src} alt="" fill sizes="96px" className="object-contain transition-transform duration-500 group-hover:scale-105" /> : <Gift className="m-auto h-full w-1/2 text-brand-secondary" aria-hidden="true" />}
                         </span>
-                        <span className="text-[11px] leading-tight text-brand-dark/80 sm:text-xs">{w.label}</span>
+                        <span className="text-xs leading-tight text-brand-dark/80 sm:text-xs">{w.label}</span>
                         {on ? <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-secondary text-brand-on-secondary"><Check className="h-3 w-3" aria-hidden="true" /></span> : null}
                       </label>
                     );
                   })}
                 </div>
-                <p className="mt-3 text-xs text-brand-dark/60">{WRAP_STYLES.find((w) => w.id === wrapStyle)?.detail}. The wrapping fee is the same for every style.</p>
+                <p className="mt-3 text-xs text-brand-muted">{WRAP_STYLES.find((w) => w.id === wrapStyle)?.detail}. The wrapping fee is the same for every style.</p>
                 {/* The picked wrap with the card tucked in — the message below shows on it as it's typed, addressed to the chosen delivery address's first name. */}
                 <WrapPreview className="mt-4" wrapStyle={wrapStyle} message={giftMessage} recipient={(addresses.find((a) => a.id === selectedId)?.recipient_name ?? "").trim().split(/\s+/)[0] ?? ""} />
               </fieldset>
@@ -242,7 +243,7 @@ export function CheckoutForm({
                 <label htmlFor="giftMessage" className="text-sm font-medium text-brand-dark">
                   Gift message (optional)
                 </label>
-                <span className="text-xs text-brand-dark/50" aria-live="polite">{giftMessage.length}/250</span>
+                <span className="text-xs text-brand-muted" aria-live="polite">{giftMessage.length}/250</span>
               </div>
               <Textarea
                 id="giftMessage"
@@ -272,7 +273,7 @@ export function CheckoutForm({
               <Tag className="h-4 w-4" />
               <span className="font-medium">{quote.couponCode}</span>
             </span>
-            <button type="button" onClick={removeCoupon} disabled={isCouponPending} aria-label="Remove coupon" className="text-brand-dark/50 hover:text-red-700">
+            <button type="button" onClick={removeCoupon} disabled={isCouponPending} aria-label="Remove coupon" className="text-brand-muted hover:text-red-700">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -298,10 +299,18 @@ export function CheckoutForm({
           </form>
         )}
         {quote.couponMessage ? <p className="text-xs font-medium text-red-700">{quote.couponMessage}</p> : null}
+        {quote.giftScore.percent > 0 ? (
+          <div className="rounded-button border border-brand-secondary/25 bg-brand-accent/50 px-3 py-2.5 text-xs text-brand-dark">
+            <p className="flex items-center gap-1.5 font-medium"><Sparkles className="h-3.5 w-3.5 text-brand-secondary-dark" /> GiftPing Score {quote.giftScore.score}: {quote.giftScore.percent}% is applied automatically</p>
+            <p className="mt-0.5 text-brand-muted">Up to {formatCurrency(quote.giftScore.cap)}. Score rewards do not combine with a coupon.</p>
+          </div>
+        ) : (
+          <p className="text-xs text-brand-muted">GiftPing Score: {quote.giftScore.score}/100. Build it through thoughtful gifting, not clicks.</p>
+        )}
 
         <dl className="space-y-2 border-t border-brand-dark/10 pt-4 text-sm">
           <Row label={`Subtotal (${quote.itemCount} ${quote.itemCount === 1 ? "item" : "items"})`} value={formatCurrency(quote.subtotal)} />
-          {quote.discount > 0 ? <Row label="Coupon discount" value={`− ${formatCurrency(quote.discount)}`} accent /> : null}
+          {quote.discount > 0 ? <Row label={quote.giftScore.percent > 0 ? "GiftPing Score reward" : "Coupon discount"} value={`− ${formatCurrency(quote.discount)}`} accent /> : null}
           <Row
             label="Delivery"
             value={(() => {
@@ -314,17 +323,17 @@ export function CheckoutForm({
             <dt>Total</dt>
             <dd>{formatCurrency(total)}</dd>
           </div>
-          <p className="text-xs text-brand-dark/50">Includes {formatCurrency(quote.gstTotal)} GST. Free delivery per vendor over {formatCurrency(freeDeliveryThreshold)}.</p>
+          <p className="text-xs text-brand-muted">Includes {formatCurrency(quote.gstTotal)} GST. Free delivery per vendor over {formatCurrency(freeDeliveryThreshold)}.</p>
         </dl>
 
         {blocked ? <p className="rounded-lg bg-red-50 p-3 text-xs text-red-800">{blocked}</p> : null}
         {error ? <p className="rounded-lg bg-red-50 p-3 text-xs text-red-800">{error}</p> : null}
-        {!selectedId && !blocked ? <p className="text-xs text-brand-dark/60">Add a delivery address to continue.</p> : null}
+        {!selectedId && !blocked ? <p className="text-xs text-brand-muted">Add a delivery address to continue.</p> : null}
 
         <Button size="lg" className="w-full" disabled={!canPlace} onClick={placeOrder}>
           {isPending ? "Placing your order…" : "Continue to payment"}
         </Button>
-        <p className="text-center text-xs text-brand-dark/50">You won&apos;t be charged yet — you pay on the next step, and final amounts are confirmed by us.</p>
+        <p className="text-center text-xs text-brand-muted">You won&apos;t be charged yet — you pay on the next step, and final amounts are confirmed by us.</p>
         <BuyAssurances returnDays={returnDays} />
       </aside>
     </div>
@@ -334,7 +343,7 @@ export function CheckoutForm({
 function Row({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-brand-dark/60">{label}</dt>
+      <dt className="text-brand-muted">{label}</dt>
       <dd className={accent ? "font-medium text-brand-primary" : "text-brand-dark"}>{value}</dd>
     </div>
   );

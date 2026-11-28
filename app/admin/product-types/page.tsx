@@ -34,7 +34,7 @@ export default async function AdminProductTypesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-3xl text-brand-dark">Product types</h1>
-          <p className="mt-1 text-sm text-brand-dark/60">
+          <p className="mt-1 text-sm text-brand-muted">
             What kind of thing a product actually is — Jewellery, Candles, Flowers & Plants — separate from the occasion categories (Birthday, Wedding) on the Categories page. Each type can have subcategories and its own filterable attributes (e.g. Flavor, Placement).
           </p>
         </div>
@@ -42,7 +42,7 @@ export default async function AdminProductTypesPage() {
       </div>
 
       {flat.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">No product types yet. Create the first one — try &ldquo;Jewellery&rdquo;.</p>
+        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">No product types yet. Create the first one — try &ldquo;Jewellery&rdquo;.</p>
       ) : (
         <ul className="mt-6 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
           {flat.map((t) => {
@@ -65,7 +65,7 @@ export default async function AdminProductTypesPage() {
                     {t.name} <Badge variant={t.is_active ? "primary" : "neutral"}>{t.is_active ? "visible" : "hidden"}</Badge>
                     {typeAttrs.length > 0 ? <Badge variant="gold">{typeAttrs.length} attribute{typeAttrs.length === 1 ? "" : "s"}</Badge> : null}
                   </p>
-                  <p className="text-xs text-brand-dark/60">/shop/{ancestorChain(rows, t.id).map((a) => a.slug).join("/")}</p>
+                  <p className="text-xs text-brand-muted">/shop/{ancestorChain(rows, t.id).map((a) => a.slug).join("/")}</p>
                 </div>
                 <div className="flex items-center gap-5">
                   <ProductTypeDialog initial={form} excludedIds={excludedIds} />

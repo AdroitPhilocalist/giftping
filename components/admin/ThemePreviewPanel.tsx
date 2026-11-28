@@ -22,7 +22,7 @@ export function ThemePreviewPanel({ themes, previewing }: { themes: ThemeDef[]; 
   return (
     <div className="rounded-card border border-brand-dark/[0.06] bg-brand-surface p-5 shadow-card">
       <h2 className="font-heading text-lg text-brand-dark">Preview a theme</h2>
-      <p className="mt-1 text-sm text-brand-dark/60">See any theme exactly as a visitor would, on every page — visible only in your own browser, nothing goes live.</p>
+      <p className="mt-1 text-sm text-brand-muted">See any theme exactly as a visitor would, on every page — visible only in your own browser, nothing goes live.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {themes.map((t) => {
           const on = previewing === t.id;
@@ -45,7 +45,7 @@ export function ThemePreviewPanel({ themes, previewing }: { themes: ThemeDef[]; 
         })}
       </div>
       {previewing ? (
-        <button type="button" disabled={pending} onClick={() => preview(null)} className="mt-3 inline-flex items-center gap-1.5 text-xs text-brand-dark/60 hover:text-brand-dark">
+        <button type="button" disabled={pending} onClick={() => preview(null)} className="mt-3 inline-flex items-center gap-1.5 text-xs text-brand-muted hover:text-brand-dark">
           <EyeOff className="h-3.5 w-3.5" /> Stop previewing
         </button>
       ) : null}

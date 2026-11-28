@@ -22,9 +22,9 @@ export default async function NotificationSettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <Link href="/account" className="text-sm text-brand-dark/60 hover:underline">← My Account</Link>
+      <Link href="/account" className="text-sm text-brand-muted hover:underline">← My Account</Link>
       <h1 className="mt-2 font-heading text-3xl text-brand-dark">Notification settings</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Choose which emails you&apos;d like. You&apos;ll always see updates inside GiftPing, and order emails about payments and delivery are important — keep those on.</p>
+      <p className="mt-1 text-sm text-brand-muted">Choose which emails you&apos;d like. You&apos;ll always see updates inside GiftPing, and order emails about payments and delivery are important — keep those on.</p>
       <MarketingConsentCard initialOn={me?.marketing_opt_in ?? false} changedLabel={changedLabel} />
       <PushControls />
       <ul className="mt-6 divide-y divide-brand-dark/10 rounded-2xl border border-brand-dark/10 bg-brand-surface">

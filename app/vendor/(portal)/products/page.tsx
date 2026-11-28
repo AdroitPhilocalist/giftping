@@ -17,23 +17,24 @@ const STATUS_LABEL: Record<string, { label: string; variant: "neutral" | "gold" 
 export default async function VendorProductsPage() {
   const { vendor } = await requireApprovedVendor();
   const products = await getVendorProducts(vendor.id);
+  // The migration adds this field to established boutiques; render the policy default while a
+  // deployment is between application code and database migration.
+  const productLimit = vendor.product_limit ?? 100;
+  const atLimit = products.length >= productLimit;
 
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-3xl text-brand-dark">Products</h1>
         <div className="flex gap-2">
-          <Button asChild variant="secondary">
-            <Link href="/vendor/products/import">Import from CSV</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/vendor/products/new">Add product</Link>
-          </Button>
+          {atLimit ? <Button variant="secondary" disabled>Import from CSV</Button> : <Button asChild variant="secondary"><Link href="/vendor/products/import">Import from CSV</Link></Button>}
+          {atLimit ? <Button disabled>Add product</Button> : <Button asChild><Link href="/vendor/products/new">Add product</Link></Button>}
         </div>
       </div>
+      <p className="mt-2 text-xs text-brand-muted">{products.length} of {productLimit} product slots used.{atLimit ? " Your catalogue is at its limit; contact GiftPing if you need more." : ""}</p>
 
       {products.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-dark/50">
+        <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
           You haven&apos;t added any products yet.
         </p>
       ) : (
@@ -48,12 +49,12 @@ export default async function VendorProductsPage() {
                   <Link href={`/vendor/products/${product.id}`} className="truncate font-medium text-brand-dark hover:text-brand-primary">
                     {product.name}
                   </Link>
-                  <p className="text-xs text-brand-dark/50">
+                  <p className="text-xs text-brand-muted">
                     {category?.name ?? "Uncategorised"} · {formatCurrency(product.sale_price ?? product.base_price)} ·{" "}
                     {product.stock_quantity} in stock
                   </p>
                   {product.status === "inactive" && !product.thumbnail_url ? (
-                    <p className="mt-1 text-xs text-brand-dark/60">Draft — add a photo, then choose Resubmit to send it for review.</p>
+                    <p className="mt-1 text-xs text-brand-muted">Draft — add a photo, then choose Resubmit to send it for review.</p>
                   ) : null}
                   {product.status === "rejected" && product.rejection_reason ? (
                     <p className="mt-1 text-xs text-red-700">Reviewer note: {product.rejection_reason}</p>

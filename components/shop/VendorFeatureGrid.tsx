@@ -8,7 +8,7 @@ export function VendorFeatureGrid({ features }: { features: VendorFeature[] }) {
         <li key={title} className="rounded-card border border-brand-dark/[0.07] bg-brand-surface p-4">
           <Icon className="h-6 w-6 text-brand-secondary" strokeWidth={1.6} aria-hidden="true" />
           <p className="mt-3 text-sm font-semibold text-brand-dark">{title}</p>
-          <p className="mt-1 text-xs leading-snug text-brand-dark/55">{text}</p>
+          <p className="mt-1 text-xs leading-snug text-brand-muted">{text}</p>
         </li>
       ))}
     </ul>

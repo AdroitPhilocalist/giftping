@@ -41,13 +41,13 @@ export default function SignInPage() {
   return (
     <div>
       <h1 className="font-heading text-3xl text-brand-dark">Welcome back</h1>
-      <p className="mt-1 text-sm text-brand-dark/60">Sign in to continue to GiftPing.</p>
+      <p className="mt-1 text-sm text-brand-muted">Sign in to continue to GiftPing.</p>
 
       <Suspense fallback={null}>
         <SignInForm />
       </Suspense>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-brand-dark/40">
+      <div className="my-6 flex items-center gap-3 text-xs text-brand-muted">
         <span className="h-px flex-1 bg-brand-dark/10" />
         OR
         <span className="h-px flex-1 bg-brand-dark/10" />
@@ -55,7 +55,7 @@ export default function SignInPage() {
 
       <GoogleButton />
 
-      <p className="mt-6 text-center text-sm text-brand-dark/60">
+      <p className="mt-6 text-center text-sm text-brand-muted">
         New to GiftPing?{" "}
         <Link href="/sign-up" className="font-medium text-brand-primary hover:underline">
           Create an account
