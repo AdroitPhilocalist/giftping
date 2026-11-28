@@ -39,6 +39,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      product_vendor_prices: {
+        Row: { product_id: string; unit_amount: number; updated_at: string }
+        Insert: { product_id: string; unit_amount: number; updated_at?: string }
+        Update: { product_id?: string; unit_amount?: number; updated_at?: string }
+        Relationships: [{ foreignKeyName: "product_vendor_prices_product_id_fkey"; columns: ["product_id"]; isOneToOne: true; referencedRelation: "products"; referencedColumns: ["id"] }]
+      }
+      variant_vendor_prices: {
+        Row: { variant_id: string; adjustment: number; updated_at: string }
+        Insert: { variant_id: string; adjustment?: number; updated_at?: string }
+        Update: { variant_id?: string; adjustment?: number; updated_at?: string }
+        Relationships: [{ foreignKeyName: "variant_vendor_prices_variant_id_fkey"; columns: ["variant_id"]; isOneToOne: true; referencedRelation: "product_variants"; referencedColumns: ["id"] }]
+      }
       addresses: {
         Row: {
           address_line1: string
@@ -1231,6 +1243,7 @@ export type Database = {
       }
       order_item_financials: {
         Row: {
+          pricing_model: string
           commission_amount: number
           commission_base: number
           commission_rate: number
@@ -1246,6 +1259,7 @@ export type Database = {
           vendor_payout: number
         }
         Insert: {
+          pricing_model?: string
           commission_amount: number
           commission_base: number
           commission_rate: number
@@ -1261,6 +1275,7 @@ export type Database = {
           vendor_payout: number
         }
         Update: {
+          pricing_model?: string
           commission_amount?: number
           commission_base?: number
           commission_rate?: number
@@ -1949,6 +1964,7 @@ export type Database = {
       }
       products: {
         Row: {
+          legacy_pricing: boolean
           approved_at: string | null
           average_rating: number
           barcode: string | null
@@ -1991,6 +2007,7 @@ export type Database = {
           weight_grams: number | null
         }
         Insert: {
+          legacy_pricing?: boolean
           approved_at?: string | null
           average_rating?: number
           barcode?: string | null
@@ -2033,6 +2050,7 @@ export type Database = {
           weight_grams?: number | null
         }
         Update: {
+          legacy_pricing?: boolean
           approved_at?: string | null
           average_rating?: number
           barcode?: string | null
@@ -3050,6 +3068,7 @@ export type Database = {
     }
     Functions: {
       anonymize_user: { Args: { p_user_id: string }; Returns: Json }
+      approve_fixed_price_product: { Args: { p_product_id: string; p_mrp: number; p_selling: number; p_expected_cost: number; p_variants: Json }; Returns: undefined }
       apply_shipment_update: {
         Args: {
           p_awb: string

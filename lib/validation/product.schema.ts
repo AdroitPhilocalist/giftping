@@ -75,6 +75,17 @@ export const productSchema = z
     path: ["salePrice"],
   })
   .superRefine((v, ctx) => {
+    const precise = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-7;
+    if (!precise(v.basePrice)) ctx.addIssue({ code: "custom", path: ["basePrice"], message: "Use at most two decimal places" });
+    const minByType = new Map<string, number>();
+    v.variants.forEach((variant, index) => {
+      if (!precise(variant.priceAdjustment)) ctx.addIssue({ code: "custom", path: ["variants", index, "priceAdjustment"], message: "Use at most two decimal places" });
+      const type = variant.name.trim().toLowerCase();
+      minByType.set(type, Math.min(minByType.get(type) ?? 0, variant.priceAdjustment));
+    });
+    if (v.basePrice + [...minByType.values()].reduce((sum, amount) => sum + amount, 0) <= 0) {
+      ctx.addIssue({ code: "custom", path: ["variants"], message: "Every combination must leave your price above zero" });
+    }
     const e = v.engraving;
     if (!e?.enabled) return;
     if (e.label.trim() === "") ctx.addIssue({ code: "custom", path: ["engraving", "label"], message: "Name the text field (for example “Name on the plate”)" });

@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata = {
   title: "Vendor Terms — GiftPing",
-  description: "The terms for selling on GiftPing: listings, commission, payouts, returns and pausing a boutique.",
+  description: "The terms for selling on GiftPing: listings, pricing, payouts, returns and pausing a boutique.",
 };
 
 /**
@@ -22,13 +22,13 @@ export const metadata = {
  *
  *  - applications are reviewed before a boutique goes live and products start `pending` (`supabase/migrations/*.dml`, the
  *    vendors/products status defaults, and `sendBackToReviewIfLive()` — which sends a vendor's edit to a live listing back to review);
- *  - commission is deducted from the payout, never invoiced (`lib/commerce/totals.ts`);
+ *  - the vendor's fixed amount is recorded on each new order (`lib/commerce/totals.ts`);
  *  - a line becomes payable `payout_hold_days` after delivery, which is the returns window (`platform_settings`);
- *  - a refund shrinks that item's earnings in proportion, and a shortfall carries onto the next payout
+ *  - a full returned-item refund reverses that item's earnings, and a shortfall carries onto the next payout
  *    (`app/vendor/(portal)/returns/page.tsx`, `lib/admin/refunds.ts`);
  *  - a suspended boutique's products stop being purchasable (`lib/commerce/cart.ts`).
  *
- * Deliberately does NOT state a commission percentage: the rate is per-boutique (`resolveCommissionRate`) and the client has asked
+ * Deliberately does NOT state a commission percentage: new orders use a fixed vendor amount and GiftPing sets the retail price. The client has asked
  * that it not appear on public pages. The "at a glance" block restates four facts that appear in the clauses — it adds no claim
  * of its own.
  *
@@ -43,11 +43,11 @@ export default function VendorTermsPage() {
       title={<>Vendor <span className="accent-word">terms</span></>}
       intro="What it means to sell on GiftPing, written so it can be understood on a first read."
       recordLabel="Vendor terms"
-      updated="19 October 2026"
+      updated="28 November 2026"
       facts={[
         { icon: BadgeCheck, label: "Free to apply", note: "Applying costs nothing, and so does listing a product." },
         { icon: ClipboardCheck, label: "Read before it's live", note: "Applications and new listings are checked by our team first." },
-        { icon: ReceiptText, label: "Commission from the payout", note: "Taken out of each order you fulfil — never invoiced." },
+        { icon: ReceiptText, label: "Your agreed price", note: "You set your price to GiftPing; GiftPing sets the customer price." },
         { icon: Undo2, label: "Refunds touch one item", note: "A refund never reduces the rest of what you're owed." },
       ]}
       sections={[
@@ -77,10 +77,10 @@ export default function VendorTermsPage() {
           ],
         },
         {
-          heading: "Commission",
+          heading: "Product pricing",
           body: [
-            "We charge commission on each order you fulfil. It is taken out of the payout for that order — we don't invoice you for it, and nothing is charged when you list a product or when your boutique goes live.",
-            "Commission is a percentage of the order's value. The rate that applies to your boutique is set by GiftPing when your application is approved, and it's applied each time we settle your orders. If you have a question about your rate, contact support — your commission and bank details are managed by us rather than edited from your dashboard.",
+            "You set the amount payable to you for each product and its options, including your costs and profit. GiftPing reviews the listing and sets the customer-facing MRP and selling price.",
+            "GiftPing may offer discounts at its own expense. Your agreed amount is recorded with the order and does not change because of a customer discount. A change to your product price goes back for review before the listing is live again.",
           ],
         },
         {
@@ -100,7 +100,7 @@ export default function VendorTermsPage() {
         {
           heading: "Returns and refunds",
           body: [
-            "When a return or refund is approved, your earnings on that item shrink in the same proportion as the refund. If the item was already paid out to you, the difference comes off a later payout.",
+            "For new orders, returns and refunds cover the full item line. When an approved return is fully refunded, the payout for that returned item is reversed. If it was already paid out to you, the amount comes off a later payout.",
             "Refunds only ever affect the item they were raised on — they never reduce the rest of what you're owed.",
           ],
         },

@@ -12,16 +12,15 @@ export const metadata = { title: "Import products — GiftPing Vendor" };
 const COLUMNS: [string, string, string][] = [
   ["name", "Required", "The product name (at least 3 characters)."],
   ["category", "Required", "One of the categories listed below."],
-  ["price", "Required", "Regular price in ₹, e.g. 1299 or 1299.50."],
+  ["price", "Required", "Your per-item price to GiftPing in ₹, including your costs and profit."],
   ["stock", "Required", "Whole units in stock (0 is fine)."],
-  ["sale_price", "Optional", "Offer price — must be lower than the regular price."],
   ["sku", "Optional", "Your own code. Must be unique."],
   ["short_description / description", "Optional", "Shown on the product page."],
   ["weight_grams", "Optional", "Used for courier bookings."],
   ["gst_rate / hsn_code", "Optional", "GST % (default 18) and HSN code."],
   ["tags", "Optional", "Search keywords separated by ; — e.g. candles;handmade"],
   ["occasions / recipients", "Optional", "Separated by ; — see the lists below."],
-  ["variants", "Optional", "Options like sizes or scents: type:value:extra price:stock, separated by |  — e.g. Size:Large:200:5|Size:Small"],
+  ["variants", "Optional", "Options: type:value:adjustment to your price:stock, separated by | — e.g. Size:Large:200:5|Size:Small"],
 ];
 
 export default async function ImportProductsPage() {

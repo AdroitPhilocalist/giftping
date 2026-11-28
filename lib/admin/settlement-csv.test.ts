@@ -29,7 +29,7 @@ describe("buildSettlementCsv", () => {
   });
   it("has a header, one row per line, and a correct total", () => {
     expect(csv.startsWith("﻿")).toBe(true);
-    expect(csv).toContain("Order,Delivered on,Product,Qty,Customer paid (INR),Platform commission (INR),Payout to vendor (INR)");
+    expect(csv).toContain("Order,Delivered on,Product,Qty,Customer paid (INR),Platform margin / commission (INR),Payout to vendor (INR)");
     expect(csv).toContain('GP-1,2026-09-10,"Hamper, large",2,4000.00,400.00,3600.00');
     expect(csv).toContain(",,,,,TOTAL PAYOUT,4500.45");
   });

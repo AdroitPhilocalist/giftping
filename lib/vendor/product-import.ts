@@ -36,7 +36,7 @@ export function fileHash(csv: string): string {
 
 async function checkAgainstDatabase(vendorId: string, parsed: ParsedImport, csv: string): Promise<{ errors: RowIssue[]; alreadyImported: boolean }> {
   const admin = createAdminClient();
-  const errors: RowIssue[] = [];
+  const errors: RowIssue[] = parsed.products.filter((p) => p.salePrice !== null).map((p) => ({ row: p.row, column: "sale_price", message: "Remove the sale price. GiftPing sets customer prices; enter only your price to GiftPing." }));
 
   const skus = parsed.products.map((p) => p.sku).filter((s): s is string => !!s);
   if (skus.length > 0) {

@@ -312,9 +312,11 @@ export function parseProductCsv(text: string, categories: CategoryRef[]): Parsed
 export function buildTemplateRows(categoryNames: string[]): string[][] {
   const c1 = categoryNames[0] ?? "Birthday";
   const c2 = categoryNames[1] ?? c1;
-  return [
+  const rows = [
     [...TEMPLATE_COLUMNS],
     ["Handmade Soy Candle Set", c1, "1299", "999", "40", "CANDLE-001", "Set of 3 scented candles", "Hand-poured soy wax candles in a gift box.", "650", "18", "3406", "candles;handmade", "birthday;housewarming", "for-her", "Scent:Lavender|Scent:Vanilla:0:15"],
     ["Personalised Photo Frame", c2, "899", "", "25", "FRAME-002", "", "Wooden frame with a custom engraving.", "400", "18", "", "frame;personalised", "anniversary", "for-him;for-parents", ""],
   ];
+  // Retail prices are set by GiftPing; the old sale_price column is omitted.
+  return rows.map((row) => row.filter((_, index) => index !== 3));
 }

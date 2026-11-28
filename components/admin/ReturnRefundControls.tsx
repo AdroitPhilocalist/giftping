@@ -57,6 +57,7 @@ export function DecideReturnButtons({ returnId, productName }: { returnId: strin
 }
 
 export interface RefundLine {
+  fixedPricing?: boolean;
   orderItemId: string;
   productName: string;
   quantity: number;
@@ -85,10 +86,10 @@ export function RefundLineButton({ line, label = "Refund…" }: { line: RefundLi
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (remaining <= 0) return null;
+  if (remaining <= 0 || (line.fixedPricing && !line.approvedReturn)) return null;
 
   const amountNum = Number(amount);
-  const valid = Number.isFinite(amountNum) && amountNum > 0 && amountNum <= remaining + 1e-9;
+  const valid = Number.isFinite(amountNum) && amountNum > 0 && amountNum <= remaining + 1e-9 && (!line.fixedPricing || (amountNum === remaining && Number(qty) === line.quantity));
   const cumulative = line.paid - remaining + (valid ? amountNum : 0);
   const before = refundShare({ commission: line.commission, payout: line.payout, paid: line.paid, cumulativeRefunded: line.paid - remaining });
   const after = refundShare({ commission: line.commission, payout: line.payout, paid: line.paid, cumulativeRefunded: cumulative });
@@ -125,11 +126,11 @@ export function RefundLineButton({ line, label = "Refund…" }: { line: RefundLi
         <div className="space-y-3">
           <div>
             <Label htmlFor="refund-amount">Amount to refund (₹)</Label>
-            <Input id="refund-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Input id="refund-amount" inputMode="decimal" value={amount} readOnly={line.fixedPricing} onChange={(e) => setAmount(e.target.value)} />
           </div>
           <div>
-            <Label htmlFor="refund-qty">Units coming back (0 if the customer keeps the item)</Label>
-            <Input id="refund-qty" inputMode="numeric" value={qty} onChange={(e) => onQty(e.target.value)} />
+            <Label htmlFor="refund-qty">{line.fixedPricing ? "Units being returned" : "Units coming back (0 if the customer keeps the item)"}</Label>
+            <Input id="refund-qty" inputMode="numeric" value={qty} readOnly={line.fixedPricing} onChange={(e) => onQty(e.target.value)} />
           </div>
           {Number(qty) > 0 ? (
             <label className="flex items-center gap-2 text-sm text-brand-dark">
@@ -142,7 +143,7 @@ export function RefundLineButton({ line, label = "Refund…" }: { line: RefundLi
           </div>
           {valid ? (
             <p className="rounded-xl bg-brand-accent/60 p-3 text-xs text-brand-dark/80">
-              Effect on the boutique: earnings on this item drop by {formatCurrency(after.payout - before.payout)} and GiftPing returns {formatCurrency(after.commission - before.commission)} of its commission.
+              Effect on the boutique: earnings on this item drop by {formatCurrency(after.payout - before.payout)}; GiftPing&apos;s margin changes by {formatCurrency(after.commission - before.commission)}.
               If the item was already paid out, that amount is deducted from the boutique&apos;s next payout.
             </p>
           ) : null}

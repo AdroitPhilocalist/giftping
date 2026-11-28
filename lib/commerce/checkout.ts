@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/db/server";
 import { createAdminClient } from "@/lib/db/admin";
-import { resolveCommissionRate } from "@/lib/commerce/commission";
+import { vendorUnitAmount } from "@/lib/commerce/fixed-payout";
 import { lookupCoupon } from "@/lib/commerce/coupons";
 import { computeUnitPrice, effectiveStock } from "@/lib/commerce/pricing";
 import { getCommerceSettings } from "@/lib/commerce/settings";
@@ -73,7 +73,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
   const productIds = Array.from(new Set(rows.map((r) => r.product_id)));
   const variantIds = Array.from(new Set(rows.flatMap((r) => r.variant_ids)));
 
-  const [{ data: products }, { data: variants }, settings, giftPingScore] = await Promise.all([
+  const [{ data: products }, { data: variants }, { data: vendorPrices, error: priceError }, { data: variantPrices, error: variantPriceError }, settings, giftPingScore] = await Promise.all([
     catalogue
       .from("products")
       .select(
@@ -87,23 +87,18 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
           .select("id, product_id, name, value, price_adjustment, stock_quantity, is_active")
           .in("id", variantIds)
       : Promise.resolve({ data: [] as never[] }),
+    catalogue.from("product_vendor_prices").select("product_id, unit_amount").in("product_id", productIds),
+    variantIds.length ? catalogue.from("variant_vendor_prices").select("variant_id, adjustment").in("variant_id", variantIds) : Promise.resolve({ data: [], error: null }),
     getCommerceSettings(),
     getGiftPingScore(userId),
   ]);
+  if (priceError || variantPriceError) throw new Error("Unable to load vendor pricing");
 
   const productById = new Map((products ?? []).map((p) => [p.id, p]));
   const variantById = new Map((variants ?? []).map((v) => [v.id, v]));
 
-  const vendorIds = Array.from(new Set((products ?? []).map((p) => p.vendor_id)));
-  const categoryIds = Array.from(new Set((products ?? []).map((p) => p.category_id).filter((id): id is string => !!id)));
-  const [{ data: vendorPrivate }, { data: categories }] = await Promise.all([
-    catalogue.from("vendor_private").select("vendor_id, commission_rate").in("vendor_id", vendorIds),
-    categoryIds.length > 0
-      ? catalogue.from("categories").select("id, commission_rate").in("id", categoryIds)
-      : Promise.resolve({ data: [] as { id: string; commission_rate: number | null }[] }),
-  ]);
-  const vendorRate = new Map((vendorPrivate ?? []).map((v) => [v.vendor_id, v.commission_rate]));
-  const categoryRate = new Map((categories ?? []).map((c) => [c.id, c.commission_rate]));
+  const costByProduct = new Map((vendorPrices ?? []).map((p) => [p.product_id, Number(p.unit_amount)]));
+  const costByVariant = new Map((variantPrices ?? []).map((p) => [p.variant_id, Number(p.adjustment)]));
 
   const lines: CheckoutLine[] = rows.map((row) => {
     const product = productById.get(row.product_id);
@@ -114,6 +109,12 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
     if (!product || product.status !== "active" || product.vendor?.status !== "approved" || !variantsOk) {
       issue = `${product?.name ?? "An item"} is no longer available.`;
     }
+    let vendorAmount = 0;
+    try {
+      const base = costByProduct.get(row.product_id);
+      if (base === undefined || row.variant_ids.some((id) => !costByVariant.has(id))) throw new Error("Missing vendor price");
+      vendorAmount = vendorUnitAmount(base, row.variant_ids.map((id) => costByVariant.get(id)!));
+    } catch { issue = `${product?.name ?? "An item"} is no longer available.`; }
 
     const valid = issue === null && product && variantsOk;
     const unitPrice = valid
@@ -123,6 +124,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
           adjustments: chosen.map((v) => Number(v!.price_adjustment)),
         })
       : 0;
+    if (valid && unitPrice <= 0) issue = `${product.name} cannot currently be checked out.`;
     const stock = valid
       ? effectiveStock(
           product.stock_quantity,
@@ -146,13 +148,8 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
       unitPrice,
       quantity: row.quantity,
       gstRate: product ? Number(product.gst_rate) : 0,
-      commissionRate: product
-        ? resolveCommissionRate({
-            vendorRate: vendorRate.get(product.vendor_id),
-            categoryRate: product.category_id ? categoryRate.get(product.category_id) : null,
-            platformRate: settings.platformCommissionRate,
-          })
-        : 0,
+      commissionRate: 0,
+      vendorUnitPayout: vendorAmount,
       hsnCode: product?.hsn_code ?? null,
       weightGrams: product?.weight_grams ?? null,
       variantIds: row.variant_ids,
@@ -183,16 +180,21 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
 }
 
 export function quoteFor(snapshot: CheckoutSnapshot, giftWrap: boolean, expressVendorIds?: ReadonlySet<string>): Quote {
-  return computeQuote({
+  const automaticReward = snapshot.coupon ? null : giftScoreCoupon(snapshot.giftPingScore);
+  const quote = computeQuote({
     lines: snapshot.lines,
     // A score reward is automatic, platform-funded and deliberately does not stack
     // with an entered code. Customers can still use the code if it gives them a
     // better deal; we keep that choice clear at checkout.
-    coupon: snapshot.coupon ?? giftScoreCoupon(snapshot.giftPingScore),
+    coupon: snapshot.coupon ?? automaticReward,
     giftWrap,
     settings: snapshot.settings,
     expressVendorIds,
   });
+  // An automatic reward must never trap a shopper at checkout when it cannot be applied.
+  return automaticReward && quote.couponError
+    ? computeQuote({ lines: snapshot.lines, coupon: null, giftWrap, settings: snapshot.settings, expressVendorIds })
+    : quote;
 }
 
 export interface DeliveryAddressSnapshot {
@@ -294,6 +296,7 @@ export async function persistOrder(args: {
     const message = error.message ?? "";
     if (message.includes("OUT_OF_STOCK")) return { ok: false, error: "Something in your cart just sold out. Please review your cart." };
     if (message.includes("COUPON_UNAVAILABLE")) return { ok: false, error: "That coupon is no longer available. Remove it and try again." };
+    if (message.includes("PRICE_CHANGED")) return { ok: false, error: "A product price changed. Please review your cart and try again." };
     console.error("place_order failed", error);
     return { ok: false, error: "We couldn't place your order. Please try again." };
   }

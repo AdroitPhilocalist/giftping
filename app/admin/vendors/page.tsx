@@ -17,7 +17,7 @@ export default async function AdminVendorsPage() {
       .select("*, details:vendor_private(*)")
       .not("user_id", "is", null)
       .order("created_at", { ascending: false }),
-    supabase.from("products").select("vendor_id"),
+    supabase.from("products").select("vendor_id").eq("legacy_pricing", false),
   ]);
 
   const productCounts = new Map<string, number>();
@@ -74,10 +74,10 @@ export default async function AdminVendorsPage() {
                 <Badge variant={vendor.status === "approved" ? "primary" : vendor.status === "suspended" ? "gold" : "neutral"}>{vendor.status}</Badge>
               </div>
               <p className="text-xs text-brand-muted">
-                {vendor.support_email ?? "no email"} · {vendor.support_phone ?? "no phone"} · pickup {wh?.pincode ? `${wh.city ?? ""} ${wh.pincode}` : "not set"} · commission {d?.commission_rate == null ? "default" : `${Number(d.commission_rate)}% (override)`}
+                {vendor.support_email ?? "no email"} · {vendor.support_phone ?? "no phone"} · pickup {wh?.pincode ? `${wh.city ?? ""} ${wh.pincode}` : "not set"}
               </p>
               {vendor.status === "approved" || vendor.status === "suspended" ? (
-                <VendorAdminControls vendorId={vendor.id} name={vendor.business_name} status={vendor.status} commissionOverride={d?.commission_rate == null ? null : Number(d.commission_rate)} productLimit={vendor.product_limit ?? 100} productCount={productCounts.get(vendor.id) ?? 0} hasLogo={Boolean(vendor.logo_url)} hasBanner={Boolean(vendor.banner_url)} isFeatured={Boolean(vendor.is_featured)} />
+                <VendorAdminControls vendorId={vendor.id} name={vendor.business_name} status={vendor.status} productLimit={vendor.product_limit ?? 100} productCount={productCounts.get(vendor.id) ?? 0} hasLogo={Boolean(vendor.logo_url)} hasBanner={Boolean(vendor.banner_url)} isFeatured={Boolean(vendor.is_featured)} />
               ) : null}
             </li>
           );

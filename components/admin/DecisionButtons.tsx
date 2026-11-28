@@ -34,7 +34,7 @@ export function DecisionButtons({ kind, id }: { kind: "vendor" | "product"; id: 
 
   return (
     <div className="flex gap-2">
-      <Button
+      {kind === "vendor" ? <Button
         size="sm"
         disabled={isPending}
         onClick={() =>
@@ -42,7 +42,7 @@ export function DecisionButtons({ kind, id }: { kind: "vendor" | "product"; id: 
         }
       >
         Approve
-      </Button>
+      </Button> : null}
       <Button size="sm" variant="secondary" disabled={isPending} onClick={() => setRejecting(true)}>
         Reject
       </Button>

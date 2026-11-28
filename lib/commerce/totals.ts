@@ -1,3 +1,5 @@
+import { fixedPayoutLine } from "./fixed-payout";
+
 /**
  * Pure order-quote maths — no I/O, so it is unit-tested to death and shared by the checkout preview and
  * place-order. Money rules, all decided here and nowhere else:
@@ -7,9 +9,8 @@
  *  - A coupon applies to its "eligible" lines (its vendor and/or category scope, or everything). Its minimum
  *    order value is judged on that eligible subtotal. The discount is capped, then spread across the
  *    eligible lines proportionally (largest-remainder, in paise, so the parts always sum to the whole).
- *  - Who pays for a coupon: a vendor-scoped coupon is funded by that vendor (their commission base and
- *    payout shrink); a platform-wide coupon is funded by the platform (commission is charged on the full
- *    price, the vendor is paid as if there were no coupon).
+ *  - Fixed-payout lines: GiftPing funds every coupon; the vendor's agreed amount remains unchanged.
+ *    Historical commission lines retain their original vendor/platform coupon funding rules.
  *  - Delivery is charged per vendor shipment (each vendor ships separately): flat fee unless that
  *    shipment's post-discount value reaches the free-delivery threshold. Gift wrap is a flat per-order fee.
  *    Delivery and gift wrap are treated as GST-inclusive too and are not broken out.
@@ -27,6 +28,8 @@ export interface QuoteLineInput {
   gstRate: number;
   /** Already resolved via resolveCommissionRate() */
   commissionRate: number;
+  /** When present, use the fixed-payout model instead of historical commission rules. */
+  vendorUnitPayout?: number;
 }
 
 export interface CouponRule {
@@ -147,9 +150,30 @@ export function computeQuote(input: {
     }
   }
 
+  // The current payment and return flows require a positive paid amount per item.
+  // Loss-making sales remain valid, but fully free lines need a separate flow.
+  if (!couponError && coupon && lines.some((line, i) => line.vendorUnitPayout !== undefined && round2(gross[i] - discounts[i]) <= 0)) {
+    couponError = "This discount would make an item free, which checkout doesn't support yet.";
+    discounts.fill(0);
+  }
+
   const quoteLines: QuoteLine[] = lines.map((line, i) => {
     const discount = discounts[i];
     const net = round2(gross[i] - discount);
+    if (line.vendorUnitPayout !== undefined) {
+      const { vendorPayout, platformMargin } = fixedPayoutLine({
+        unitVendorAmount: line.vendorUnitPayout,
+        quantity: line.quantity,
+        customerLineTotal: gross[i],
+        customerDiscount: discount,
+      });
+      return {
+        key: line.key, vendorId: line.vendorId, gross: gross[i], discount, net,
+        gstAmount: round2((net * line.gstRate) / (100 + line.gstRate)),
+        commissionBase: net, commissionAmount: platformMargin, vendorPayout,
+        vendorFundedDiscount: 0, platformFundedDiscount: discount,
+      };
+    }
     const vendorFunded = coupon && !couponError && coupon.vendorId !== null ? discount : 0;
     const commissionBase = round2(gross[i] - vendorFunded);
     const commissionAmount = round2((commissionBase * line.commissionRate) / 100);

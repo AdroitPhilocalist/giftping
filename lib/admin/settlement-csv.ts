@@ -38,7 +38,7 @@ export function buildSettlementCsv(args: {
   /** refund debits netted into this settlement */
   adjustments?: SettlementAdjustment[];
 }): string {
-  const header = ["Order", "Delivered on", "Product", "Qty", "Customer paid (INR)", "Platform commission (INR)", "Payout to vendor (INR)"];
+  const header = ["Order", "Delivered on", "Product", "Qty", "Customer paid (INR)", "Platform margin / commission (INR)", "Payout to vendor (INR)"];
   const rows = args.lines.map((l) => [l.orderNumber, l.deliveredOn, l.productName, String(l.quantity), l.customerPaid, l.commission, l.payout]);
   const adjustments = args.adjustments ?? [];
   const adjRows = adjustments.map((a) => ["", "", `Refund adjustment: ${a.reason}`, "", "", "", a.amount]);

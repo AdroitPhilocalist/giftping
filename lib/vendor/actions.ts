@@ -138,8 +138,6 @@ export async function saveProductAction(
     name: input.name,
     short_description: input.shortDescription || null,
     description: input.description || null,
-    base_price: input.basePrice,
-    sale_price: input.salePrice ?? null,
     sku: input.sku || null,
     stock_quantity: input.stockQuantity,
     weight_grams: input.weightGrams ?? null,
@@ -158,7 +156,7 @@ export async function saveProductAction(
   if (id === null) {
     const { data, error } = await supabase
       .from("products")
-      .insert({ ...fields, vendor_id: vendor.id, slug: uniqueSlug(input.name) })
+      .insert({ ...fields, base_price: 0, sale_price: null, vendor_id: vendor.id, slug: uniqueSlug(input.name) })
       .select("id")
       .single();
     if (error || !data) {
@@ -173,12 +171,15 @@ export async function saveProductAction(
     before = await captureProductSnapshot(supabase, id, vendor.id);
     if (!before) return { error: "Product not found." };
 
+    await sendBackToReviewIfLive(supabase, id);
     const { error } = await supabase.from("products").update(fields).eq("id", id).eq("vendor_id", vendor.id);
     if (error) {
       return { error: error.code === "23505" ? "That SKU is already in use." : "Couldn't save the product." };
     }
-    await sendBackToReviewIfLive(supabase, id);
   }
+
+  const { error: priceError } = await supabase.from("product_vendor_prices").upsert({ product_id: id, unit_amount: input.basePrice });
+  if (priceError) return { error: priceError.message.includes("VENDOR_PRODUCT_LIMIT") ? "You've reached your product limit. Contact GiftPing if you need more listings." : "Product saved, but your vendor price couldn't be saved.", id };
 
   const variantError = await syncVariants(supabase, id, input.variants);
   if (variantError) {
@@ -260,14 +261,15 @@ async function syncVariants(
     const row = {
       name: variant.name,
       value: variant.value,
-      price_adjustment: variant.priceAdjustment,
       stock_quantity: variant.stockQuantity,
       is_active: true,
     };
-    const { error } = variant.id
-      ? await supabase.from("product_variants").update(row).eq("id", variant.id).eq("product_id", productId)
-      : await supabase.from("product_variants").insert({ ...row, product_id: productId });
-    if (error) return "Product saved, but a variant couldn't be saved.";
+    const result = variant.id
+      ? await supabase.from("product_variants").update(row).eq("id", variant.id).eq("product_id", productId).select("id").maybeSingle()
+      : await supabase.from("product_variants").insert({ ...row, product_id: productId, price_adjustment: 0 }).select("id").single();
+    if (result.error || !result.data) return "Product saved, but a variant couldn't be saved.";
+    const { error } = await supabase.from("variant_vendor_prices").upsert({ variant_id: result.data.id, adjustment: variant.priceAdjustment });
+    if (error) return "Product saved, but a variant's vendor price couldn't be saved.";
   }
   return null;
 }
@@ -285,6 +287,8 @@ export async function setProductActiveAction(productId: string, active: boolean)
     const { data: product } = await supabase.from("products").select("thumbnail_url").eq("id", productId).eq("vendor_id", vendor.id).maybeSingle();
     if (!product) return { error: "Product not found." };
     if (!product.thumbnail_url) return { error: "Add at least one photo before sending this product for review." };
+    const { data: price } = await supabase.from("product_vendor_prices").select("unit_amount").eq("product_id", productId).maybeSingle();
+    if (!price) return { error: "Edit the product and enter your price to GiftPing before sending it for review." };
     before = await captureProductSnapshot(supabase, productId, vendor.id);
   }
   // Deactivating is instant. Reactivating goes back through admin review ('pending') — the DB trigger

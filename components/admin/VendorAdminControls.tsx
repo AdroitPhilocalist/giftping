@@ -6,16 +6,15 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
-import { removeVendorBrandingAction, setCommissionOverrideAction, setVendorFeaturedAction, setVendorProductLimitAction, setVendorSuspendedAction } from "@/lib/admin/vendor-actions";
+import { removeVendorBrandingAction, setVendorFeaturedAction, setVendorProductLimitAction, setVendorSuspendedAction } from "@/lib/admin/vendor-actions";
 import { messageVendorAction } from "@/lib/admin/vendor-message-actions";
 
-export function VendorAdminControls({ vendorId, name, status, commissionOverride, productLimit, productCount, hasLogo = false, hasBanner = false, isFeatured = false }: { vendorId: string; name: string; status: string; commissionOverride: number | null; productLimit: number; productCount: number; hasLogo?: boolean; hasBanner?: boolean; isFeatured?: boolean }) {
+export function VendorAdminControls({ vendorId, name, status, productLimit, productCount, hasLogo = false, hasBanner = false, isFeatured = false }: { vendorId: string; name: string; status: string; productLimit: number; productCount: number; hasLogo?: boolean; hasBanner?: boolean; isFeatured?: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [suspending, setSuspending] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [rate, setRate] = useState(commissionOverride === null ? "" : String(commissionOverride));
   const [limit, setLimit] = useState(String(productLimit));
   const [messaging, setMessaging] = useState(false);
   const [subject, setSubject] = useState("");
@@ -36,11 +35,6 @@ export function VendorAdminControls({ vendorId, name, status, commissionOverride
 
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-      <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); run(() => setCommissionOverrideAction(vendorId, rate), "Commission saved (applies to new orders).", (m) => toast.error(m)); }}>
-        <label htmlFor={`rate-${vendorId}`} className="text-brand-muted">Commission %</label>
-        <Input id={`rate-${vendorId}`} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="default" className="h-8 w-24 px-2 py-1 text-xs" />
-        <Button type="submit" size="sm" variant="ghost" disabled={pending}>Save</Button>
-      </form>
       <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); run(() => setVendorProductLimitAction(vendorId, limit), "Product limit saved.", (m) => toast.error(m)); }}>
         <label htmlFor={`limit-${vendorId}`} className="text-brand-muted">Product limit ({productCount} used)</label>
         <Input id={`limit-${vendorId}`} inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} className="h-8 w-20 px-2 py-1 text-xs" />

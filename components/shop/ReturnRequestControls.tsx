@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { Input, Label, Textarea } from "@/components/ui/Input";
+import { Label, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/Toast";
@@ -14,7 +14,6 @@ import { RETURN_REASONS, type ReturnReason } from "@/lib/commerce/refunds";
 export function RequestReturnButton({ orderItemId, productName, maxQuantity, closesOn }: { orderItemId: string; productName: string; maxQuantity: number; closesOn: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [quantity, setQuantity] = useState("1");
   const [reason, setReason] = useState<ReturnReason | "">("");
   const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +23,7 @@ export function RequestReturnButton({ orderItemId, productName, maxQuantity, clo
     setError(null);
     if (!reason) return setError("Choose a reason.");
     startTransition(async () => {
-      const result = await requestReturnAction({ orderItemId, quantity: Number(quantity), reason, details });
+      const result = await requestReturnAction({ orderItemId, quantity: maxQuantity, reason, details });
       if (!result.ok) return setError(result.error ?? "Something went wrong.");
       toast.success("Request sent. We'll review it and email you.");
       setOpen(false);
@@ -37,12 +36,7 @@ export function RequestReturnButton({ orderItemId, productName, maxQuantity, clo
       <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Return or report a problem</Button>
       <Modal open={open} onOpenChange={setOpen} title={`Return ${productName}`} description={`Tell us what went wrong and our team will review it${closesOn ? ` (you can request a return until ${closesOn})` : ""}. Nothing is refunded until it's approved.`}>
         <div className="space-y-3">
-          {maxQuantity > 1 ? (
-            <div>
-              <Label htmlFor="return-qty">How many units? (up to {maxQuantity})</Label>
-              <Input id="return-qty" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-            </div>
-          ) : null}
+          {maxQuantity > 1 ? <p className="text-sm text-brand-muted">This request covers all {maxQuantity} units of this item.</p> : null}
           <div>
             <Label htmlFor="return-reason">Reason</Label>
             <Select id="return-reason" value={reason} onChange={(e) => setReason(e.target.value as ReturnReason | "")}>

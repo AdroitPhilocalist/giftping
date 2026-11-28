@@ -58,7 +58,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
               return (
                 <li key={i} className="flex flex-wrap justify-between gap-2 py-2">
                   <span>{one(it?.order)?.order_number} · {it?.product_name} × {it?.quantity}</span>
-                  <span className="text-brand-dark/70">paid {formatCurrency(Number(it?.total_price) - Number(it?.discount_amount))} · commission {formatCurrency(Number(l.settled_commission ?? Number(l.commission_amount) - Number(l.refunded_commission)))} · <strong className="text-brand-dark">payout {formatCurrency(Number(l.settled_payout ?? Number(l.vendor_payout) - Number(l.refunded_payout)))}</strong></span>
+                  <span className="text-brand-dark/70">paid {formatCurrency(Number(it?.total_price) - Number(it?.discount_amount))} · platform margin / commission {formatCurrency(Number(l.settled_commission ?? Number(l.commission_amount) - Number(l.refunded_commission)))} · <strong className="text-brand-dark">payout {formatCurrency(Number(l.settled_payout ?? Number(l.vendor_payout) - Number(l.refunded_payout)))}</strong></span>
                 </li>
               );
             })}

@@ -104,7 +104,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tile("Sales (GMV)", formatCurrency(stats.gmv), `${stats.orders} ${stats.orders === 1 ? "order" : "orders"} · ${stats.unitsSold} units`)}
         {tile("Avg order value", formatCurrency(stats.aov))}
-        {tile("Platform commission", formatCurrency(stats.commission), "earned on those orders")}
+        {tile("Platform margin", formatCurrency(stats.commission), "product margin and historical commission")}
         {tile("Refunded", formatCurrency(d.refundedAmount), `${d.refundedCount} ${d.refundedCount === 1 ? "refund" : "refunds"}`)}
       </div>
       {d.truncated ? <p className="text-xs text-brand-muted">Showing the latest 2,000 orders in this period — totals are a lower bound.</p> : null}
@@ -187,7 +187,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
       <section aria-labelledby="report-heading" className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
         <h2 id="report-heading" className="font-heading text-lg text-brand-dark">Financial report</h2>
-        <p className="mt-1 text-sm text-brand-muted">Gross merchandise value, commission earned, refunds issued and net platform revenue for any date range — downloads as a spreadsheet for accounting or GST filing.</p>
+        <p className="mt-1 text-sm text-brand-muted">Gross merchandise value, product margin, refunds issued and net platform revenue for any date range — downloads as a spreadsheet.</p>
         {/* A plain GET form straight to the download route: no JavaScript needed, and the browser's own "Save file" flow handles the download. */}
         <form action="/api/admin/revenue-report" method="get" className="mt-3 flex flex-wrap items-end gap-3">
           <div>

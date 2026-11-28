@@ -1,5 +1,6 @@
 import { DecisionButtons } from "@/components/admin/DecisionButtons";
 import { ProductReviewDetails } from "@/components/admin/ProductReviewDetails";
+import { ProductPricingApproval } from "@/components/admin/ProductPricingApproval";
 import { VendorIdentity } from "@/components/admin/VendorIdentity";
 import { ProductImage } from "@/components/shop/ProductImage";
 import { Card } from "@/components/ui/Card";
@@ -20,12 +21,16 @@ export default async function AdminProductsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("products")
-    .select("id, name, short_description, description, base_price, sale_price, stock_quantity, thumbnail_url, occasion_tags, recipient_tags, approved_at, vendor:vendors(business_name, logo_url), category:categories(name)")
-    .eq("status", "pending")
+    .select("id, name, status, short_description, description, base_price, sale_price, stock_quantity, thumbnail_url, occasion_tags, recipient_tags, approved_at, vendor:vendors(business_name, logo_url), category:categories(name)")
+    .in("status", ["pending", "active"])
     .order("updated_at", { ascending: true });
 
   const products = data ?? [];
   const productIds = products.map((product) => product.id);
+  const [{ data: costs }, { data: variants }] = productIds.length ? await Promise.all([
+    supabase.from("product_vendor_prices").select("product_id, unit_amount").in("product_id", productIds),
+    supabase.from("product_variants").select("id, product_id, name, value, price_adjustment, vendor_price:variant_vendor_prices(adjustment)").in("product_id", productIds).eq("is_active", true),
+  ]) : [{ data: [] }, { data: [] }];
 
   // One query for the current full state, one for the before/after trail. The trail also needs the
   // approval marker so the diff is measured from the last approved version, not from an edit that
@@ -60,7 +65,7 @@ export default async function AdminProductsPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-3xl text-brand-dark">Products awaiting review ({products.length})</h1>
+      <h1 className="font-heading text-3xl text-brand-dark">Product review and pricing ({products.length})</h1>
       {products.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-brand-dark/15 p-8 text-center text-sm text-brand-muted">Queue is empty.</p>
       ) : (
@@ -86,7 +91,7 @@ export default async function AdminProductsPage() {
                         <span>{category?.name ?? "No category"} · {formatCurrency(product.sale_price ?? product.base_price)} · {product.stock_quantity} in stock</span>
                       </div>
                     </div>
-                    <DecisionButtons kind="product" id={product.id} />
+                    {product.status === "pending" ? <DecisionButtons kind="product" id={product.id} /> : <span className="text-xs text-brand-muted">Live</span>}
                   </div>
                   {product.short_description ? <p className="mt-2 text-sm text-brand-dark/70">{product.short_description}</p> : null}
                   <p className="mt-1 line-clamp-3 text-xs text-brand-muted">{product.description}</p>
@@ -98,6 +103,8 @@ export default async function AdminProductsPage() {
                     current={snapshots.get(product.id) ?? null}
                     everApproved={Boolean(product.approved_at)}
                   />
+                  <ProductPricingApproval id={product.id} cost={costs?.find((c) => c.product_id === product.id)?.unit_amount ?? null} live={product.status === "active"} currentMrp={Number(product.base_price)} currentSelling={Number(product.sale_price ?? product.base_price)}
+                    variants={(variants ?? []).filter((v) => v.product_id === product.id).map((v) => ({ id: v.id, name: v.name, value: v.value, retailAdjustment: v.price_adjustment, vendorAdjustment: v.vendor_price?.adjustment ?? null }))} />
                 </div>
               </Card>
             );

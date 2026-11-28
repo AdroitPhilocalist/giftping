@@ -2,15 +2,8 @@ import { addDays, daysBetween, type ISODate } from "@/lib/diary/recurrence";
 import { csvCell } from "@/lib/admin/settlement-csv";
 
 /**
- * The platform-wide financial report (spec 5.5: "gross merchandise value, total commissions earned, refunds
- * issued, and net platform revenue for any date range") — pure and unit-tested, like settlement-csv.ts's
- * buildSettlementCsv. The platform's only revenue is commission, so "net platform revenue" is commission
- * EARNED minus the commission portion later reversed by refunds — shown as three separate lines (gross
- * commission, reversed by refunds, net) rather than one, since a real accounting report should show the
- * clawback, not just the end result. "Refunds issued" is the full amount paid back to customers (most of
- * which is the vendor's own payout, not platform money) — a different, larger figure, included because the
- * spec names it separately and because an admin reading this report needs to see total cash that left the
- * platform, not just the commission lost.
+ * Product margin for fixed-price orders and commission for historical orders, before operating costs.
+ * Refund reversals and the total amount returned to customers are shown separately.
  */
 export interface RevenueReportOrder {
   total_amount: number | string;
@@ -60,12 +53,12 @@ export function buildRevenueReportCsv(args: {
     [],
     ["Orders", String(args.orders.length)],
     ["Gross Merchandise Value (INR)", r2(gmv)],
-    ["Gross commission earned (INR)", r2(grossCommission)],
-    ["Commission reversed by refunds (INR)", r2(reversedCommission)],
-    ["Net platform revenue (INR)", r2(netCommission)],
+    ["Product margin and historical commission (INR)", r2(grossCommission)],
+    ["Margin and commission reversed by refunds (INR)", r2(reversedCommission)],
+    ["Net product margin and historical commission (INR)", r2(netCommission)],
     ["Total refunds issued to customers (INR)", r2(args.refundsIssued)],
     [],
-    ["Date", "Orders", "GMV (INR)", "Gross commission (INR)", "Net commission (INR)"],
+    ["Date", "Orders", "GMV (INR)", "Product margin / commission (INR)", "Net margin / commission (INR)"],
     ...[...daily.entries()].map(([date, d]) => [date, String(d.orders), r2(d.gmv), r2(d.grossCommission), r2(d.grossCommission - d.reversedCommission)]),
   ];
   // CRLF + BOM: opens cleanly in Excel, same as buildSettlementCsv.

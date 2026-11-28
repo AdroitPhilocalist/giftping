@@ -75,12 +75,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 <div className="text-right">
                   <p>{formatCurrency(Number(i.total_price) - Number(i.discount_amount))}</p>
                   {Number(i.refunded_amount) > 0 ? <p className="text-xs text-red-700">refunded {formatCurrency(Number(i.refunded_amount))}</p> : null}
-                  {fin ? <p className="text-xs text-brand-muted">commission {formatCurrency(Number(fin.commission_amount) - Number(fin.refunded_commission))} ({Number(fin.commission_rate)}%) · vendor {formatCurrency(Number(fin.vendor_payout) - Number(fin.refunded_payout))}</p> : null}
+                  {fin ? <p className="text-xs text-brand-muted">{fin.pricing_model === "fixed" ? "margin" : `commission (${Number(fin.commission_rate)}%)`} {formatCurrency(Number(fin.commission_amount) - Number(fin.refunded_commission))} · vendor {formatCurrency(Number(fin.vendor_payout) - Number(fin.refunded_payout))}</p> : null}
                   {paidOrder && i.fulfilment_status === "delivered" && fin ? (
                     <div className="mt-1 flex justify-end">
                       <RefundLineButton
                         line={{
-                          orderItemId: i.id, productName: i.product_name, quantity: i.quantity, paid: Number(i.total_price) - Number(i.discount_amount),
+                          orderItemId: i.id, productName: i.product_name, quantity: i.quantity, paid: Number(i.total_price) - Number(i.discount_amount), fixedPricing: fin.pricing_model === "fixed",
                           alreadyRefunded: Number(i.refunded_amount) + order.refunds.filter((r) => r.order_item_id === i.id && r.status === "pending").reduce((s, r) => s + Number(r.amount), 0),
                           returnedQuantity: i.returned_quantity, commission: Number(fin.commission_amount), payout: Number(fin.vendor_payout),
                           approvedReturn: (() => { const rr = order.return_requests.find((x) => x.order_item_id === i.id && x.status === "approved"); return rr ? { id: rr.id, quantity: rr.quantity } : null; })(),
@@ -99,7 +99,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           ) : null)}
           <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatCurrency(Number(order.total_amount))}</dd></div>
           <div className="flex justify-between text-brand-muted"><dt>Includes GST</dt><dd>{formatCurrency(Number(order.gst_amount))}</dd></div>
-          <div className="flex justify-between text-brand-muted"><dt>Platform commission</dt><dd>{formatCurrency(commission)}</dd></div>
+          <div className="flex justify-between text-brand-muted"><dt>Platform margin / commission</dt><dd>{formatCurrency(commission)}</dd></div>
         </dl>
       </section>
 

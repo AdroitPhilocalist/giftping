@@ -36,7 +36,7 @@ export async function getVendorProducts(vendorId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, slug, base_price, sale_price, stock_quantity, status, rejection_reason, thumbnail_url, category:categories(name), updated_at")
+    .select("id, name, slug, base_price, sale_price, stock_quantity, status, legacy_pricing, rejection_reason, thumbnail_url, category:categories(name), vendor_price:product_vendor_prices(unit_amount), updated_at")
     .eq("vendor_id", vendorId)
     .order("updated_at", { ascending: false });
 
@@ -56,7 +56,15 @@ export async function getVendorProduct(vendorId: string, productId: string) {
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  const [{ data: price, error: priceError }, { data: variantPrices, error: variantError }] = await Promise.all([
+    supabase.from("product_vendor_prices").select("unit_amount").eq("product_id", productId).maybeSingle(),
+    data.variants.length
+      ? supabase.from("variant_vendor_prices").select("variant_id, adjustment").in("variant_id", data.variants.map((v) => v.id))
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (priceError || variantError) throw priceError ?? variantError;
+  return { ...data, vendorPrice: price?.unit_amount ?? null, vendorVariantPrices: variantPrices ?? [] };
 }
 
 export async function getVendorProductCounts(vendorId: string) {

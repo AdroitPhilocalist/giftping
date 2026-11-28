@@ -120,7 +120,7 @@ export function ProductImportForm() {
                 {preview.sample.map((p) => (
                   <li key={p.row} className="flex flex-wrap justify-between gap-2 p-2.5">
                     <span className="font-medium text-brand-dark">{p.name} <span className="font-normal text-brand-muted">· {p.category}</span></span>
-                    <span className="text-brand-dark/70">{p.salePrice !== null ? `${formatCurrency(p.salePrice)} (was ${formatCurrency(p.price)})` : formatCurrency(p.price)} · {p.stock} in stock{p.variants ? ` · ${p.variants} options` : ""}</span>
+                    <span className="text-brand-dark/70">Your price {formatCurrency(p.price)} · {p.stock} in stock{p.variants ? ` · ${p.variants} options` : ""}</span>
                   </li>
                 ))}
                 {preview.validCount > preview.sample.length ? <li className="p-2.5 text-brand-muted">…and {preview.validCount - preview.sample.length} more</li> : null}

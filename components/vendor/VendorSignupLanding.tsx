@@ -146,10 +146,10 @@ export function VendorSignupLanding({
           <h2 className="mt-2 font-heading text-3xl text-brand-dark">How you get paid.</h2>
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             <div>
-              <dt className="text-xs uppercase tracking-widest text-brand-muted">Commission</dt>
-              <dd className="mt-1 font-heading text-3xl text-brand-dark">Per order</dd>
+              <dt className="text-xs uppercase tracking-widest text-brand-muted">Your price</dt>
+              <dd className="mt-1 font-heading text-3xl text-brand-dark">Set by you</dd>
               <p className="mt-1 text-sm leading-relaxed text-brand-muted">
-                taken out of your payout for that order — you are never invoiced for it up front.
+                includes your costs and profit. GiftPing sets the customer-facing price.
               </p>
             </div>
             <div>
@@ -159,12 +159,12 @@ export function VendorSignupLanding({
             </div>
             <div>
               <dt className="text-xs uppercase tracking-widest text-brand-muted">If an order is refunded</dt>
-              <dd className="mt-1 font-heading text-3xl text-brand-dark">In proportion</dd>
-              <p className="mt-1 text-sm leading-relaxed text-brand-muted">that item&apos;s earnings shrink with it — refunds never touch the rest of your payout.</p>
+              <dd className="mt-1 font-heading text-3xl text-brand-dark">Full return</dd>
+              <p className="mt-1 text-sm leading-relaxed text-brand-muted">the returned item&apos;s payout is reversed; other items are unaffected.</p>
             </div>
           </dl>
           <p className="mt-6 text-xs leading-relaxed text-brand-muted">
-            Your commission rate is set for your boutique by GiftPing and applied when we settle your orders — ask us any time. The rest is in the{" "}
+            Your agreed product price is the amount payable to you per item, even when GiftPing discounts the customer&apos;s purchase. The rest is in the{" "}
             <Link href="/vendor/terms" className="font-medium text-brand-secondary-dark underline underline-offset-2 hover:text-brand-secondary">
               vendor terms
             </Link>

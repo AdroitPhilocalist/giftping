@@ -73,6 +73,7 @@ export async function issueRefund(args: {
     p_returned_qty: args.returnedQty, p_restock: args.restock, p_admin_id: args.adminId,
   });
   if (error) {
+    if (error.message.includes("FULL_RETURN_REQUIRED")) return { ok: false, error: "This item requires an approved return for all units and a full refund." };
     console.error("begin_refund failed", error);
     return { ok: false, error: "Couldn't start the refund. Nothing was changed." };
   }

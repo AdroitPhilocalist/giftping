@@ -36,7 +36,7 @@ export async function getAdminOrder(orderId: string) {
        delivery_address, notes, placed_at, created_at,
        customer:users ( full_name, email ),
        items:order_items ( id, product_name, variant_label, quantity, unit_price, total_price, discount_amount, fulfilment_status, refunded_amount, returned_quantity,
-         vendor:vendors ( business_name, logo_url ), financials:order_item_financials ( commission_rate, commission_amount, vendor_payout, refunded_commission, refunded_payout ) ),
+         vendor:vendors ( business_name, logo_url ), financials:order_item_financials ( pricing_model, commission_rate, commission_amount, vendor_payout, refunded_commission, refunded_payout ) ),
        return_requests ( id, order_item_id, quantity, reason, details, status, decision_note, created_at ),
        refunds ( id, order_item_id, amount, status, reason, returned_quantity, restock, gateway_refund_id, failure_reason, return_request_id, created_at, processed_at ),
        payments ( id, status, amount, payment_method, razorpay_payment_id, refund_id, refund_reason, failure_reason, captured_at, refunded_at ),

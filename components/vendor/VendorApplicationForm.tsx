@@ -397,7 +397,7 @@ export function VendorApplicationForm() {
                     >
                       vendor terms
                     </Link>{" "}
-                    and commission structure.
+                    and pricing terms.
                   </span>
                 </label>
                 <FieldError message={error("acceptTerms", errors.acceptTerms?.message)} />

@@ -101,7 +101,7 @@ export default async function CheckoutPage() {
           itemCount: snapshot.lines.reduce((n, l) => n + l.quantity, 0),
           couponCode: snapshot.couponCode,
           couponMessage: snapshot.couponLookupError ?? quote.couponError,
-          giftScore: snapshot.giftPingScore.tier && !snapshot.coupon
+          giftScore: snapshot.giftPingScore.tier && !snapshot.coupon && quote.discount > 0
             ? { score: snapshot.giftPingScore.score, percent: snapshot.giftPingScore.tier.discountPercent, cap: snapshot.giftPingScore.tier.maxDiscountAmount }
             : { score: snapshot.giftPingScore.score, percent: 0, cap: 0 },
         }}

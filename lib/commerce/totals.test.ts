@@ -55,6 +55,36 @@ describe("computeCouponDiscount", () => {
   });
 });
 
+describe("fixed vendor payout", () => {
+  it("funds a vendor-scoped coupon from GiftPing's margin", () => {
+    const q = computeQuote({ lines: [line({ unitPrice: 250, vendorUnitPayout: 150 })],
+      coupon: coupon({ vendorId: "v1", discountType: "fixed", discountValue: 30 }), giftWrap: false, settings });
+    expect(q.lines[0]).toMatchObject({ net: 220, vendorPayout: 150, commissionAmount: 70, vendorFundedDiscount: 0, platformFundedDiscount: 30 });
+  });
+  it("allows GiftPing to sell at a loss while keeping the vendor payout fixed", () => {
+    const q = computeQuote({ lines: [line({ unitPrice: 250, vendorUnitPayout: 150 })],
+      coupon: coupon({ discountType: "fixed", discountValue: 101 }), giftWrap: false, settings });
+    expect(q.couponError).toBeNull();
+    expect(q.discount).toBe(101);
+    expect(q.lines[0].vendorPayout).toBe(150);
+    expect(q.lines[0].commissionAmount).toBe(-1);
+  });
+  it("preserves each fixed vendor payout in a mixed cart", () => {
+    const q = computeQuote({ lines: [
+      line({ key: "a", unitPrice: 100, vendorUnitPayout: 99 }),
+      line({ key: "b", vendorId: "v2", unitPrice: 900, vendorUnitPayout: 100 }),
+    ], coupon: coupon({ discountValue: 10 }), giftWrap: false, settings });
+    expect(q.couponError).toBeNull();
+    expect(q.lines.map((item) => item.vendorPayout)).toEqual([99, 100]);
+  });
+  it("rejects a free item until the zero-payment and return flow is supported", () => {
+    const q = computeQuote({ lines: [line({ unitPrice: 250, vendorUnitPayout: 150 })],
+      coupon: coupon({ discountType: "fixed", discountValue: 250 }), giftWrap: false, settings });
+    expect(q.couponError).toMatch(/free/);
+    expect(q.discount).toBe(0);
+  });
+});
+
 describe("computeQuote — plain cart", () => {
   it("totals, free delivery over the threshold, GST extracted not added", () => {
     const q = computeQuote({ lines: [line({ quantity: 2 })], coupon: null, giftWrap: false, settings });

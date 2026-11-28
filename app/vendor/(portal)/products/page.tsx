@@ -20,7 +20,8 @@ export default async function VendorProductsPage() {
   // The migration adds this field to established boutiques; render the policy default while a
   // deployment is between application code and database migration.
   const productLimit = vendor.product_limit ?? 100;
-  const atLimit = products.length >= productLimit;
+  const activeSlots = products.filter((product) => !product.legacy_pricing).length;
+  const atLimit = activeSlots >= productLimit;
 
   return (
     <div>
@@ -31,7 +32,7 @@ export default async function VendorProductsPage() {
           {atLimit ? <Button disabled>Add product</Button> : <Button asChild><Link href="/vendor/products/new">Add product</Link></Button>}
         </div>
       </div>
-      <p className="mt-2 text-xs text-brand-muted">{products.length} of {productLimit} product slots used.{atLimit ? " Your catalogue is at its limit; contact GiftPing if you need more." : ""}</p>
+      <p className="mt-2 text-xs text-brand-muted">{activeSlots} of {productLimit} product slots used.{atLimit ? " Your catalogue is at its limit; contact GiftPing if you need more." : ""}</p>
 
       {products.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-brand-dark/15 p-12 text-center text-brand-muted">
@@ -50,7 +51,7 @@ export default async function VendorProductsPage() {
                     {product.name}
                   </Link>
                   <p className="text-xs text-brand-muted">
-                    {category?.name ?? "Uncategorised"} · {formatCurrency(product.sale_price ?? product.base_price)} ·{" "}
+                    {category?.name ?? "Uncategorised"} · {product.vendor_price ? `Your price ${formatCurrency(product.vendor_price.unit_amount)}` : "Set your price"} ·{" "}
                     {product.stock_quantity} in stock
                   </p>
                   {product.status === "inactive" && !product.thumbnail_url ? (

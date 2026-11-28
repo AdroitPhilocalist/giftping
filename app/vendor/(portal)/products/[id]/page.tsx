@@ -53,8 +53,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           attributeValues: attributeValuesDefault,
           shortDescription: product.short_description ?? "",
           description: product.description ?? "",
-          basePrice: product.base_price,
-          salePrice: product.sale_price ?? undefined,
+          basePrice: product.vendorPrice ?? undefined,
           sku: product.sku ?? "",
           stockQuantity: product.stock_quantity,
           weightGrams: product.weight_grams ?? undefined,
@@ -66,7 +65,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           engraving: engravingDefaults,
           variants: product.variants
             .filter((v) => v.is_active)
-            .map((v) => ({ id: v.id, name: v.name, value: v.value, priceAdjustment: v.price_adjustment, stockQuantity: v.stock_quantity })),
+            .map((v) => ({ id: v.id, name: v.name, value: v.value, priceAdjustment: product.vendorVariantPrices.find((p) => p.variant_id === v.id)?.adjustment ?? 0, stockQuantity: v.stock_quantity })),
         }}
       />
     </div>

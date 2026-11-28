@@ -260,14 +260,10 @@ export function ProductForm({
       <Section title="Pricing & stock">
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <Label htmlFor="basePrice">Price (₹)</Label>
+            <Label htmlFor="basePrice">Your price to GiftPing (₹)</Label>
             <Input id="basePrice" type="number" step="0.01" min="0" {...register("basePrice")} />
             <FieldError message={errors.basePrice?.message} />
-          </div>
-          <div>
-            <Label htmlFor="salePrice">Sale price (₹, optional)</Label>
-            <Input id="salePrice" type="number" step="0.01" min="0" {...register("salePrice")} />
-            <FieldError message={errors.salePrice?.message} />
+            <p className="mt-1 text-xs text-brand-muted">Amount you receive per item, including your costs and profit. GiftPing sets the customer price.</p>
           </div>
           <div>
             <Label htmlFor="stockQuantity">Stock</Label>
@@ -392,7 +388,7 @@ export function ProductForm({
               <FieldError message={errors.variants?.[index]?.value?.message} />
             </div>
             <div>
-              <Label htmlFor={`variants.${index}.priceAdjustment`}>Price ±₹</Label>
+              <Label htmlFor={`variants.${index}.priceAdjustment`}>Your price adjustment ±₹</Label>
               <Input id={`variants.${index}.priceAdjustment`} type="number" step="0.01" {...register(`variants.${index}.priceAdjustment`)} />
             </div>
             <div>

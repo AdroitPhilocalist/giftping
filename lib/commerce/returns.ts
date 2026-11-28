@@ -21,6 +21,7 @@ export async function submitReturnRequest(args: { customerId: string; orderItemI
     p_customer_id: args.customerId, p_order_item_id: args.orderItemId, p_quantity: args.quantity, p_reason: args.reason, p_details: args.details,
   });
   if (error) {
+    if (error.message.includes("FULL_RETURN_REQUIRED")) return { ok: false, error: "Please return all units of this item together; partial returns aren't available." };
     console.error("create_return_request failed", error);
     return { ok: false, error: "We couldn't send your request. Please try again." };
   }

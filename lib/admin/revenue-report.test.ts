@@ -17,9 +17,9 @@ describe("buildRevenueReportCsv", () => {
     });
     expect(csv).toContain("Orders,2");
     expect(csv).toContain("Gross Merchandise Value (INR),3000.00");
-    expect(csv).toContain("Gross commission earned (INR),300.00");
-    expect(csv).toContain("Commission reversed by refunds (INR),30.00");
-    expect(csv).toContain("Net platform revenue (INR),270.00");
+    expect(csv).toContain("Product margin and historical commission (INR),300.00");
+    expect(csv).toContain("Margin and commission reversed by refunds (INR),30.00");
+    expect(csv).toContain("Net product margin and historical commission (INR),270.00");
     expect(csv).toContain("Total refunds issued to customers (INR),450.00");
   });
   it("includes one row per day in the range, even a day with no orders", () => {
