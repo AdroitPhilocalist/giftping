@@ -74,7 +74,7 @@ export function NotificationBell({ unreadCount }: { unreadCount: number }) {
 
   function onOpenChange(next: boolean) {
     setOpen(next);
-    if (next) startTransition(load);
+    if (next) startTransition(async () => { await load(); router.refresh(); });
   }
 
   function markAll() {

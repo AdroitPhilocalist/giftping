@@ -13,7 +13,8 @@
     "test": "vitest run",
     "seed:images": "tsx scripts/make-seed-images.ts",
     "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "demo:plan": "tsx scripts/preview-demo-plan.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

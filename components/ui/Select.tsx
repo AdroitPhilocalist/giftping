@@ -23,6 +23,11 @@ type Option = { value: string; label: string; disabled: boolean };
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "children" | "size" | "multiple"> {
   /** Styles the visible button; useful for a specialised surface such as the Diary. */
   triggerClassName?: string;
+  /** Optional styling for a specialised dropdown surface and its choices. */
+  contentClassName?: string;
+  itemClassName?: string;
+  /** Include the current choice in the trigger's accessible name. */
+  includeSelectionInLabel?: boolean;
   children: ReactNode;
 }
 
@@ -32,7 +37,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
  * keyboard navigation, focus management, and outside-click handling.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { className, triggerClassName, children, defaultValue, value, onChange, onBlur, name, id, disabled, required, "aria-label": ariaLabel, "aria-invalid": ariaInvalid },
+  { className, triggerClassName, contentClassName, itemClassName, includeSelectionInLabel, children, defaultValue, value, onChange, onBlur, name, id, disabled, required, "aria-label": ariaLabel, "aria-invalid": ariaInvalid },
   forwardedRef,
 ) {
   const generatedId = useId();
@@ -79,7 +84,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           <button
             id={buttonId}
             type="button"
-            aria-label={ariaLabel}
+            aria-label={includeSelectionInLabel && ariaLabel ? `${ariaLabel}: ${selected?.label ?? "Select an option"}` : ariaLabel}
             data-invalid={ariaInvalid ? "true" : undefined}
             data-required={required ? "true" : undefined}
             className={cn(
@@ -99,7 +104,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         <DropdownMenu.Content
           align="start"
           sideOffset={7}
-          className="z-[100] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto rounded-[1rem] border border-brand-dark/12 bg-brand-light p-1.5 shadow-card"
+          className={cn("z-[100] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto rounded-[1rem] border border-brand-dark/12 bg-brand-light p-1.5 shadow-card", contentClassName)}
         >
           <DropdownMenu.RadioGroup value={selectedValue} onValueChange={choose}>
             {options.map((option, index) => (
@@ -107,7 +112,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
                 key={`${option.value}-${index}`}
                 value={option.value}
                 disabled={option.disabled}
-                className="group relative flex min-h-10 cursor-pointer select-none items-center rounded-xl py-2 pl-9 pr-3 text-sm text-brand-dark outline-none transition-colors data-[highlighted]:bg-brand-accent/55 data-[state=checked]:bg-brand-primary data-[state=checked]:font-medium data-[state=checked]:text-brand-on-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45"
+                className={cn("group relative flex min-h-10 cursor-pointer select-none items-center rounded-xl py-2 pl-9 pr-3 text-sm text-brand-dark outline-none transition-colors data-[highlighted]:bg-brand-accent/55 data-[state=checked]:bg-brand-primary data-[state=checked]:font-medium data-[state=checked]:text-brand-on-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45", itemClassName)}
               >
                 <DropdownMenu.ItemIndicator className="absolute left-3 inline-flex items-center justify-center">
                   <Check className="h-4 w-4" aria-hidden="true" />

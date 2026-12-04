@@ -31,6 +31,18 @@ export async function POST() {
   }
   if (result.result !== "ok") return NextResponse.json({ error: "There's no data to export for this account." }, { status: 404 });
 
+  // Include the applicant's licence disclosure in their own data export.
+  const exported = result.data && typeof result.data === "object" && !Array.isArray(result.data) ? result.data as Record<string, unknown> : null;
+  if (exported?.boutique && typeof exported.boutique === "object" && !Array.isArray(exported.boutique)) {
+    const { data: vendor, error: licenceError } = await admin.from("vendors").select("details:vendor_private(licence_status, licence_details)").eq("user_id", user.id).maybeSingle();
+    if (licenceError) {
+      console.error("Could not include vendor licence data in export", licenceError);
+      return NextResponse.json({ error: "We couldn't prepare your data. Please try again." }, { status: 500 });
+    }
+    const details = Array.isArray(vendor?.details) ? vendor.details[0] : vendor?.details;
+    exported.boutique = { ...exported.boutique as Record<string, unknown>, licence_status: details?.licence_status ?? null, licence_details: details?.licence_details ?? null };
+  }
+
   await admin.from("audit_logs").insert({ actor_id: user.id, action: "account.data_exported", entity_type: "user", entity_id: user.id, before_data: null, after_data: null });
 
   const base = appBaseUrl();

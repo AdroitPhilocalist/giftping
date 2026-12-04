@@ -18,6 +18,6 @@ export async function prepareForUpload(file: File): Promise<Blob> {
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't process image"))), "image/jpeg", 0.88),
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't process image"))), file.type === "image/png" || file.type === "image/webp" ? "image/webp" : "image/jpeg", 0.88),
   );
 }

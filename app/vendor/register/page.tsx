@@ -117,7 +117,7 @@ export default async function VendorRegisterPage() {
           Apply to sell on <span className="accent-word">GiftPing</span>.
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-brand-dark/70">
-          Four short sections — your business, your tax details, where we send your earnings, and where couriers collect from. Nothing is published
+          Four short sections — your business, tax and product licences, where we send your earnings, and where couriers collect from. Nothing is published
           until our team approves it, and you can step back to any section before you submit.
         </p>
       </div>

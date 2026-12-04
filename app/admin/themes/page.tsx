@@ -10,16 +10,23 @@ import { createClient } from "@/lib/db/server";
 import { resolveTheme, schedulableThemes, THEMES } from "@/lib/theme/themes";
 import { getThemePreviewOverride } from "@/lib/theme/preview";
 import { themeScheduleStatus } from "@/lib/theme/schedule";
+import { getHomeAnimations } from "@/lib/home/animation-settings";
+import { AnimationSwitches } from "@/components/admin/AnimationSwitches";
+import { getValentineMotion } from "@/lib/theme/valentine-motion-settings";
+import { saveValentineMotion } from "@/lib/admin/valentine-motion-action";
+import { HomeAnimationSettings } from "@/components/admin/HomeAnimationSettings";
 
 export const metadata = { title: "Themes — GiftPing Admin" };
 const VARIANT = { live: "primary", paused: "neutral", scheduled: "gold", expired: "neutral" } as const;
 
 export default async function AdminThemesPage() {
   await requireRole("admin");
-  const [{ data: schedules }, previewing] = await Promise.all([
+  const [{ data: schedules }, previewing, homeAnimationSettings, valentineMotion] = await Promise.all([
     // The admin's own session: RLS (is_admin) lets them see paused/scheduled/expired rows the public can't.
     (await createClient()).from("site_themes").select("*").order("starts_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
     getThemePreviewOverride(),
+    getHomeAnimations(),
+    getValentineMotion(),
   ]);
   const festivals = schedulableThemes();
 
@@ -32,6 +39,20 @@ export default async function AdminThemesPage() {
         </p>
       </div>
 
+      <HomeAnimationSettings initial={homeAnimationSettings.animations} loadError={homeAnimationSettings.error} />
+      <AnimationSwitches
+        title="Valentine’s Day motion"
+        description="Choose the effects for the Valentine’s theme. Visitors who prefer reduced motion see the still designs."
+        initial={valentineMotion.effects}
+        loadError={valentineMotion.error}
+        options={[
+          { key: "letterArrival", label: "Letter arrival", description: "The sealed envelope settles into place on the homepage." },
+          { key: "petals", label: "Drifting petals", description: "Rose petals drift briefly along the edge of the homepage and browsing banners." },
+          { key: "sealGlint", label: "Wax seal glint", description: "Light sweeps over a product card’s wax seal on hover or keyboard focus." },
+        ]}
+        savedMessage="Saved. These settings apply when the Valentine’s theme is shown."
+        saveAction={saveValentineMotion}
+      />
       <ThemePreviewPanel themes={Object.values(THEMES)} previewing={previewing} />
 
       <div>

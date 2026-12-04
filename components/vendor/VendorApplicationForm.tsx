@@ -69,10 +69,10 @@ const STEPS: {
   {
     id: "tax",
     label: "Tax",
-    title: "Tax details",
-    hint: "The registration numbers on your invoices. We never show these to shoppers.",
+    title: "Tax and product licences",
+    hint: "Share your tax details and any product licences. These are private and reviewed by our team.",
     icon: ReceiptText,
-    fields: ["gstin", "pan"],
+    fields: ["gstin", "pan", "licenceStatus", "licenceDetails"],
   },
   {
     id: "payout",
@@ -103,6 +103,8 @@ const STEPS: {
 export function VendorApplicationForm() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [certificate, setCertificate] = useState<File | null>(null);
+  const [certificateError, setCertificateError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   /** how far forward the applicant has been allowed, so the rail can offer a jump back to anything already seen */
@@ -116,7 +118,7 @@ export function VendorApplicationForm() {
     formState: { errors },
   } = useForm<VendorApplicationInput, unknown, VendorApplication>({
     resolver: zodResolver(vendorApplicationSchema),
-    defaultValues: { businessType: "Sole proprietorship" },
+    defaultValues: { businessType: "Sole proprietorship", gstin: "", licenceDetails: "" },
     // "onChange", so React Hook Form re-checks a field on every keystroke and a corrected value drops its error the instant it
     // becomes valid — while the applicant is still typing, not on the next tab away.
     //
@@ -151,6 +153,7 @@ export function VendorApplicationForm() {
   // `useWatch`, not `watch()`: the latter returns a function that React Compiler cannot memoize, which would silently opt this
   // whole component out of memoization (and fail lint).
   const values = useWatch({ control });
+  const hasGstin = typeof values.gstin === "string" && values.gstin.trim().length > 0;
   const active = STEPS[step];
   const isLast = step === STEPS.length - 1;
 
@@ -169,6 +172,7 @@ export function VendorApplicationForm() {
     markSeen(active.fields);
     const ok = await trigger(active.fields, { shouldFocus: true });
     if (!ok) return;
+    if (active.id === "tax" && hasGstin && !certificate) { setCertificateError("Upload your GST certificate to continue."); return; }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
     setFurthest((f) => Math.max(f, Math.min(step + 1, STEPS.length - 1)));
     scrollToPanel();
@@ -199,7 +203,10 @@ export function VendorApplicationForm() {
   const onSubmit = handleSubmit((submitted) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await registerVendorAction(submitted);
+      if (submitted.gstin && !certificate) { setCertificateError("Upload your GST certificate to continue."); setStep(1); scrollToPanel(); return; }
+      const certificateForm = new FormData();
+      if (submitted.gstin && certificate) certificateForm.append("certificate", certificate);
+      const result = await registerVendorAction(submitted, certificateForm);
       if (result.error) {
         setServerError(result.error);
         return;
@@ -294,15 +301,39 @@ export function VendorApplicationForm() {
             {active.id === "tax" ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="gstin">GSTIN</Label>
+                  <Label htmlFor="gstin">GSTIN (optional)</Label>
                   <Input id="gstin" className="uppercase" maxLength={15} {...register("gstin")} />
+                  <p className="mt-1 text-xs text-brand-muted">Leave blank if you do not have one.</p>
                   <FieldError message={error("gstin", errors.gstin?.message)} />
+                  {hasGstin ? <div className="mt-3 rounded-xl border border-brand-dark/10 bg-brand-accent/20 p-3">
+                    <Label htmlFor="gst-certificate">GST registration certificate <span className="text-red-700">*</span></Label>
+                    <input id="gst-certificate" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => { const file = event.target.files?.[0] ?? null; if (file && file.size > 2 * 1024 * 1024) { setCertificate(null); setCertificateError("Choose a file no larger than 2 MB."); event.target.value = ""; } else { setCertificate(file); setCertificateError(null); } }} className="mt-2 block w-full text-sm text-brand-dark file:mr-3 file:rounded-lg file:border-0 file:bg-brand-primary file:px-3 file:py-2 file:text-xs file:font-medium file:text-brand-on-primary" />
+                    <p className="mt-2 text-xs text-brand-muted">PDF, PNG or JPEG · up to 2 MB. Kept private for application review.</p>
+                    {certificate ? <p className="mt-1 break-all text-xs text-brand-primary">Selected: {certificate.name}</p> : null}
+                    {certificateError ? <p role="alert" className="mt-1 text-xs text-red-700">{certificateError}</p> : null}
+                  </div> : null}
                 </div>
                 <div>
                   <Label htmlFor="pan">PAN</Label>
                   <Input id="pan" className="uppercase" maxLength={10} {...register("pan")} />
                   <FieldError message={error("pan", errors.pan?.message)} />
                 </div>
+                <div className="sm:col-span-2">
+                  <Label htmlFor="licenceStatus">Do the products you plan to sell require licences or registrations?</Label>
+                  <Select id="licenceStatus" defaultValue="" {...register("licenceStatus")}>
+                    <option value="" disabled>Select an option</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="unsure">I am not sure</option>
+                  </Select>
+                  <p className="mt-1 text-xs text-brand-muted">Requirements vary by product. Our team may follow up to understand what applies.</p>
+                  <FieldError message={error("licenceStatus", errors.licenceStatus?.message)} />
+                </div>
+                {values.licenceStatus === "yes" || values.licenceStatus === "unsure" ? <div className="sm:col-span-2">
+                  <Label htmlFor="licenceDetails">Licence details {values.licenceStatus === "unsure" ? "(optional)" : ""}</Label>
+                  <Textarea id="licenceDetails" rows={3} maxLength={1000} placeholder="List the licences and products. Include numbers if available, or say if an application is pending." {...register("licenceDetails")} />
+                  <FieldError message={error("licenceDetails", errors.licenceDetails?.message)} />
+                </div> : null}
               </div>
             ) : null}
 
@@ -363,7 +394,7 @@ export function VendorApplicationForm() {
                   ["Tagline", values.shortDescription],
                   ["Support", [values.supportEmail, values.supportPhone].filter(Boolean).join(" · ")],
                 ]} />
-                <ReviewRow label="Tax" onEdit={() => goTo(1)} rows={[["GSTIN", values.gstin], ["PAN", values.pan]]} />
+                <ReviewRow label="Tax and licences" onEdit={() => goTo(1)} rows={[["GSTIN", values.gstin || "Not provided"], ["GST certificate", hasGstin ? certificate?.name || "Missing" : "Not applicable"], ["PAN", values.pan], ["Product licences", values.licenceStatus === "yes" ? "Yes" : values.licenceStatus === "no" ? "No" : "Not sure"], ["Licence details", values.licenceStatus === "no" ? "Not provided" : values.licenceDetails]]} />
                 <ReviewRow label="Payout" onEdit={() => goTo(2)} rows={[
                   ["Account holder", values.bankAccountName],
                   ["Account number", maskAccount(values.bankAccountNumber)],

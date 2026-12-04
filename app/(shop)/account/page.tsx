@@ -26,7 +26,7 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <section className="relative overflow-hidden rounded-card border border-brand-secondary/20 bg-gradient-to-br from-brand-accent via-brand-surface to-brand-accent">
+      <section className="account-cover relative overflow-hidden rounded-card border border-brand-secondary/20 bg-gradient-to-br from-brand-accent via-brand-surface to-brand-accent">
         <Jaali className="opacity-[0.07]" />
         <div className="relative flex items-center justify-between gap-6 px-6 py-8 sm:px-10">
           <div>
@@ -38,7 +38,7 @@ export default async function AccountPage() {
         </div>
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-card border border-brand-secondary/20 bg-brand-dark p-6 text-brand-on-primary shadow-lift sm:p-8">
+      <section className="account-score mt-6 overflow-hidden rounded-card border border-brand-secondary/20 bg-brand-dark p-6 text-brand-on-primary shadow-lift sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div>
             <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.22em] text-brand-secondary"><Sparkles className="h-4 w-4" /> GiftPing Score</p>
@@ -57,7 +57,7 @@ export default async function AccountPage() {
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {TILES.map(({ href, icon: Icon, title, text }) => (
           <li key={href}>
-            <Link href={href} className="group flex h-full items-start gap-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+            <Link href={href} className="account-entry group flex h-full items-start gap-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" /></span>
               <span>
                 <span className="block font-heading text-lg text-brand-dark">{title}</span>

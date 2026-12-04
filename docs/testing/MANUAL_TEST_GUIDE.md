@@ -1,5 +1,9 @@
 # GiftPing — Manual Testing Guide (Step-by-Step Edition)
 
+> **Demo refresh — December 2026:** The catalogue and order history were replaced. The three original logins below still work. The longer test cases in this older guide may refer to product names, order numbers, delivery settings, or coupons from the previous dataset; treat those references as historical and select an equivalent record in the dashboard. This guide has not yet been fully rewritten or re-tested against the current deployment.
+>
+> The new examples are fictional. Product tax rates and GST documents are for demonstration only. Orders, shipments, refunds and settlements created by the seed are simulated; do not dispatch them, issue a real refund, or transfer money based on them. Confirm the payment, courier, email and SMS integrations are in their test modes before trying actions that contact a provider.
+
 This guide assumes **zero prior knowledge** of the app. Every test is written as: exact steps to follow, then
 exactly what you should see if it's working, then exactly what would tell you it's broken.
 
@@ -21,7 +25,7 @@ about — each one stands alone. Take breaks between sections; this isn't meant 
 
 **Steps:**
 1. Open a normal browser window (Chrome, Safari, or Firefox — not a special "testing" browser).
-2. Type `https://www.giftping.in` into the address bar and press Enter.
+2. Type `https://giftping-beta.vercel.app` into the address bar and press Enter.
 3. Wait for the page to finish loading.
 
 **✅ Correct if:** You see a large photo of a warmly lit mall with the heading "A World of Gifts. A World of
@@ -30,9 +34,7 @@ Emotions." within a few seconds.
 **❌ Something's wrong if:** The page stays blank, shows a browser error page, or takes longer than ~10
 seconds to show anything.
 
-ℹ️ **Note:** You're testing the real, live website — not something running on your own computer. Everything
-you do (orders, reviews, messages) is real data in the real database, so don't be surprised to see your own
-test activity later.
+ℹ️ **Note:** This is the shared demo website and database. Changes made here can be seen by other testers.
 
 ### 0.2 — Your three test logins
 
@@ -46,7 +48,7 @@ password.
 | `test-admin@giftping.test` | `TestPass123!` | Site administrator | Can see and manage everything |
 
 **How to sign in (steps you'll repeat often):**
-1. Click the person icon in the top-right of the header, or go directly to `https://www.giftping.in/sign-in`.
+1. Click the person icon in the top-right of the header, or go directly to `https://giftping-beta.vercel.app/sign-in`.
 2. Click into the **Email** field, type one of the emails above.
 3. Click into the **Password** field, type `TestPass123!`.
 4. Click the **Sign in** button.
@@ -63,25 +65,15 @@ vendor"), it's much easier to use one normal browser window for one role and a *
 for the other, rather than signing out and back in repeatedly. To open one: Chrome/Edge = Ctrl/Cmd+Shift+N,
 Safari = Cmd+Shift+N, Firefox = Ctrl/Cmd+Shift+P.
 
-### 0.3 — Useful test data already set up for you
+### 0.3 — Demo data already set up for you
 
-You don't need to create these — they already exist, ready to use:
+- **Admin:** the product and order dashboards contain examples in several statuses, including pending vendor and product applications, shipments, returns, refunds and corporate enquiries.
+- **Vendor:** sign in with the existing vendor account above to manage Lumière Keepsakes and its demo products.
+- **Customer:** the existing customer account has example orders, reviews, a wishlist, an address and gifting diary contacts.
+- The refreshed catalogue uses the vendor-cost pricing model, including examples of registered and unregistered vendors.
+- Additional vendor accounts use `demo.v2.vendor01@giftping.test` through `demo.v2.vendor11@giftping.test`, except number 03: Lumière uses the existing vendor account. Additional customer accounts use `demo.v2.customer01@giftping.test` through `demo.v2.customer24@giftping.test`. They use the same test password listed above. Vendor application accounts use `demo.v2.application1@giftping.test` through `demo.v2.application3@giftping.test`.
 
-| Item | Value | What it's for |
-|---|---|---|
-| Working coupon | `WELCOME10` | 10% off, capped at ₹250, needs a cart of ₹499 or more |
-| Working coupon | `FLAT200` | Exactly ₹200 off, needs a cart of ₹1,299 or more |
-| Coupon that should fail | `DIWALI25` | Already expired — testing that it's correctly rejected |
-| Coupon that should fail | `NEWYEAR20` | Not started yet — testing that it's correctly rejected |
-| Vendor with a product-level Standard/Express delivery split | Lumière Keepsakes (Jaipur) | See test 16 |
-| Approved returns with no pickup booked yet | Orders `GP-100145`, `GP-100142` | See test 17 |
-| Products filed under a product type, with category-specific features | **Kundan Bridal Necklace Set** (Jewellery → Necklaces, Metal: Kundan) · **Custom Name Necklace** (Necklaces, Gold-plated) · **Gold-plated Jhumka Earrings** (Earrings) · **Velvet Jewellery Box with Pendant Set** (Pendants) · **Dark Chocolate & Almond Hamper** (Flavor: Dark Chocolate) · **Festive Mithai & Dry Fruits Box** (Mithai) · **Belgian Truffle Gift Box (24 pcs)** and **Artisan Macaron Box (12)** (Assorted) · **Olive Tree Planter** (Plants, Placement: Indoor) · **Amber Glow Candle & Diffuser Set** (Scent: Amber & Cedar) | See test 10e |
-| A hidden vendor product that is safe to experiment on | **Overnight QA Test Candle Set** (Lumière Keepsakes, status Hidden) | See the vendor tests in 10e |
-
-ℹ️ **Payments are in test mode** — nothing real is ever charged. When Razorpay's payment screen opens during
-checkout, use the UPI ID `success@razorpay` to simulate a successful payment, or `failure@razorpay` to
-simulate a declined one. If a test card is needed instead, Razorpay's own checkout screen will show you which
-test card numbers are currently valid — don't use a number from an old note, these change.
+Before using coupon codes or completing checkout, verify the current coupon and integration settings in the admin panel. Old coupon descriptions and example order numbers elsewhere in this guide may no longer apply.
 
 ### 0.4 — Things this guide can't make you test by yourself
 
@@ -102,7 +94,7 @@ account menu (top-right) → **Sign Out** first.
 ### 1.1 — Homepage loads correctly
 
 **Steps:**
-1. Go to `https://www.giftping.in`.
+1. Go to `https://giftping-beta.vercel.app`.
 2. Look at the big photo and headline at the top.
 3. Click the **"Explore the Mall"** button.
 4. Click your browser's **Back** button to return to the homepage.
@@ -125,7 +117,7 @@ a visibly broken layout (overlapping text, a huge empty gap, an image that never
 ### 1.2 — Header changes as you scroll
 
 **Steps:**
-1. Go to `https://www.giftping.in` and make sure you're at the very top of the page.
+1. Go to `https://giftping-beta.vercel.app` and make sure you're at the very top of the page.
 2. Look closely at the header bar (the dark green bar at the top with the logo and menu).
 3. Slowly scroll down about halfway through the first screen.
 4. Keep scrolling down further.
@@ -322,7 +314,7 @@ behavior is acceptable, as long as something visibly happens.
 ### 1.12 — 404 page
 
 **Steps:**
-1. Type a nonsense URL into the address bar, e.g. `https://www.giftping.in/this-page-does-not-exist`.
+1. Type a nonsense URL into the address bar, e.g. `https://giftping-beta.vercel.app/this-page-does-not-exist`.
 2. Press Enter.
 
 **✅ Correct if:** You see a friendly, on-brand "page not found" message with a way back to the site (e.g. a
@@ -2020,7 +2012,7 @@ type. That is expected; an empty type shows a friendly message (test 10e.12), no
 ### 10e.1 — "Shop by Type" in the header (desktop)
 
 **Steps:**
-1. Signed out, on a desktop-width window (about 1280 pixels wide or more), go to `https://www.giftping.in`.
+1. Signed out, on a desktop-width window (about 1280 pixels wide or more), go to `https://giftping-beta.vercel.app`.
 2. Look at the main links in the dark header bar.
 3. Hover your mouse over **Shop by Type**.
 4. Click **See every type →** at the bottom of the panel that opens.
@@ -2040,7 +2032,7 @@ stopped working (hover it too — it should still show occasions).
 ### 10e.2 — "Shop by Type" on a phone
 
 **Steps:**
-1. Make your browser window narrow (or use your phone) and go to `https://www.giftping.in`.
+1. Make your browser window narrow (or use your phone) and go to `https://giftping-beta.vercel.app`.
 2. Open the menu (three-line icon, top right).
 3. Tap **Shop by Type**.
 
@@ -2127,9 +2119,9 @@ is missing from the filters.
 ### 10e.7 — A shortcut or wrong address is corrected
 
 **Steps:**
-1. Type `https://www.giftping.in/shop/necklaces` into the address bar and press Enter.
-2. Type `https://www.giftping.in/shop/wall-art-frames?occasion=wedding` and press Enter.
-3. Type `https://www.giftping.in/shop/not-a-real-type` and press Enter.
+1. Type `https://giftping-beta.vercel.app/shop/necklaces` into the address bar and press Enter.
+2. Type `https://giftping-beta.vercel.app/shop/wall-art-frames?occasion=wedding` and press Enter.
+3. Type `https://giftping-beta.vercel.app/shop/not-a-real-type` and press Enter.
 
 **✅ Correct if:**
 - Step 1: the address automatically changes to `/shop/jewellery/necklaces` and the page shows necklaces.
@@ -2604,18 +2596,18 @@ happening.
 1. Trigger an event that should send an email (e.g. place a real order, or get a price-drop alert).
 2. Check the real inbox of the account you used.
 
-**✅ Correct if:** A real email arrives, whether you're testing from localhost or `www.giftping.in` — email
+**✅ Correct if:** A real email arrives, whether you're testing from localhost or `giftping-beta.vercel.app` — email
 sending works the same either way now.
 
 **❌ Something's wrong if:** No email ever arrives for an event that should trigger one.
 
 ### 11.4 — Real web push notification
 
-ℹ️ This only works on the live site (`www.giftping.in`), not localhost — web push requires a real HTTPS
+ℹ️ This only works on the live site (`giftping-beta.vercel.app`), not localhost — web push requires a real HTTPS
 origin.
 
 **Steps:**
-1. On `https://www.giftping.in`, sign in and opt into push notifications if prompted.
+1. On `https://giftping-beta.vercel.app`, sign in and opt into push notifications if prompted.
 2. Trigger a notification-worthy event.
 3. Check for an actual browser/OS-level push notification, outside the browser tab.
 
@@ -3188,7 +3180,7 @@ instead.
 ### 18.3 — Google's real rich-results check (optional)
 
 **Steps:**
-1. Copy a real product page URL (e.g. `https://www.giftping.in/products/luxe-memory-hamper`).
+1. Copy a real product page URL (e.g. `https://giftping-beta.vercel.app/products/luxe-memory-hamper`).
 2. Go to [search.google.com/test/rich-results](https://search.google.com/test/rich-results) (no sign-in
    needed).
 3. Paste the URL and run the test.

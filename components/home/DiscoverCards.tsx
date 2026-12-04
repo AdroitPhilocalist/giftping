@@ -19,9 +19,13 @@ const CARDS: { key: ImageKey; title: string; text: string; cta: string; href: st
 export async function DiscoverCards() {
   const theme = await getActiveTheme();
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section className="gp-valentine-discovery mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <Reveal>
-        <SectionHeading eyebrow="Curated with love" title="Discover Meaningful Gifting" subtitle="Explore handpicked collections, premium boutiques and unforgettable experiences crafted for every relationship and every occasion." />
+        {theme.id === "valentines" ? (
+          <SectionHeading eyebrow="The Valentine’s edit" title={<>Little ways to say <em className="accent-word">I love you.</em></>} />
+        ) : (
+          <SectionHeading eyebrow="Curated with love" title="Discover Meaningful Gifting" subtitle="Explore handpicked collections, premium boutiques and unforgettable experiences crafted for every relationship and every occasion." />
+        )}
       </Reveal>
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {CARDS.map((card, i) => {

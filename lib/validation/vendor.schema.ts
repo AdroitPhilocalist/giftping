@@ -18,10 +18,12 @@ export const vendorApplicationSchema = z.object({
   supportEmail: z.email("Enter a valid email address"),
   supportPhone: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   gstin: z.preprocess(
-    upper,
-    z.string().regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "Enter a valid 15-character GSTIN"),
+    (value) => typeof value === "string" && !value.trim() ? null : upper(value),
+    z.string().regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "Enter a valid 15-character GSTIN").nullish().transform((value) => value ?? null),
   ),
   pan: z.preprocess(upper, z.string().regex(/^[A-Z]{5}\d{4}[A-Z]$/, "Enter a valid PAN (e.g. ABCDE1234F)")),
+  licenceStatus: z.enum(["yes", "no", "unsure"], { error: "Choose an option for product licences." }),
+  licenceDetails: z.string().trim().max(1000, "Keep licence details under 1,000 characters").optional().default(""),
   bankAccountName: z.string().trim().min(2, "Enter the account holder's name").max(120),
   bankAccountNumber: z.string().trim().regex(/^\d{9,18}$/, "Enter a valid account number (9–18 digits)"),
   bankIfsc: z.preprocess(upper, z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC (e.g. HDFC0001234)")),
@@ -30,6 +32,12 @@ export const vendorApplicationSchema = z.object({
   warehouseState: z.string().trim().min(2, "Enter the state").max(80),
   warehousePincode: z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit pincode"),
   acceptTerms: z.literal(true, { error: "You need to accept the vendor terms to apply" }),
+}).refine((value) => value.licenceStatus !== "yes" || Boolean(value.licenceDetails), {
+  path: ["licenceDetails"],
+  message: "Tell us which licences are needed and whether you have them or have applied.",
+  when(payload) {
+    return z.object({ licenceStatus: z.enum(["yes", "no", "unsure"]), licenceDetails: z.string().trim().optional() }).safeParse(payload.value).success;
+  },
 });
 
 export type VendorApplicationInput = z.input<typeof vendorApplicationSchema>;

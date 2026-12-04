@@ -377,9 +377,12 @@
   right: -3%;
   width: clamp(9rem, 16vw, 15rem);
   pointer-events: none;
-  filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.28));
   opacity: 1;
   transition: opacity 650ms var(--gp-ease);
+}
+
+.gp-hero-robin[data-phase="loading"] {
+  visibility: hidden;
 }
 
 /* the final beat: the whole scene fades out, then React unmounts it */
@@ -391,6 +394,8 @@
   display: block;
   width: 100%;
   height: auto;
+  /* Keep the shadow on the small artwork, not on the parent spanning the flight. */
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.22));
 }
 
 /* ------------------------------------------------------------------ perched */
@@ -399,16 +404,14 @@
   width: 100%;
   opacity: 0;
   transform-origin: 60% 80%;
+  transition: opacity 220ms ease-out;
 }
 
-/* Touchdown: a short settle, then the slow idle bob. Only while it is actually
-   perched — never while flying, and it fades with the container when leaving. */
+/* Touchdown: a soft settle while the flying pose fades into the perched pose. */
 .gp-hero-robin[data-phase="perched"] .gp-hero-robin-perched,
 .gp-hero-robin[data-phase="leaving"] .gp-hero-robin-perched {
   opacity: 1;
-  animation:
-    gp-hero-robin-land 520ms var(--gp-ease) both,
-    gp-hero-robin-bob 5.5s ease-in-out 1.2s infinite;
+  animation: gp-hero-robin-land 1500ms ease-out both;
 }
 
 /* ------------------------------------------------------------------ flying */
@@ -416,6 +419,7 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+  transition: opacity 220ms ease-out;
 }
 
 .gp-hero-robin[data-phase="flying"] .gp-hero-robin-flying {
@@ -429,32 +433,51 @@
 }
 
 .gp-hero-robin[data-phase="flying"] .gp-hero-robin-flypath {
-  animation: gp-hero-robin-fly 2600ms var(--gp-ease) both;
+  will-change: transform, opacity;
+  animation:
+    gp-hero-robin-fly 3400ms cubic-bezier(0.32, 0, 0.28, 1) both,
+    gp-hero-robin-appear 3400ms linear both;
 }
 
-/* The whole width of the viewport, in one long, unhurried arc. The bird faces
-   right and travels right, so the artwork is used unmirrored. Horizontal travel
-   is in `vw` so it crosses the screen at any size; the `8%` keyframe fades it in
-   as it clears the left edge rather than popping into view. */
+/* One horizontal interpolation: easing no longer restarts at each waypoint.
+   The independent inner layers add a gentle arc and a restrained wingbeat. */
 @keyframes gp-hero-robin-fly {
-  0% { transform: translate3d(-108vw, 20%, 0) rotate(9deg) scale(0.7); opacity: 0; }
-  9% { opacity: 1; }
-  30% { transform: translate3d(-72vw, -16%, 0) rotate(-2deg) scale(0.84); }
-  55% { transform: translate3d(-38vw, -28%, 0) rotate(-5deg) scale(0.93); }
-  78% { transform: translate3d(-11vw, -5%, 0) rotate(2deg) scale(0.99); }
-  92% { transform: translate3d(-1vw, 4%, 0) rotate(-1deg) scale(1.02); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  from { transform: translate3d(-108vw, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes gp-hero-robin-appear {
+  0% { opacity: 0; }
+  9%, 100% { opacity: 1; }
+}
+
+.gp-hero-robin[data-phase="flying"] .gp-hero-robin-glide {
+  will-change: transform;
+  animation: gp-hero-robin-glide 3400ms ease-in-out both;
+}
+
+.gp-hero-robin[data-phase="flying"] .gp-hero-robin-flutter {
+  transform-origin: 55% 65%;
+  animation: gp-hero-robin-flutter 460ms ease-in-out infinite;
+}
+
+@keyframes gp-hero-robin-glide {
+  0% { transform: translate3d(0, 18%, 0) rotate(6deg) scale(0.76); }
+  45% { transform: translate3d(0, -20%, 0) rotate(-4deg) scale(0.91); }
+  78% { transform: translate3d(0, -9%, 0) rotate(2deg) scale(0.98); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes gp-hero-robin-flutter {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg) scaleY(1); }
+  50% { transform: translate3d(0, -3px, 0) rotate(1deg) scaleY(0.97); }
 }
 
 @keyframes gp-hero-robin-land {
-  0% { transform: translateY(-6px) scale(1.035); }
-  60% { transform: translateY(1px) scale(0.995); }
-  100% { transform: translateY(0) scale(1); }
-}
-
-@keyframes gp-hero-robin-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0% { transform: translate3d(0, -4px, 0) rotate(-2deg) scale(0.98); }
+  30% { transform: translate3d(0, 1px, 0) rotate(1deg) scale(1.01); }
+  65% { transform: translate3d(0, -2px, 0) rotate(-0.5deg) scale(1); }
+  100% { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
 }
 
 @media (max-width: 640px) {
@@ -468,12 +491,7 @@
 /* Belt and braces: the component never mounts under reduced motion, but if a
    preference flips mid-flight the bird should not keep moving. */
 @media (prefers-reduced-motion: reduce) {
-  .gp-hero-robin-perched {
-    animation: none !important;
-  }
-  .gp-hero-robin-flying {
-    display: none;
-  }
+  .gp-hero-robin { display: none; }
 }
 
 /* ------------------------------------------------------------------ the sound control */

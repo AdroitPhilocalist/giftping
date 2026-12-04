@@ -12,10 +12,10 @@ import type { SiteImage } from "@/lib/content/imagery";
  * beat, and then fades away completely. After that it is gone for the rest of the session: later
  * visits show an empty branch rather than a permanent mascot.
  *
- *   flying → perched → leaving → (unmounted)
+ *   loading → flying → perched → leaving → (unmounted)
  *
- * - hydration-safe: the server and first client render both show nothing; the layout effect starts
- *   the flight before paint, so there is no flash of a parked bird
+ * - hydration-safe: the server and first client render both show nothing; the artwork loads invisibly
+ *   before the flight starts, so an image decode cannot interrupt the crossing or landing
  * - once per session: `gp:hero_robin:arrived`
  * - prefers-reduced-motion: it never appears at all (no motion, no transient object)
  * - decorative: alt="" and aria-hidden, so it never adds noise to the page for a screen reader
@@ -23,12 +23,10 @@ import type { SiteImage } from "@/lib/content/imagery";
  */
 
 const ARRIVED_KEY = "gp:hero_robin:arrived";
-/** All three must match the timings in app/robin-welcome.css. */
-const FLIGHT_MS = 2600; // the crossing
 const PERCH_MS = 1500; // how long it rests on the branch
 const OUT_MS = 650; // the final fade
 
-type Phase = "flying" | "perched" | "leaving";
+type Phase = "loading" | "flying" | "perched" | "leaving";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -39,10 +37,12 @@ interface HeroRobinProps {
 
 export function HeroRobin({ perched, flying }: HeroRobinProps) {
   const [phase, setPhase] = useState<Phase | null>(null);
-  const timersRef = useRef<number[]>([]);
+  const readyRef = useRef({ flying: false, perched: false });
+  const perchedSrc = perched?.src;
+  const flyingSrc = flying?.src;
 
   useIsoLayoutEffect(() => {
-    if (!perched || !flying) return;
+    if (!perchedSrc || !flyingSrc) return;
 
     let arrived = false;
     try {
@@ -51,32 +51,42 @@ export function HeroRobin({ perched, flying }: HeroRobinProps) {
       /* private mode — let it fly */
     }
 
-    const reduced =
-      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     // It has already made its journey this session, or motion is unwelcome: show nothing at all.
-    if (arrived || reduced) return;
+    if (arrived || motion?.matches) return;
 
-    // Start off-frame, before the browser paints.
-    setPhase("flying");
+    readyRef.current = { flying: false, perched: false };
+    setPhase("loading");
+    const stopForReducedMotion = (event: MediaQueryListEvent) => {
+      if (event.matches) setPhase(null);
+    };
+    motion?.addEventListener?.("change", stopForReducedMotion);
+    return () => motion?.removeEventListener?.("change", stopForReducedMotion);
+  }, [perchedSrc, flyingSrc]);
 
-    timersRef.current = [
-      window.setTimeout(() => setPhase("perched"), FLIGHT_MS),
-      window.setTimeout(() => setPhase("leaving"), FLIGHT_MS + PERCH_MS),
-      window.setTimeout(() => {
+  useEffect(() => {
+    if (phase !== "perched" && phase !== "leaving") return;
+    const timer = window.setTimeout(() => {
+      if (phase === "perched") {
+        setPhase("leaving");
+      } else {
         setPhase(null);
         try {
           window.sessionStorage.setItem(ARRIVED_KEY, "1");
         } catch {
           /* ignore */
         }
-      }, FLIGHT_MS + PERCH_MS + OUT_MS),
-    ];
+      }
+    }, phase === "perched" ? PERCH_MS : OUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
-    return () => {
-      for (const timer of timersRef.current) window.clearTimeout(timer);
-      timersRef.current = [];
-    };
-  }, [perched, flying]);
+  function imageReady(pose: "flying" | "perched") {
+    readyRef.current[pose] = true;
+    if (readyRef.current.flying && readyRef.current.perched) {
+      setPhase((current) => (current === "loading" ? "flying" : current));
+    }
+  }
 
   if (!perched || !flying || phase === null) return null;
 
@@ -89,20 +99,32 @@ export function HeroRobin({ perched, flying }: HeroRobinProps) {
           width={perched.width}
           height={perched.height}
           sizes="(max-width: 640px) 30vw, 230px"
-          priority
+          loading="eager"
+          onLoad={() => imageReady("perched")}
+          onError={() => setPhase(null)}
         />
       </div>
 
       <div className="gp-hero-robin-flying">
-        <div className="gp-hero-robin-flypath">
-          <Image
-            src={flying.src}
-            alt=""
-            width={flying.width}
-            height={flying.height}
-            sizes="(max-width: 640px) 30vw, 230px"
-            priority
-          />
+        <div className="gp-hero-robin-flypath" onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget && event.animationName === "gp-hero-robin-fly") {
+            setPhase((current) => (current === "flying" ? "perched" : current));
+          }
+        }}>
+          <div className="gp-hero-robin-glide">
+            <div className="gp-hero-robin-flutter">
+              <Image
+                src={flying.src}
+                alt=""
+                width={flying.width}
+                height={flying.height}
+                sizes="(max-width: 640px) 30vw, 230px"
+                loading="eager"
+                onLoad={() => imageReady("flying")}
+                onError={() => setPhase(null)}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

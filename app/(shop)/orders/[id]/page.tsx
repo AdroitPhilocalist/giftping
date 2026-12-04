@@ -77,7 +77,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </OrderHero>
 
       {progress.completed !== null ? (
-        <div className="mx-auto -mt-5 max-w-3xl rounded-card border border-brand-dark/[0.06] bg-brand-surface px-4 py-5 shadow-lift sm:px-8">
+        <div className="parcel-paper mx-auto -mt-5 max-w-3xl rounded-card border border-brand-dark/[0.06] bg-brand-surface px-4 py-5 shadow-lift sm:px-8">
           <OrderStepper completed={progress.completed} />
         </div>
       ) : null}
@@ -230,7 +230,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
+          <section className="parcel-paper rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
             <h2 className="font-heading text-base text-brand-dark">Deliver to</h2>
             <p className="mt-2 font-medium text-brand-dark">{address.recipient_name}</p>
             <p className="text-brand-dark/70">{[address.address_line1, address.address_line2, address.landmark].filter(Boolean).join(", ")}</p>
@@ -241,7 +241,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {order.gift_message ? <p className="mt-3 text-xs italic text-brand-muted">Gift message: “{order.gift_message}”</p> : null}
           </section>
 
-          <section className="rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
+          <section className="order-receipt rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
             <h2 className="font-heading text-base text-brand-dark">Summary</h2>
             <dl className="mt-3 space-y-2">
               <SummaryRow label="Subtotal" value={formatCurrency(Number(order.subtotal))} />

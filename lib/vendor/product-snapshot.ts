@@ -31,6 +31,7 @@ interface SnapshotVariantRow {
   price_adjustment: number;
   stock_quantity: number;
   is_active: boolean;
+  vendor_price: Relation<{ adjustment: number }>;
 }
 
 interface SnapshotAttributeValueRow {
@@ -48,6 +49,7 @@ interface SnapshotRow {
   description: string | null;
   base_price: number;
   sale_price: number | null;
+  vendor_price: Relation<{ unit_amount: number; vendor_gst_rate: number | null }>;
   sku: string | null;
   stock_quantity: number;
   weight_grams: number | null;
@@ -73,6 +75,7 @@ const PRODUCT_SNAPSHOT_SELECT = `
   description,
   base_price,
   sale_price,
+  vendor_price:product_vendor_prices ( unit_amount, vendor_gst_rate ),
   sku,
   stock_quantity,
   weight_grams,
@@ -85,7 +88,7 @@ const PRODUCT_SNAPSHOT_SELECT = `
   category:categories ( name ),
   product_type:product_types ( name ),
   images:product_images ( id, url, thumb_url, alt_text, is_primary, sort_order ),
-  variants:product_variants ( id, name, value, price_adjustment, stock_quantity, is_active ),
+  variants:product_variants ( id, name, value, price_adjustment, stock_quantity, is_active, vendor_price:variant_vendor_prices ( adjustment ) ),
   attributeValues:product_attribute_values ( attribute_id, value, attribute:product_attributes ( key, label ) )
 `;
 
@@ -126,6 +129,7 @@ function toSnapshot(row: SnapshotRow): ProductSnapshot {
       name: variant.name,
       value: variant.value,
       priceAdjustment: Number(variant.price_adjustment),
+      vendorPriceAdjustment: one(variant.vendor_price) ? Number(one(variant.vendor_price)!.adjustment) : null,
       stockQuantity: variant.stock_quantity,
     }))
     .sort((a, b) => a.name.localeCompare(b.name) || a.value.localeCompare(b.value) || a.id.localeCompare(b.id));
@@ -141,6 +145,8 @@ function toSnapshot(row: SnapshotRow): ProductSnapshot {
     description: row.description ?? "",
     basePrice: Number(row.base_price),
     salePrice: row.sale_price === null ? null : Number(row.sale_price),
+    vendorPrice: one(row.vendor_price) ? Number(one(row.vendor_price)!.unit_amount) : null,
+    vendorGstRate: one(row.vendor_price)?.vendor_gst_rate != null ? Number(one(row.vendor_price)!.vendor_gst_rate) : null,
     sku: row.sku ?? "",
     stockQuantity: row.stock_quantity,
     weightGrams: row.weight_grams,

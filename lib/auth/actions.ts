@@ -56,6 +56,7 @@ export async function signUpAction(_prev: ActionResult, formData: FormData): Pro
   const parsed = signUpSchema.safeParse({
     fullName: formData.get("fullName"),
     email: formData.get("email"),
+    phone: formData.get("phone"),
     password: formData.get("password"),
   });
 
@@ -74,7 +75,7 @@ export async function signUpAction(_prev: ActionResult, formData: FormData): Pro
     options: {
       // The tick is held as a PENDING choice and only recorded as consent once the email address is confirmed (auth/callback), so
       // typing someone else's address and ticking the box can't subscribe them. The notice version they were shown travels with it.
-      data: { full_name: parsed.data.fullName, ...(wantsMarketing ? { marketing_opt_in_pending: true, marketing_notice_version: MARKETING_NOTICE_VERSION } : {}) },
+      data: { full_name: parsed.data.fullName, signup_phone: parsed.data.phone, ...(wantsMarketing ? { marketing_opt_in_pending: true, marketing_notice_version: MARKETING_NOTICE_VERSION } : {}) },
       emailRedirectTo: `${appUrl}/auth/callback`,
     },
   });

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils/cn";
  */
 export function WorldHero({ slug, image, lead, tail, description, name, siblings }: { slug: string; image: SiteImage | null; lead: string; tail: string; description: string | null; name: string; siblings: { slug: string; name: string }[] }) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-accent/70">
+    <section className="shop-scene relative isolate overflow-hidden bg-brand-accent/70">
       {image ? (
         <ViewTransition name={`world-${slug}`} share="gp-door" default="none">
           <div className="absolute inset-y-0 right-0 hidden w-[62%] [mask-image:linear-gradient(to_right,transparent_0%,black_45%)] md:block" aria-hidden="true">

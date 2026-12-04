@@ -107,7 +107,7 @@ export default function VendorTermsPage() {
         {
           heading: "Taxes and paperwork",
           body: [
-            "We ask for your GSTIN and PAN when you apply, and we may need to see them again if they change. You are responsible for your own tax registrations, filings and invoices; we handle the tax on the sale itself.",
+            "We ask for your PAN and, if you have one, your GSTIN when you apply. You are responsible for maintaining any registrations and product licences that apply to your business and products. Our team may ask for further details during review.",
           ],
         },
         {

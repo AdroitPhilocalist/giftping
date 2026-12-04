@@ -16,9 +16,11 @@ export default async function CategoriesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Occasions &amp; places</p>
-      <h1 className="mt-2 font-heading text-4xl text-brand-dark sm:text-5xl">Every occasion has <span className="accent-word">a place</span> here.</h1>
-      <p className="mt-3 max-w-xl text-brand-muted">Explore GiftPing Mall, one world at a time.</p>
+      <header className="shop-letterhead">
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Occasions &amp; places</p>
+        <h1 className="mt-2 font-heading text-4xl text-brand-dark sm:text-5xl">Every occasion has <span className="accent-word">a place</span> here.</h1>
+        <p className="mt-3 max-w-xl text-brand-muted">Explore GiftPing Mall, one world at a time.</p>
+      </header>
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {occasions.map((category) => (
           // the same world-<slug> artwork /mall's "Handpicked Experiences" cards already show — see zoneArt() there

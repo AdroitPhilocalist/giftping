@@ -21,6 +21,7 @@ export async function storeProductImage(
   vendorId: string,
   productId: string,
   image: ProcessedImage,
+  original?: Buffer,
 ): Promise<StoredImage> {
   const storage = createAdminClient().storage.from(PRODUCT_IMAGE_BUCKET);
   const stem = `${vendorId}/${productId}/${randomUUID()}`;
@@ -29,6 +30,8 @@ export async function storeProductImage(
     { path: `${stem}-medium.webp`, body: image.medium },
     { path: `${stem}-thumb.webp`, body: image.thumb },
   ];
+
+  if (original) uploads.push({ path: `${stem}-original.webp`, body: original });
 
   for (const upload of uploads) {
     const { error } = await storage.upload(upload.path, upload.body, {
@@ -56,7 +59,7 @@ export async function removeProductImageFiles(storagePath: string) {
   const stem = storagePath.replace(/-full\.webp$/, "");
   await createAdminClient()
     .storage.from(PRODUCT_IMAGE_BUCKET)
-    .remove([`${stem}-full.webp`, `${stem}-medium.webp`, `${stem}-thumb.webp`]);
+    .remove([`${stem}-full.webp`, `${stem}-medium.webp`, `${stem}-thumb.webp`, `${stem}-original.webp`]);
 }
 
 export const BANNER_BUCKET = "site-banners";

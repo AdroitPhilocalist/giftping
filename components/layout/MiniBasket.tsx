@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BasketIcon } from "@/components/art/BasketIcon";
-import { ADD_TO_CART_FLY_EVENT, type AddToCartFlyDetail } from "@/components/motion/CartFlyLayer";
+import { ADD_TO_CART_FLY_EVENT, CART_FLIGHT_MS, type AddToCartFlyDetail } from "@/components/motion/CartFlyLayer";
 import { DeliveryRibbon } from "@/components/shop/DeliveryRibbon";
 import { LiveBasket } from "@/components/shop/LiveBasket";
 import { ProductImage } from "@/components/shop/ProductImage";
@@ -107,13 +107,13 @@ export function MiniBasket({ cartCount, iconClass, badgeClass }: { cartCount: nu
     closeTimer.current = setTimeout(() => setOpen(false), 280);
   }, []);
 
-  // After a product is added the gift flies to the icon (~0.7s); then the basket opens and shows it landing.
+  // Open after the flight arrives, or immediately when motion is reduced.
   useEffect(() => {
     function onAdded(e: Event) {
       if (!canShowMiniBasket()) return;
       const item = (e as CustomEvent<AddToCartFlyDetail>).detail?.added;
       clearTimers();
-      autoTimer.current = setTimeout(() => show(true, item), 650);
+      autoTimer.current = setTimeout(() => show(true, item), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CART_FLIGHT_MS);
     }
     window.addEventListener(ADD_TO_CART_FLY_EVENT, onAdded);
     return () => window.removeEventListener(ADD_TO_CART_FLY_EVENT, onAdded);

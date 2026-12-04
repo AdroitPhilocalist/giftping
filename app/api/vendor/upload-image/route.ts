@@ -4,6 +4,8 @@ import { checkRateLimit, getClientIp, uploadRateLimit } from "@/lib/auth/rate-li
 import { createClient } from "@/lib/db/server";
 import { getMyVendor } from "@/lib/db/vendor-portal";
 import { ImageValidationError, MAX_UPLOAD_BYTES, processProductImage } from "@/lib/storage/resize";
+import { PRODUCT_BACKGROUNDS } from "@/lib/product-images/backgrounds";
+import { applyProductBackground } from "@/lib/storage/product-backgrounds";
 import { removeProductImageFiles, storeProductImage } from "@/lib/storage/upload";
 import { captureProductSnapshot, recordProductChange } from "@/lib/vendor/product-snapshot";
 import { sendBackToReviewIfLive, syncProductThumbnail } from "@/lib/vendor/product-helpers";
@@ -34,6 +36,9 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const productId = form.get("productId");
     const file = form.get("file");
+    const backgroundId = form.get("background");
+    const background = backgroundId ? PRODUCT_BACKGROUNDS.find((item) => item.id === backgroundId) : undefined;
+    if (backgroundId && !background) return NextResponse.json({ error: "Invalid background." }, { status: 400 });
     if (typeof productId !== "string" || !(file instanceof File)) {
       return NextResponse.json({ error: "Missing product or file." }, { status: 400 });
     }
@@ -57,8 +62,9 @@ export async function POST(request: Request) {
     }
 
     const before = await captureProductSnapshot(supabase, product.id, vendor.id);
-    const processed = await processProductImage(Buffer.from(await file.arrayBuffer()));
-    const stored = await storeProductImage(vendor.id, product.id, processed);
+    const original = await processProductImage(Buffer.from(await file.arrayBuffer()));
+    const processed = background ? await applyProductBackground(original, background) : original;
+    const stored = await storeProductImage(vendor.id, product.id, processed, background ? original.full : undefined);
 
     const isFirst = (count ?? 0) === 0;
     const { data: row, error } = await supabase

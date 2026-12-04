@@ -10,7 +10,7 @@ export default async function GiftPingScorePage() {
   const score = await getGiftPingScore(user.id);
   return <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
     <Link href="/account" className="inline-flex items-center gap-1 text-sm text-brand-primary hover:underline"><ArrowLeft className="h-4 w-4" /> Back to account</Link>
-    <section className="mt-5 rounded-card bg-brand-dark px-6 py-8 text-brand-on-primary shadow-lift sm:px-9">
+    <section className="account-score mt-5 rounded-card bg-brand-dark px-6 py-8 text-brand-on-primary shadow-lift sm:px-9">
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-brand-secondary"><Sparkles className="h-4 w-4" /> GiftPing Score</p>
       <h1 className="mt-3 font-heading text-4xl">Thoughtful gifting, made visible.</h1>
       <p className="mt-3 max-w-xl text-sm leading-6 text-brand-on-primary/75">Your current score is <strong className="text-brand-secondary">{score.score}/100</strong>. It reflects real preparation and follow-through, not how often you open the app.</p>

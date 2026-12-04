@@ -34,7 +34,7 @@ export function VendorHero({
   features: VendorFeature[];
 }) {
   return (
-    <section className="relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem] lg:-mt-[6.5rem] lg:pt-[6.5rem]">
+    <section className="shop-scene relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem] lg:-mt-[6.5rem] lg:pt-[6.5rem]">
       <HeroHeaderFlag />
       <ViewTransition name={`shop-${slug}`} share="gp-door" default="none">
       <div className="absolute inset-0" aria-hidden="true">

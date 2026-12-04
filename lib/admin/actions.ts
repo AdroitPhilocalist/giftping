@@ -123,10 +123,10 @@ export async function rejectVendorAction(vendorId: string, reason: string): Prom
   return { success: true };
 }
 
-export async function approveProductAction(productId: string, prices?: { mrp: number; selling: number; expectedCost: number; variants: { id: string; adjustment: number; vendor_adjustment: number }[] }): Promise<AdminActionResult> {
+export async function approveProductAction(productId: string, prices?: { mrp: number; selling: number; expectedCost: number; customerGstRate: number; variants: { id: string; adjustment: number; vendor_adjustment: number }[] }): Promise<AdminActionResult> {
   const admin = await requireRole("admin");
   const validMoney = (n: number) => Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 1e-7;
-  if (!prices || !validMoney(prices.mrp) || !validMoney(prices.selling) || prices.mrp <= 0 || prices.selling <= 0 || prices.selling > prices.mrp || prices.variants.some((v) => !validMoney(v.adjustment))) return { error: "Enter valid prices with at most two decimal places; selling price must not exceed MRP." };
+  if (!prices || !validMoney(prices.customerGstRate) || prices.customerGstRate < 0 || prices.customerGstRate > 28 || !validMoney(prices.mrp) || !validMoney(prices.selling) || prices.mrp <= 0 || prices.selling <= 0 || prices.selling > prices.mrp || prices.variants.some((v) => !validMoney(v.adjustment))) return { error: "Enter valid prices with at most two decimal places; selling price must not exceed MRP." };
   const supabase = await createClient();
 
   const { data: product } = await supabase
@@ -136,7 +136,7 @@ export async function approveProductAction(productId: string, prices?: { mrp: nu
     .maybeSingle();
   if (!product) return { error: "Product not found." };
 
-  const { error } = await supabase.rpc("approve_fixed_price_product", { p_product_id: productId, p_mrp: prices.mrp, p_selling: prices.selling, p_expected_cost: prices.expectedCost, p_variants: prices.variants });
+  const { error } = await supabase.rpc("approve_fixed_price_product", { p_product_id: productId, p_mrp: prices.mrp, p_selling: prices.selling, p_expected_cost: prices.expectedCost, p_customer_gst_rate: prices.customerGstRate, p_variants: prices.variants });
   if (error) return { error: error.message.includes("VENDOR_PRICE") || error.message.includes("VARIANT_PRICE") ? "Vendor prices are missing or changed. Refresh and review them before approving." : "Couldn't approve the product. Check the prices and try again." };
 
   await audit(admin.id, product.status === "active" ? "product.retail_price_changed" : "product.approved", "product", productId, { status: product.status }, { status: "active", ...prices });

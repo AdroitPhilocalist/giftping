@@ -40,9 +40,9 @@ export type Database = {
   public: {
     Tables: {
       product_vendor_prices: {
-        Row: { product_id: string; unit_amount: number; updated_at: string }
-        Insert: { product_id: string; unit_amount: number; updated_at?: string }
-        Update: { product_id?: string; unit_amount?: number; updated_at?: string }
+        Row: { product_id: string; unit_amount: number; vendor_gst_rate: number | null; updated_at: string }
+        Insert: { product_id: string; unit_amount: number; vendor_gst_rate?: number | null; updated_at?: string }
+        Update: { product_id?: string; unit_amount?: number; vendor_gst_rate?: number | null; updated_at?: string }
         Relationships: [{ foreignKeyName: "product_vendor_prices_product_id_fkey"; columns: ["product_id"]; isOneToOne: true; referencedRelation: "products"; referencedColumns: ["id"] }]
       }
       variant_vendor_prices: {
@@ -511,6 +511,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      product_moderation_requests: {
+        Row: { id: string; product_id: string; requested_by: string; reason: string; action: string; created_at: string; resolved_at: string | null }
+        Insert: { id?: string; product_id: string; requested_by: string; reason: string; action: string; created_at?: string; resolved_at?: string | null }
+        Update: { id?: string; product_id?: string; requested_by?: string; reason?: string; action?: string; created_at?: string; resolved_at?: string | null }
+        Relationships: [{ foreignKeyName: "product_moderation_requests_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
       }
       corporate_enquiries: {
         Row: {
@@ -2760,6 +2766,9 @@ export type Database = {
           commission_rate: number | null
           created_at: string
           gstin: string | null
+          gst_certificate_path: string | null
+          licence_status: string | null
+          licence_details: string | null
           legal_name: string | null
           pan: string | null
           razorpay_contact_id: string | null
@@ -2778,6 +2787,9 @@ export type Database = {
           commission_rate?: number | null
           created_at?: string
           gstin?: string | null
+          gst_certificate_path?: string | null
+          licence_status?: string | null
+          licence_details?: string | null
           legal_name?: string | null
           pan?: string | null
           razorpay_contact_id?: string | null
@@ -2796,6 +2808,9 @@ export type Database = {
           commission_rate?: number | null
           created_at?: string
           gstin?: string | null
+          gst_certificate_path?: string | null
+          licence_status?: string | null
+          licence_details?: string | null
           legal_name?: string | null
           pan?: string | null
           razorpay_contact_id?: string | null
@@ -3068,7 +3083,8 @@ export type Database = {
     }
     Functions: {
       anonymize_user: { Args: { p_user_id: string }; Returns: Json }
-      approve_fixed_price_product: { Args: { p_product_id: string; p_mrp: number; p_selling: number; p_expected_cost: number; p_variants: Json }; Returns: undefined }
+      moderate_live_product: { Args: { p_product_id: string; p_reason: string; p_hide: boolean }; Returns: undefined }
+      approve_fixed_price_product: { Args: { p_product_id: string; p_mrp: number; p_selling: number; p_expected_cost: number; p_customer_gst_rate: number; p_variants: Json }; Returns: undefined }
       apply_shipment_update: {
         Args: {
           p_awb: string

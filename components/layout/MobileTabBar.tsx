@@ -19,7 +19,7 @@ const TABS = [
 export function MobileTabBar({ cartCount, wishlistCount }: { cartCount: number; wishlistCount: number }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-dark/[0.08] bg-brand-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden">
+    <nav aria-label="Quick links" className="shop-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-brand-dark/[0.08] bg-brand-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden">
       <div className="mx-auto flex items-center gap-2 px-3 py-1 text-xs font-bold uppercase tracking-[0.3em] text-brand-muted">
         <Logo className="h-6 w-6 shrink-0" tone="dark" compact />
         <span className="font-heading text-sm">GiftPing Mall</span>

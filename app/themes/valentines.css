@@ -1,0 +1,319 @@
+/* Valentine's Day: a love-letter palette of warm ivory, blush and deep burgundy.
+   Shared semantic tokens keep existing pages and controls in the same visual system.
+   Decorative components and motion are added separately in later sprints. */
+:root[data-theme="valentines"] {
+  --gp-canvas: #fff7f5;
+  --gp-surface: #fffdfb;
+  --gp-peach: #f8e1e1;
+  --gp-glow: rgb(183 74 93 / 0.16);
+
+  --gp-ink: #321b24;
+  --gp-primary: #661d36;
+  --gp-primary-dark: #3d1022;
+  --gp-on-primary: #fff7f5;
+  --gp-copper: #a32e4e;
+  --gp-copper-dark: #81213c;
+  --gp-on-copper: #fffaf8;
+
+  --gp-radius-card: 1.5rem;
+  --gp-radius-button: 0.875rem;
+  --gp-shadow-card: 0 8px 30px rgb(76 25 43 / 0.08);
+  --gp-shadow-lift: 0 16px 44px rgb(76 25 43 / 0.15);
+  --gp-hero-scrim: rgb(48 12 27 / 0.78);
+  --gp-hero-gold-light: #fff0df;
+  --gp-hero-gold: #ffd5bf;
+  --gp-hero-gold-deep: #f5b6aa;
+}
+
+.valentine-hero {
+  margin-top: -5.5rem;
+  padding: calc(5.5rem + 1.75rem) clamp(1rem, 4vw, 4rem) 6rem;
+  background: radial-gradient(ellipse at 80% 45%, var(--gp-copper), transparent 56%),
+    repeating-linear-gradient(125deg, transparent 0 3px, rgb(255 255 255 / .018) 3px 4px),
+    var(--gp-primary-dark);
+  color: var(--gp-on-primary);
+}
+.valentine-letterpress {
+  max-width: 80rem;
+  margin: auto;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.1fr 1fr;
+  border: 1px solid color-mix(in srgb, var(--gp-hero-gold) 50%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--gp-hero-gold) 25%, transparent);
+  outline-offset: -6px;
+}
+.valentine-message h1 { font-size: clamp(3.3rem, 6.7vw, 6.25rem); line-height: .97; }
+.valentine-message em { color: var(--gp-hero-gold); }
+.valentine-letter { width: 100%; max-width: 34rem; justify-self: center; filter: drop-shadow(0 1rem 1rem rgb(32 5 15 / .35)); }
+.valentine-postmark, .valentine-postmark-month { color: var(--gp-primary); font-family: var(--gp-font-display); font-size: 16px; }
+.valentine-postmark-month { font-family: var(--gp-font-body); font-size: 8px; letter-spacing: 1px; }
+@media (min-width: 1024px) {
+  .valentine-hero { margin-top: -6.5rem; padding-top: calc(6.5rem + 2rem); padding-bottom: 7rem; }
+}
+@media (max-width: 700px) {
+  .valentine-letterpress { grid-template-columns: 1fr; }
+  .valentine-letter { width: min(76%, 17rem); justify-self: end; margin: .25rem 0 -.65rem; }
+}
+:root[data-theme="valentines"] .gp-valentine-discovery .gp-gallery {
+  border-radius: .3rem;
+  border-color: color-mix(in srgb, var(--gp-copper) 25%, transparent);
+  border-bottom: 3px double var(--gp-copper);
+}
+:root[data-theme="valentines"] .gp-valentine-discovery .gp-gallery-mat { padding: .55rem; }
+
+/* The same heart postmark ties the shop directories, search and saved gifts to the homepage envelope. */
+:root[data-theme="valentines"] {
+  --val-rule: color-mix(in srgb, var(--gp-copper) 34%, var(--gp-surface));
+  --val-postmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 88' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='94' cy='44' r='37'/%3E%3Ccircle cx='94' cy='44' r='31' stroke-dasharray='2 3'/%3E%3Cpath d='M94 60C65 41 82 24 94 37c13-13 29 4 0 23ZM2 35q12-8 25-1t26 0 21-2M2 44q12-8 25-1t26 0 21-2M2 53q12-8 25-1t26 0 21-2'/%3E%3C/svg%3E");
+  --gp-gold-edge: linear-gradient(118deg, var(--gp-copper), var(--gp-hero-gold-light) 24%, var(--gp-copper-dark) 52%, var(--gp-hero-gold) 76%, var(--gp-copper));
+  --gp-opaque-bar: linear-gradient(115deg, var(--gp-primary-dark), var(--gp-primary) 48%, var(--gp-primary-dark));
+
+  .gp-nav-divider { font-size: 0; }
+  .gp-nav-divider::after {
+    content: "";
+    display: block;
+    width: 3px;
+    height: 3px;
+    background: var(--gp-hero-gold);
+    transform: rotate(45deg);
+  }
+  .gp-mega-panel, .shop-tab-bar { border-top: 3px double var(--val-rule); }
+  .shop-footer {
+    border-top: 5px double var(--gp-hero-gold-deep);
+    background: radial-gradient(ellipse at 12% 0%, var(--gp-primary), transparent 65%), var(--gp-primary-dark);
+  }
+
+  .shop-letterhead {
+    position: relative;
+    padding: clamp(1.25rem, 3vw, 2.75rem);
+    background: linear-gradient(110deg, var(--gp-surface) 30%, var(--gp-peach));
+    border: 1px solid var(--val-rule);
+    box-shadow: inset 0 0 0 5px var(--gp-surface), inset 0 0 0 6px var(--val-rule), var(--gp-shadow-card);
+  }
+  .shop-search-heading h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    clip: auto;
+    white-space: normal;
+    margin: 0 0 .8rem;
+    font: 2rem/1.1 var(--gp-font-display);
+    color: var(--gp-primary-dark);
+  }
+  .shop-search-heading form { margin-inline: 0; }
+  .shop-search-heading { z-index: 1; }
+  @media (min-width: 640px) {
+    .shop-letterhead { padding-right: clamp(9rem, 18vw, 16rem); }
+    .shop-letterhead::after {
+      content: "";
+      position: absolute;
+      right: 4%;
+      top: 50%;
+      width: clamp(5rem, 11vw, 9rem);
+      aspect-ratio: 140 / 88;
+      transform: translateY(-50%) rotate(-10deg);
+      background: var(--gp-copper);
+      mask: var(--val-postmark) center / contain no-repeat;
+      opacity: .65;
+      pointer-events: none;
+    }
+  }
+  .shop-saved-empty {
+    padding: clamp(1.5rem, 6vw, 4rem);
+    background: var(--gp-surface);
+    border: 1px dashed var(--val-rule);
+    border-radius: .5rem;
+  }
+  .shop-scene { border-bottom: 4px double var(--val-rule); }
+  .gp-world-frame, .shopfront {
+    border-radius: .55rem;
+    border-color: var(--val-rule);
+    border-bottom: 4px double var(--val-rule);
+  }
+  .gp-world-frame.text-brand-on-primary > p { color: var(--gp-on-primary); }
+  .shopfront .awning { --awn-a: var(--gp-primary); --awn-b: var(--gp-peach); }
+  .shopfront .open-sign { background: var(--gp-primary-dark); color: var(--gp-on-primary); }
+
+  /* Each product becomes a folded note with a wax heart in its top margin. */
+  .gift-slot { padding-top: .45rem; }
+  .gift-slot::before, .gift-tag-loop { display: none; }
+  .gift-tag:hover { animation: none; }
+  .gift-tag-body {
+    border: 1px solid var(--val-rule);
+    border-radius: .4rem;
+    padding-top: 1.85rem;
+    background: linear-gradient(155deg, var(--gp-peach), var(--gp-surface) 46%);
+  }
+  .gift-tag-hole {
+    top: .25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -.625rem;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--gp-copper-dark);
+    background: radial-gradient(at 30% 25%, var(--gp-copper), var(--gp-primary-dark));
+    box-shadow: 0 1px 2px var(--val-rule);
+  }
+  .gift-tag-hole::after {
+    content: "";
+    width: 55%;
+    aspect-ratio: 1;
+    background: var(--gp-peach);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-6 8 4-3 10 5c6-8 16 3 0 13Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .gift-tag-photo { border-radius: .22rem; }
+  .gift-price { rotate: 0deg; border: 3px double var(--val-rule); }
+  .shop-photo-mount {
+    min-width: 0;
+    border: 1px solid var(--val-rule);
+    border-radius: .65rem;
+    padding: clamp(.45rem, 1.1vw, .95rem);
+    background: var(--gp-surface);
+    box-shadow: var(--gp-shadow-card);
+  }
+  .shop-order-rule { border-top: 3px double var(--val-rule); }
+}
+
+/* Stationery along the purchase flow. All texture stays in the margins of forms and receipts. */
+:root[data-theme="valentines"] {
+  .purchase-heading, .account-page-heading {
+    border-bottom: 3px double var(--val-rule);
+    padding-bottom: 1rem;
+  }
+  .parcel-paper, .order-receipt, .gift-note-paper {
+    border-radius: .65rem;
+    border: 1px solid var(--val-rule);
+    background: var(--gp-surface);
+    box-shadow: var(--gp-shadow-card);
+  }
+  .parcel-paper {
+    border-top: 4px solid transparent;
+    background: linear-gradient(var(--gp-surface), var(--gp-surface)) padding-box,
+      repeating-linear-gradient(125deg, var(--gp-primary) 0 8px, var(--gp-peach) 8px 17px, var(--gp-copper) 17px 22px, var(--gp-surface) 22px 30px) border-box;
+  }
+  .order-receipt {
+    border-top: 4px double var(--gp-copper);
+    border-bottom: 2px dashed var(--val-rule);
+    font-variant-numeric: tabular-nums;
+  }
+  .order-receipt > h2 {
+    padding-bottom: .65rem;
+    border-bottom: 1px dashed var(--val-rule);
+  }
+  .gift-note-paper {
+    background: linear-gradient(145deg, var(--gp-peach), var(--gp-canvas) 65%);
+    box-shadow: inset 4px 0 var(--val-rule);
+  }
+  .gift-note-paper textarea { background-color: var(--gp-surface); }
+
+  .account-cover {
+    border: 4px double var(--val-rule);
+    border-radius: .65rem;
+    background: linear-gradient(110deg, var(--gp-surface), var(--gp-peach));
+  }
+  .account-cover p, .account-cover h1 { overflow-wrap: anywhere; }
+  .account-entry {
+    border-radius: .5rem;
+    border-inline-start: 3px solid var(--val-rule);
+  }
+  .account-score { background: linear-gradient(115deg, var(--gp-primary-dark), var(--gp-primary)); }
+  .account-score .text-brand-secondary { color: var(--gp-hero-gold); }
+
+  /* Diary dialogs also use dy-scope when portalled outside the desk. */
+  .dy-desk, .dy-scope {
+    --dy-paper: #f7e8e3;
+    --dy-paper-hi: #fff8f1;
+    --dy-paper-lo: #edcfc5;
+    --dy-paper-edge: #cb9e95;
+    --dy-line: rgb(132 60 77 / .24);
+    --dy-leather: var(--gp-primary-dark);
+    --dy-leather-hi: var(--gp-primary);
+    --dy-foil: var(--gp-hero-gold);
+    --dy-foil-lo: var(--gp-hero-gold-deep);
+    --dy-ribbon: var(--gp-primary);
+    --dy-ribbon-hi: var(--gp-copper);
+    --dy-seal: var(--gp-copper);
+    --dy-seal-hi: #dd8795;
+    --dy-seal-lo: var(--gp-primary-dark);
+  }
+  .dy-desk {
+    background: radial-gradient(ellipse at 20% 0%, rgb(235 162 160 / .25), transparent 60%),
+      var(--dy-wood-grain), linear-gradient(155deg, #713e49, #3e1c2a 66%, #30161e);
+  }
+  .dy-book::after, .dy-cover::after { border-color: color-mix(in srgb, var(--dy-foil) 55%, transparent); }
+  .dy-ribbon {
+    box-shadow: inset 3px 0 var(--dy-ribbon), inset 4px 0 var(--dy-foil), inset -3px 0 var(--dy-ribbon), inset -4px 0 var(--dy-foil);
+  }
+}
+
+@media (max-width: 420px) {
+  :root[data-theme="valentines"] {
+    .purchase-heading ol, .purchase-heading ol li, .purchase-heading ol li > span { gap: .25rem; }
+    .purchase-heading ol li > span[aria-hidden] { width: .75rem; }
+    .cart-columns { grid-template-columns: minmax(0, 1fr); }
+    .cart-line { gap: .65rem; }
+    .cart-line > :first-child { width: 4rem; height: 4rem; }
+    .cart-line-actions { flex-wrap: wrap; gap: .25rem; }
+  }
+}
+
+/* The still compositions are the default. All three effects finish within five seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="valentines"][data-valentine-motion~="letterArrival"] .valentine-letter {
+    animation: valentine-letter-arrive 850ms var(--gp-ease) both;
+    transform-origin: 50% 70%;
+  }
+
+  :root[data-theme="valentines"][data-valentine-motion~="petals"] {
+    .valentine-letterpress { position: relative; }
+    :is(.valentine-letterpress, .shop-scene)::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      top: 14%;
+      right: 1%;
+      width: clamp(1.2rem, 3vw, 2.8rem);
+      aspect-ratio: 44 / 94;
+      background: linear-gradient(160deg, var(--gp-hero-gold), var(--gp-copper));
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 94'%3E%3Cpath d='M4 2Q23 4 16 18Q5 24 4 2ZM39 33Q43 48 32 52Q24 45 39 33ZM3 68Q19 66 17 81Q10 93 3 68Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      opacity: 0;
+      animation: valentine-petals 3.8s ease-in-out 180ms;
+    }
+  }
+
+  :root[data-theme="valentines"][data-valentine-motion~="sealGlint"] {
+    .gift-tag-hole { overflow: hidden; }
+    .gift-tag-hole::before {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: linear-gradient(105deg, transparent 38%, var(--gp-hero-gold) 50%, transparent 62%);
+      opacity: 0;
+    }
+    .gift-tag:focus-within .gift-tag-hole::before { animation: valentine-seal-glint 600ms ease-out; }
+    @media (hover: hover) {
+      .gift-tag:hover .gift-tag-hole::before { animation: valentine-seal-glint 600ms ease-out; }
+    }
+  }
+}
+
+@keyframes valentine-letter-arrive {
+  from { opacity: .15; transform: translateY(1rem) rotate(-4deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes valentine-petals {
+  0% { opacity: 0; transform: translateY(-25%) rotate(-14deg); }
+  23% { opacity: .75; }
+  55% { transform: translate(-15%, 35%) rotate(9deg); }
+  100% { opacity: 0; transform: translate(2%, 95%) rotate(-6deg); }
+}
+@keyframes valentine-seal-glint {
+  from { opacity: 0; transform: translateX(-70%); }
+  42% { opacity: .8; }
+  to { opacity: 0; transform: translateX(70%); }
+}

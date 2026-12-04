@@ -6,7 +6,7 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { EngravingPlacementEditor } from "@/components/vendor/EngravingPlacementEditor";
 import { DEFAULT_ENGRAVING, ENGRAVING_STYLES, normaliseEngraving, type EngravingConfig, type EngravingPlacement } from "@/lib/personalization/engraving";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, AlertTriangle, Calculator, ReceiptText, Sparkles } from "lucide-react";
 import { saveProductAction } from "@/lib/vendor/actions";
 import { productSchema, type ProductFormInput, type ProductInput } from "@/lib/validation/product.schema";
 import { OCCASION_TAGS, RECIPIENT_TAGS, labelForTag } from "@/lib/catalog/tags";
@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/Toast";
+import { parsePriceInput, priceFromGross, priceFromNet } from "@/lib/vendor/vendor-price-tax";
+import { formatCurrency } from "@/lib/utils/format";
 
 export interface ProductAttributeOption {
   id: string;
@@ -60,6 +62,7 @@ export function ProductForm({
   defaultValues,
   primaryImageUrl,
   willGoOffline = false,
+  hasVendorGstin,
 }: {
   productId: string | null;
   categories: { id: string; name: string }[];
@@ -72,6 +75,7 @@ export function ProductForm({
   primaryImageUrl?: string | null;
   /** true when this is a currently-live product: saving sends it back to review, so the form warns before submit */
   willGoOffline?: boolean;
+  hasVendorGstin: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -99,6 +103,47 @@ export function ProductForm({
     },
   });
   const [sample, setSample] = useState("Aarav Nair");
+  const grossPrice = useWatch({ control, name: "basePrice" });
+  const vendorGst = useWatch({ control, name: "vendorGstRate" });
+  const [priceAnchor, setPriceAnchor] = useState<"net" | "gross">("gross");
+  const [netPrice, setNetPrice] = useState(() => {
+    const gross = parsePriceInput(defaultValues?.basePrice);
+    const rate = parsePriceInput(defaultValues?.vendorGstRate);
+    return gross !== null && rate !== null && rate <= 100 ? priceFromGross(gross, rate).net.toFixed(2) : "";
+  });
+  const currentRate = parsePriceInput(vendorGst);
+  const currentGross = parsePriceInput(grossPrice);
+  const validRate = currentRate !== null && currentRate <= 100 ? currentRate : null;
+  const tax = currentGross !== null && validRate !== null ? priceFromGross(currentGross, validRate).tax.toFixed(2) : "";
+  const grossField = register("basePrice");
+  const vendorGstField = register("vendorGstRate");
+
+  function updateNet(text: string) {
+    setPriceAnchor("net");
+    setNetPrice(text);
+    const net = parsePriceInput(text);
+    setValue("basePrice", net !== null && validRate !== null ? priceFromNet(net, validRate).gross.toFixed(2) : "", { shouldDirty: true, shouldValidate: true });
+  }
+  function updateGross(text: string) {
+    setPriceAnchor("gross");
+    const gross = parsePriceInput(text);
+    setNetPrice(gross !== null && validRate !== null ? priceFromGross(gross, validRate).net.toFixed(2) : "");
+  }
+  function updateVendorGst(text: string) {
+    const rate = parsePriceInput(text);
+    if (rate === null || rate > 100) {
+      if (priceAnchor === "net") setValue("basePrice", "", { shouldDirty: true, shouldValidate: true });
+      else setNetPrice("");
+      return;
+    }
+    if (priceAnchor === "net") {
+      const net = parsePriceInput(netPrice);
+      setValue("basePrice", net !== null ? priceFromNet(net, rate).gross.toFixed(2) : "", { shouldDirty: true, shouldValidate: true });
+    } else {
+      const gross = parsePriceInput(getValues("basePrice"));
+      setNetPrice(gross !== null ? priceFromGross(gross, rate).net.toFixed(2) : "");
+    }
+  }
   const eng = useWatch({ control, name: "engraving" });
   const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
   // The live config the editor draws from (the form holds strings for number inputs, so coerce).
@@ -258,20 +303,60 @@ export function ProductForm({
       ) : null}
 
       <Section title="Pricing & stock">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="basePrice">Your price to GiftPing (₹)</Label>
-            <Input id="basePrice" type="number" step="0.01" min="0" {...register("basePrice")} />
-            <FieldError message={errors.basePrice?.message} />
-            <p className="mt-1 text-xs text-brand-muted">Amount you receive per item, including your costs and profit. GiftPing sets the customer price.</p>
+        <div className="overflow-hidden rounded-2xl border border-brand-primary/15 bg-brand-surface shadow-sm">
+          <div className="relative overflow-hidden bg-brand-primary px-5 py-6 text-brand-on-primary sm:px-6">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full border border-brand-on-primary/10" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-12 h-36 w-36 rounded-full border border-brand-on-primary/10" />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-md">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-on-primary/20 px-3 py-1 text-xs font-medium tracking-wide"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Your pricing workspace</div>
+                <h3 className="font-heading text-2xl">Make your price work for you.</h3>
+                <p className="mt-2 text-sm leading-relaxed text-brand-on-primary/80">Set your price to GiftPing and see the GST breakdown as you go.</p>
+              </div>
+              <div className="min-w-44 rounded-xl border border-brand-on-primary/20 bg-brand-on-primary/10 px-4 py-3">
+                <p className="text-xs text-brand-on-primary/75">Your price to GiftPing · per item</p>
+                <p className="mt-1 font-heading text-2xl tabular-nums" aria-live="polite">{currentGross !== null ? formatCurrency(currentGross) : "—"}</p>
+                <p className="mt-1 text-xs text-brand-on-primary/70">Including your declared GST</p>
+              </div>
+            </div>
           </div>
+          <div className="space-y-5 p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/50 text-brand-primary"><Calculator className="h-5 w-5" aria-hidden="true" /></span>
+              <div><h4 className="font-medium text-brand-dark">Your price, broken down</h4><p className="mt-1 text-xs leading-relaxed text-brand-muted">Edit the price before GST, your rate or the total. We’ll calculate the rest for you.</p></div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <Label htmlFor="vendorNetPrice">Your price before GST (₹)</Label>
+                <Input id="vendorNetPrice" type="number" step="0.01" min="0" value={netPrice} onChange={(event) => updateNet(event.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="vendorGstRate">Your GST rate (%)</Label>
+                <Input id="vendorGstRate" type="number" step="0.01" min="0" max="100" {...vendorGstField} onChange={(event) => { void vendorGstField.onChange(event); updateVendorGst(event.target.value); }} />
+                <FieldError message={errors.vendorGstRate?.message} />
+                {!hasVendorGstin ? <p className="mt-1 text-xs text-brand-muted">No GSTIN is on file. Use 0%, or contact GiftPing to update your tax details.</p> : null}
+              </div>
+              <div>
+                <Label htmlFor="vendorGstAmount">GST amount (₹)</Label>
+                <Input id="vendorGstAmount" className="bg-brand-accent/20" value={tax} readOnly placeholder="Calculated" />
+                <p className="mt-1 text-xs text-brand-muted">Calculated for you</p>
+              </div>
+              <div>
+                <Label htmlFor="basePrice">Your price including GST (₹)</Label>
+                <Input id="basePrice" className="border-brand-primary/40 font-semibold" type="number" step="0.01" min="0" {...grossField} onChange={(event) => { void grossField.onChange(event); updateGross(event.target.value); }} />
+                <FieldError message={errors.basePrice?.message} />
+              </div>
+            </div>
+            <div className="flex items-start gap-2 rounded-xl bg-brand-accent/25 px-4 py-3 text-xs leading-relaxed text-brand-dark/75"><ReceiptText className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" /><p>This total is your base price to GiftPing per item, before any variant adjustments. Use 0% when appropriate. GiftPing sets the customer price.</p></div>
+          </div>
+        </div>
+        <div className="pt-2"><h3 className="font-medium text-brand-dark">Inventory & product details</h3><p className="mt-1 text-xs leading-relaxed text-brand-muted">GiftPing reviews and sets the GST rate for the customer sale. Provide the HSN code if you know it.</p></div>
+        <div className="grid gap-4 sm:grid-cols-4">
           <div>
             <Label htmlFor="stockQuantity">Stock</Label>
             <Input id="stockQuantity" type="number" min="0" {...register("stockQuantity")} />
             <FieldError message={errors.stockQuantity?.message} />
           </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-4">
           <div>
             <Label htmlFor="sku">SKU</Label>
             <Input id="sku" {...register("sku")} />
@@ -280,10 +365,6 @@ export function ProductForm({
           <div>
             <Label htmlFor="weightGrams">Weight (g)</Label>
             <Input id="weightGrams" type="number" min="0" {...register("weightGrams")} />
-          </div>
-          <div>
-            <Label htmlFor="gstRate">GST %</Label>
-            <Input id="gstRate" type="number" step="0.01" min="0" max="28" {...register("gstRate")} />
           </div>
           <div>
             <Label htmlFor="hsnCode">HSN code</Label>
@@ -371,7 +452,7 @@ export function ProductForm({
 
       <Section title="Variants (optional)">
         <p className="-mt-2 text-xs text-brand-muted">
-          e.g. type &ldquo;Wrapping style&rdquo;, value &ldquo;Royal Blue&rdquo;. Removing a variant hides it rather than
+          e.g. type &ldquo;Wrapping style&rdquo;, value &ldquo;Royal Blue&rdquo;. Price adjustments are added to your GST-inclusive price. Removing a variant hides it rather than
           deleting it, so past orders keep their history.
         </p>
         {variants.fields.map((field, index) => (

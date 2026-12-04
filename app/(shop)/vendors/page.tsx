@@ -15,7 +15,7 @@ export default async function VendorsPage() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-brand-accent/70">
+      <section className="shop-scene relative isolate overflow-hidden bg-brand-accent/70">
         {street ? (
           <div className="absolute inset-y-0 right-0 hidden w-[62%] [mask-image:linear-gradient(to_right,transparent_0%,black_45%)] md:block" aria-hidden="true">
             <Image src={street.src} alt="" fill priority sizes="60vw" className="world-photo object-cover" />

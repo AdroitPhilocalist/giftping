@@ -4,6 +4,7 @@ import {
   PRODUCT_VENDOR_CHANGE_ACTION,
   diffProductSnapshots,
   parseProductSnapshot,
+  shouldNotifyProductReview,
   summariseProductReview,
   type ProductReviewAuditRow,
   type ProductSnapshot,
@@ -88,6 +89,19 @@ describe("summariseProductReview", () => {
 });
 
 describe("diffProductSnapshots", () => {
+  it("compares vendor prices separately from customer prices", () => {
+    const before = snapshot({ vendorPrice: 699, variants: [{ id: "v1", name: "Colour", value: "White", priceAdjustment: 25, vendorPriceAdjustment: 10, stockQuantity: 10 }] });
+    const after = snapshot({ vendorPrice: 599, variants: [{ id: "v1", name: "Colour", value: "White", priceAdjustment: 25, vendorPriceAdjustment: 20, stockQuantity: 10 }] });
+    const diff = diffProductSnapshots(before, after);
+    expect(diff.fields).toContainEqual({ key: "vendorPrice", label: "Vendor price", before: "₹699", after: "₹599", multiline: undefined });
+    expect(diff.variants[0].fields).toContainEqual({ key: "vendorPriceAdjustment", label: "Vendor price adjustment", before: "₹10", after: "₹20" });
+  });
+
+  it("marks vendor prices missing from older audit records as not recorded", () => {
+    const diff = diffProductSnapshots(snapshot(), snapshot({ vendorPrice: 599 }));
+    expect(diff.fields).toContainEqual(expect.objectContaining({ label: "Vendor price", before: "Not recorded", after: "₹599" }));
+  });
+
   it("lists changed scalar fields with readable before/after values", () => {
     const before = snapshot();
     const after = snapshot({
@@ -179,5 +193,19 @@ describe("parseProductSnapshot", () => {
     expect(parseProductSnapshot({ ...snapshot(), version: 99 })).toBeNull();
     expect(parseProductSnapshot({ version: 1, name: "Only a name" })).toBeNull();
     expect(parseProductSnapshot(null)).toBeNull();
+  });
+});
+
+describe("review notification decisions", () => {
+  it("alerts for a new listing, a live edit, or a changed pending vendor price", () => {
+    const before = snapshot({ vendorPrice: 699 });
+    expect(shouldNotifyProductReview(null, null, before)).toBe(true);
+    expect(shouldNotifyProductReview("active", before, before)).toBe(true);
+    expect(shouldNotifyProductReview("pending", before, snapshot({ vendorPrice: 599 }))).toBe(true);
+  });
+  it("does not alert for an unchanged pending save or an inactive draft", () => {
+    const before = snapshot({ vendorPrice: 599 });
+    expect(shouldNotifyProductReview("pending", before, before)).toBe(false);
+    expect(shouldNotifyProductReview("inactive", before, snapshot({ vendorPrice: 699 }))).toBe(false);
   });
 });

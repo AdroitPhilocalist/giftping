@@ -51,6 +51,10 @@ export const productSchema = z
     shortDescription: z.string().trim().max(500).optional().or(z.literal("")),
     description: z.string().trim().max(5000).optional().or(z.literal("")),
     basePrice: z.coerce.number().positive("Enter a price").max(10_000_000),
+    vendorGstRate: z.preprocess(
+      (v) => v === "" || v === null || v === undefined ? null : v,
+      z.coerce.number().min(0, "GST must be at least 0%").max(100, "GST must be at most 100%").nullable(),
+    ),
     salePrice: z.preprocess(
       (v) => (v === "" || v === null || v === undefined || Number.isNaN(v) ? undefined : v),
       z.coerce.number().positive().max(10_000_000).optional(),
@@ -77,6 +81,7 @@ export const productSchema = z
   .superRefine((v, ctx) => {
     const precise = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-7;
     if (!precise(v.basePrice)) ctx.addIssue({ code: "custom", path: ["basePrice"], message: "Use at most two decimal places" });
+    if (v.vendorGstRate !== null && !precise(v.vendorGstRate)) ctx.addIssue({ code: "custom", path: ["vendorGstRate"], message: "Use at most two decimal places" });
     const minByType = new Map<string, number>();
     v.variants.forEach((variant, index) => {
       if (!precise(variant.priceAdjustment)) ctx.addIssue({ code: "custom", path: ["variants", index, "priceAdjustment"], message: "Use at most two decimal places" });

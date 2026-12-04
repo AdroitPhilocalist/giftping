@@ -17,7 +17,7 @@ const COLUMNS: [string, string, string][] = [
   ["sku", "Optional", "Your own code. Must be unique."],
   ["short_description / description", "Optional", "Shown on the product page."],
   ["weight_grams", "Optional", "Used for courier bookings."],
-  ["gst_rate / hsn_code", "Optional", "GST % (default 18) and HSN code."],
+  ["hsn_code", "Optional", "Product HSN code, if known. GiftPing sets the customer-sale GST rate during review."],
   ["tags", "Optional", "Search keywords separated by ; — e.g. candles;handmade"],
   ["occasions / recipients", "Optional", "Separated by ; — see the lists below."],
   ["variants", "Optional", "Options: type:value:adjustment to your price:stock, separated by | — e.g. Size:Large:200:5|Size:Small"],
@@ -37,7 +37,7 @@ export default async function ImportProductsPage() {
         <h1 className="mt-2 font-heading text-3xl text-brand-dark">Import products from a spreadsheet</h1>
         <p className="mt-1 max-w-2xl text-sm text-brand-muted">
           Add many products at once. Fill in the template (Excel or Google Sheets), save it as CSV and upload it here — we check every row first and only import when everything is fine.
-          Up to {MAX_IMPORT_ROWS} products per file. Photos are added afterwards, one product at a time.
+          Up to {MAX_IMPORT_ROWS} products per file. Photos are added afterwards, one product at a time. After importing, edit each product to provide your GST rate before submitting it for review. Any customer GST rate in an older template is ignored; GiftPing sets it during review.
         </p>
       </div>
 

@@ -88,7 +88,8 @@ export async function commitProductImport(vendorId: string, csv: string, actorId
     sku: p.sku,
     stock_quantity: p.stockQuantity,
     weight_grams: p.weightGrams,
-    gst_rate: p.gstRate,
+    // Imports are inactive; the admin explicitly sets this rate before approval.
+    gst_rate: 18,
     hsn_code: p.hsnCode,
     tags: p.tags,
     occasion_tags: p.occasionTags,

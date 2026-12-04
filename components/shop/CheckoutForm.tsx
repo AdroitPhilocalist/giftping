@@ -198,7 +198,7 @@ export function CheckoutForm({
           <h2 id="gift-heading" className="flex items-center gap-3 font-heading text-2xl text-brand-dark">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-secondary font-sans text-sm font-semibold text-brand-on-secondary">2</span>Make it a gift
           </h2>
-          <div className="mt-4 space-y-5 rounded-card border border-brand-secondary/25 bg-brand-accent/40 p-5">
+          <div className="gift-note-paper mt-4 space-y-5 rounded-card border border-brand-secondary/25 bg-brand-accent/40 p-5">
             <label className={`flex cursor-pointer items-start gap-3 rounded-button border bg-brand-surface p-4 text-sm transition-all duration-300 ${giftWrap ? "border-brand-secondary shadow-card" : "border-brand-dark/10 hover:border-brand-secondary/50"}`}>
               <input
                 type="checkbox"
@@ -264,7 +264,7 @@ export function CheckoutForm({
         </section>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-6 shadow-lift lg:sticky lg:top-32">
+      <aside className="order-receipt h-fit space-y-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-6 shadow-lift lg:sticky lg:top-32">
         <h2 className="font-heading text-xl text-brand-dark">Order summary</h2>
 
         {quote.couponCode ? (

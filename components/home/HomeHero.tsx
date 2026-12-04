@@ -4,6 +4,10 @@ import { ArrowRight, Briefcase, Cake, Gem, Heart, LayoutGrid, Play } from "lucid
 import { AtriumScene } from "@/components/art/AtriumScene";
 import { HeroHeaderFlag } from "@/components/layout/HeroHeaderFlag";
 import { HeroRobin } from "@/components/home/HeroRobin";
+import { HeroBrand, HeroCenterEntrance } from "@/components/home/HeroBrand";
+import { GiftUnfoldEntrance } from "@/components/home/GiftUnfoldEntrance";
+import type { HomeAnimations } from "@/lib/home/animations";
+import { ValentineHero } from "@/components/home/ValentineHero";
 import { HeroSound } from "@/components/home/HeroSound";
 import { Ambience } from "@/components/shop/Ambience";
 import { OrnamentDivider } from "@/components/ornaments/Divider";
@@ -22,21 +26,30 @@ const OCCASIONS = [
 
 /** The mall's front door: the atrium photo runs the full width of the page (the client's own approved mockup), the headline sitting directly on it behind a
  * scrim, and a search card floating over the seam where the photo ends. */
-export async function HomeHero() {
+export async function HomeHero({ animations }: { animations: HomeAnimations }) {
   const theme = await getActiveTheme();
-  const hero = siteImage("hero-atrium", theme.id);
-  const heroMobile = siteImage("hero-atrium-mobile", theme.id);
-  // The robin lives in the scene: once a session it crosses the hero, lands on its branch, then leaves.
-  const perchedRobin = siteImage("robin-perched", theme.id);
-  const flyingRobin = siteImage("robin-flying-gift", theme.id);
-
   return (
     <>
       <HeroHeaderFlag />
-      {/* Cancels app/layout.tsx's <main> padding-top (added for the fixed header) and puts it straight back as the section's own padding — the photo,
+      {theme.id === "valentines" ? <ValentineHero /> : <AtriumHero animations={animations} themeId={theme.id} />}
+      <HomeSearch />
+    </>
+  );
+}
+
+function AtriumHero({ animations, themeId }: { animations: HomeAnimations; themeId: string }) {
+  const hero = siteImage("hero-atrium", themeId);
+  const heroMobile = siteImage("hero-atrium-mobile", themeId);
+  // The robin lives in the scene: once a session it crosses the hero, lands on its branch, then leaves.
+  const perchedRobin = siteImage("robin-perched", themeId);
+  const flyingRobin = siteImage("robin-flying-gift", themeId);
+
+  return (
+    /* Cancels app/layout.tsx's <main> padding-top (added for the fixed header) and puts it straight back as the section's own padding — the photo,
           being absolute inset-0, fills the section including that padding and so bleeds all the way up behind the header; the actual headline content
-          below is a normal in-flow child, so the section's padding still pushes it down to exactly the same visual position as before. */}
+          below is a normal in-flow child, so the section's padding still pushes it down to exactly the same visual position as before. */
       <section className="relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem] lg:-mt-[6.5rem] lg:pt-[6.5rem]">
+        {animations.giftUnfold ? <GiftUnfoldEntrance /> : animations.centerPop ? <HeroCenterEntrance /> : null}
         <div className="absolute inset-0" aria-hidden={hero ? undefined : true}>
           {hero ? (
             <picture className="absolute inset-0 block">
@@ -55,17 +68,20 @@ export async function HomeHero() {
           <div className="gp-hero-scrim absolute inset-0" aria-hidden="true" />
           {/* The robin is part of the scene, not a layer over it: it sits above the scrim but behind the
               drifting motes, so the air still passes in front of it. */}
-          <HeroRobin perched={perchedRobin} flying={flyingRobin} />
+          {animations.robin ? <HeroRobin perched={perchedRobin} flying={flyingRobin} /> : null}
           {/* sunlight through the atrium's skylight, catching the dust — the same drifting mechanism occasion pages already use for petals/confetti/
               sparks, just a new, calmer "kind" for the one place in the app that's meant to feel like real, lit, indoor air rather than a themed moment. */}
           <Ambience kind="motes" count={14} />
         </div>
 
-        <div className="relative flex min-h-[30rem] flex-col justify-end px-4 pb-24 pt-28 sm:min-h-[34rem] sm:px-6 sm:pb-28 lg:min-h-[640px] lg:justify-center lg:pb-32 lg:pt-24">
+        <div className={`relative flex min-h-[30rem] flex-col justify-end px-4 pb-24 pt-28 sm:min-h-[34rem] sm:px-6 sm:pb-28 lg:min-h-[640px] lg:justify-center lg:pb-32 lg:pt-24 ${animations.centerPop && !animations.giftUnfold ? "gp-hero-center-content" : ""}`}>
           <div className="w-full max-w-7xl lg:px-2">
             <div className="max-w-2xl text-left">
               <div className="rise">
-                <p className="gp-hero-eyebrow">Welcome to GiftPing Mall</p>
+                <p className="gp-hero-eyebrow">{animations.fairyLights || animations.ribbon || animations.centerPop ? "Welcome to" : "Welcome to GiftPing Mall"}</p>
+                {animations.fairyLights ? <HeroBrand variant="lights" /> : null}
+                {animations.ribbon ? <HeroBrand variant="ribbon" /> : null}
+                {animations.centerPop ? <HeroBrand variant="center" /> : null}
                 <h1 className="gp-hero-title mt-5 font-heading text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.75rem]">
                   A World of Gifts.
                   <br />A World of <span className="gp-hero-gold">Emotions.</span>
@@ -92,7 +108,11 @@ export async function HomeHero() {
           </div>
         </div>
       </section>
+  );
+}
 
+function HomeSearch() {
+  return (
       <div className="relative z-10 mx-auto -mt-16 max-w-5xl px-4 sm:px-6 lg:-mt-20">
         <div className="rise" style={{ "--rise-delay": "260ms" } as React.CSSProperties}>
           <div className="grid items-center gap-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-3 shadow-lift lg:grid-cols-[minmax(0,1fr)_auto] lg:p-4">
@@ -111,6 +131,5 @@ export async function HomeHero() {
         </div>
         <OrnamentDivider className="mt-10 hidden sm:flex" />
       </div>
-    </>
   );
 }

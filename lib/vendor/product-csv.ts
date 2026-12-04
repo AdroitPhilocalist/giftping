@@ -317,6 +317,6 @@ export function buildTemplateRows(categoryNames: string[]): string[][] {
     ["Handmade Soy Candle Set", c1, "1299", "999", "40", "CANDLE-001", "Set of 3 scented candles", "Hand-poured soy wax candles in a gift box.", "650", "18", "3406", "candles;handmade", "birthday;housewarming", "for-her", "Scent:Lavender|Scent:Vanilla:0:15"],
     ["Personalised Photo Frame", c2, "899", "", "25", "FRAME-002", "", "Wooden frame with a custom engraving.", "400", "18", "", "frame;personalised", "anniversary", "for-him;for-parents", ""],
   ];
-  // Retail prices are set by GiftPing; the old sale_price column is omitted.
-  return rows.map((row) => row.filter((_, index) => index !== 3));
+  // GiftPing sets retail prices and the customer-sale GST rate. Old CSV columns remain readable.
+  return rows.map((row) => row.filter((_, index) => index !== 3 && index !== 9));
 }

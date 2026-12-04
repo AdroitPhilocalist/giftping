@@ -36,6 +36,11 @@ export default function SignUpPage() {
               <Input id="email" name="email" type="email" required autoComplete="email" />
             </div>
             <div>
+              <Label htmlFor="phone">Mobile number</Label>
+              <Input id="phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="10-digit Indian mobile number" aria-describedby="phone-help" />
+              <p id="phone-help" className="mt-1 text-xs text-brand-muted">We’ll save this number to your profile for order and delivery contact.</p>
+            </div>
+            <div>
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"

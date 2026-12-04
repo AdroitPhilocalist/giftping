@@ -14,6 +14,8 @@ export interface ProductVariantSnapshot {
   name: string;
   value: string;
   priceAdjustment: number;
+  /** Absent in older audit snapshots, null when the vendor has not supplied it. */
+  vendorPriceAdjustment?: number | null;
   stockQuantity: number;
 }
 
@@ -44,6 +46,9 @@ export interface ProductSnapshot {
   description: string;
   basePrice: number;
   salePrice: number | null;
+  /** Absent in older audit snapshots, null when the vendor has not supplied it. */
+  vendorPrice?: number | null;
+  vendorGstRate?: number | null;
   sku: string;
   stockQuantity: number;
   weightGrams: number | null;
@@ -132,6 +137,8 @@ const SCALAR_FIELDS: ScalarFieldSpec[] = [
   { key: "productTypeName", label: "Product type", format: "text", compareKey: "productTypeId" },
   { key: "shortDescription", label: "Short description", format: "text", multiline: true },
   { key: "description", label: "Description", format: "text", multiline: true },
+  { key: "vendorPrice", label: "Vendor price", format: "currency" },
+  { key: "vendorGstRate", label: "Vendor GST rate", format: "percent" },
   { key: "basePrice", label: "Regular price", format: "currency" },
   { key: "salePrice", label: "Sale price", format: "currency" },
   { key: "sku", label: "SKU", format: "text" },
@@ -217,6 +224,10 @@ function sameFieldValue(a: unknown, b: unknown): boolean {
 
 function formatValue(value: unknown, format: ProductFieldFormat, key?: string): string {
   if (key === "salePrice" && (value === null || value === undefined)) return "No sale price";
+  if (key === "vendorPrice" || key === "vendorPriceAdjustment" || key === "vendorGstRate") {
+    if (value === undefined) return "Not recorded";
+    if (value === null) return "Not provided";
+  }
 
   switch (format) {
     case "currency":
@@ -263,7 +274,8 @@ function diffVariants(before: readonly ProductVariantSnapshot[], after: readonly
     const specs: Array<{ key: keyof ProductVariantSnapshot; label: string; format: ProductFieldFormat }> = [
       { key: "name", label: "Variant type", format: "text" },
       { key: "value", label: "Variant value", format: "text" },
-      { key: "priceAdjustment", label: "Price adjustment", format: "currency" },
+      { key: "priceAdjustment", label: "Customer price adjustment", format: "currency" },
+      { key: "vendorPriceAdjustment", label: "Vendor price adjustment", format: "currency" },
       { key: "stockQuantity", label: "Stock", format: "integer" },
     ];
     for (const spec of specs) {
@@ -271,8 +283,8 @@ function diffVariants(before: readonly ProductVariantSnapshot[], after: readonly
       fields.push({
         key: spec.key,
         label: spec.label,
-        before: formatValue(previous[spec.key], spec.format),
-        after: formatValue(next[spec.key], spec.format),
+        before: formatValue(previous[spec.key], spec.format, spec.key),
+        after: formatValue(next[spec.key], spec.format, spec.key),
       });
     }
     if (fields.length > 0) {
@@ -356,4 +368,10 @@ export function diffProductSnapshots(before: ProductSnapshot | null, after: Prod
     images,
     hasChanges: fields.length > 0 || variants.length > 0 || attributes.length > 0 || images.length > 0,
   };
+}
+
+/** Alert admins when a listing enters review or a pending submission actually changes. */
+export function shouldNotifyProductReview(previousStatus: string | null, before: ProductSnapshot | null, after: ProductSnapshot | null): boolean {
+  if (previousStatus === null || ["active", "approved", "rejected"].includes(previousStatus)) return true;
+  return previousStatus === "pending" && before !== null && after !== null && diffProductSnapshots(before, after).hasChanges;
 }

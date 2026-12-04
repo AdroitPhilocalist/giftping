@@ -40,7 +40,7 @@ export function Footer() {
   return (
     <>
       <TrustStrip />
-      <footer className="relative mt-auto overflow-hidden bg-brand-primary text-brand-on-primary">
+      <footer className="shop-footer relative mt-auto overflow-hidden bg-brand-primary text-brand-on-primary">
         <Jaali className="opacity-[0.07]" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
           <div>

@@ -25,22 +25,24 @@ import { getHomeBanners } from "@/lib/db/banners";
 import { siteImage } from "@/lib/content/imagery";
 import { pageMetadata } from "@/lib/seo/site-seo";
 import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
+import { getHomeAnimations } from "@/lib/home/animation-settings";
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ account?: string; welcome?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ account?: string; welcome?: string; brand?: string }> }) {
   const user = await getServerUser();
   const params = await searchParams;
   const accountDeleted = params.account === "deleted";
   // The cinematic full-screen intro is no longer the default homepage. It remains available as an
   // explicit campaign/demo mode at /?welcome=1; the everyday welcome is the robin inside the hero.
   const welcomeOverlay = params.welcome === "1";
-  const [vendors, trending, wishlistIds, banners, theme] = await Promise.all([
+  const [vendors, trending, wishlistIds, banners, theme, homeAnimationSettings] = await Promise.all([
     getFeaturedVendors(),
     getTrendingProducts(),
     user ? getWishlistProductIds(user.id) : Promise.resolve(new Set<string>()),
     getHomeBanners(user ? (user.role === "vendor" || user.role === "admin" ? user.role : "customer") : "guest"),
     getActiveTheme(),
+    getHomeAnimations(),
   ]);
   // The welcome's robin follows the active theme when that theme has its own art.
   const welcomeRobin = siteImage("robin-waving", theme.id);
@@ -65,7 +67,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         </p>
       ) : null}
 
-      <HomeHero />
+      <HomeHero animations={process.env.NODE_ENV === "development" && params.brand === "center" ? { ...homeAnimationSettings.animations, fairyLights: false, ribbon: false, centerPop: true, giftUnfold: false } : process.env.NODE_ENV === "development" && params.brand === "gift" ? { ...homeAnimationSettings.animations, fairyLights: false, ribbon: false, centerPop: false, giftUnfold: true } : homeAnimationSettings.animations} />
       <FestivalCountdown themeId={theme.id} />
       <HeroBanners banners={banners} />
       <GiftFinderBand />

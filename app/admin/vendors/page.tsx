@@ -55,7 +55,7 @@ export default async function AdminVendorsPage() {
                   </div>
                   <DecisionButtons kind="vendor" id={vendor.id} />
                 </div>
-                <VendorApplicationDetails businessName={vendor.business_name} description={vendor.description} gstin={d?.gstin} pan={d?.pan} bankName={d?.bank_account_name} bankLast4={d?.bank_account_last4} bankIfsc={d?.bank_ifsc} address={address} />
+                <VendorApplicationDetails vendorId={vendor.id} certificateAvailable={Boolean(d?.gst_certificate_path)} businessName={vendor.business_name} description={vendor.description} gstin={d?.gstin} pan={d?.pan} licenceStatus={d?.licence_status} licenceDetails={d?.licence_details} bankName={d?.bank_account_name} bankLast4={d?.bank_account_last4} bankIfsc={d?.bank_ifsc} address={address} />
               </Card>
             );
           })}
@@ -76,6 +76,7 @@ export default async function AdminVendorsPage() {
               <p className="text-xs text-brand-muted">
                 {vendor.support_email ?? "no email"} · {vendor.support_phone ?? "no phone"} · pickup {wh?.pincode ? `${wh.city ?? ""} ${wh.pincode}` : "not set"}
               </p>
+              <VendorApplicationDetails vendorId={vendor.id} certificateAvailable={Boolean(d?.gst_certificate_path)} businessName={vendor.business_name} description={vendor.description} gstin={d?.gstin} pan={d?.pan} licenceStatus={d?.licence_status} licenceDetails={d?.licence_details} bankName={d?.bank_account_name} bankLast4={d?.bank_account_last4} bankIfsc={d?.bank_ifsc} address={d?.warehouse_address as { line1?: string; city?: string; state?: string; pincode?: string } | null} />
               {vendor.status === "approved" || vendor.status === "suspended" ? (
                 <VendorAdminControls vendorId={vendor.id} name={vendor.business_name} status={vendor.status} productLimit={vendor.product_limit ?? 100} productCount={productCounts.get(vendor.id) ?? 0} hasLogo={Boolean(vendor.logo_url)} hasBanner={Boolean(vendor.banner_url)} isFeatured={Boolean(vendor.is_featured)} />
               ) : null}

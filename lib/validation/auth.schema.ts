@@ -3,6 +3,10 @@ import { z } from "zod";
 export const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(255),
   email: z.email("Enter a valid email address"),
+  phone: z.preprocess(
+    (value) => typeof value === "string" ? value.replace(/[\s-]/g, "").replace(/^(\+?91|0)(?=[6-9]\d{9}$)/, "") : "",
+    z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+  ),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")

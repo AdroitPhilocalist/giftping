@@ -21,16 +21,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">
-        <Link href="/account" className="hover:underline">My account</Link> <span aria-hidden="true">›</span> Orders
-      </p>
-      <h1 className="mt-2 font-heading text-4xl text-brand-dark">
-        My <span className="accent-word">Orders</span>
-        {total > 0 ? <span className="ml-3 align-middle font-sans text-base text-brand-muted">{total}</span> : null}
-      </h1>
+      <header className="shop-letterhead">
+        <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">
+          <Link href="/account" className="hover:underline">My account</Link> <span aria-hidden="true">›</span> Orders
+        </p>
+        <h1 className="mt-2 font-heading text-4xl text-brand-dark">
+          My <span className="accent-word">Orders</span>
+          {total > 0 ? <span className="ml-3 align-middle font-sans text-base text-brand-muted">{total}</span> : null}
+        </h1>
+      </header>
 
       {orders.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-3 rounded-card border border-brand-secondary/20 bg-gradient-to-b from-brand-accent/60 to-brand-surface p-10 text-center shadow-card sm:p-14">
+        <div className="parcel-paper mt-10 flex flex-col items-center gap-3 rounded-card border border-brand-secondary/20 bg-gradient-to-b from-brand-accent/60 to-brand-surface p-10 text-center shadow-card sm:p-14">
           <Robin pose="perched" priority className="w-32" />
           <h2 className="font-heading text-2xl text-brand-dark">No orders yet</h2>
           <p className="max-w-sm text-brand-muted">When you place an order it will appear here, with a live progress bar for every parcel.</p>
@@ -51,7 +53,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             })();
             return (
               <li key={order.id}>
-                <Link href={`/orders/${order.id}`} className="group block rounded-card border border-brand-dark/[0.06] bg-brand-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+                <Link href={`/orders/${order.id}`} className="parcel-paper group block rounded-card border border-brand-dark/[0.06] bg-brand-surface p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-heading text-lg text-brand-dark">{order.order_number}</p>

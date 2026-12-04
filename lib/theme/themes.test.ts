@@ -14,6 +14,10 @@ describe("theme registry", () => {
   it("resolves known ids", () => {
     expect(resolveTheme("demo-night").id).toBe("demo-night");
   });
+  it("offers Valentine's Day for preview and scheduling", () => {
+    expect(resolveTheme("valentines")).toMatchObject({ id: "valentines", kind: "festival" });
+    expect(schedulableThemes().map((theme) => theme.id)).toContain("valentines");
+  });
   it("never offers demo or native themes for scheduling", () => {
     expect(schedulableThemes().every((t) => t.kind === "festival")).toBe(true);
   });

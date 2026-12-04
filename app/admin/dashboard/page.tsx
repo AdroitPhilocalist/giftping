@@ -31,7 +31,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     d.unfinishedRefunds > 0 && { tone: "red", text: `${d.unfinishedRefunds} ${d.unfinishedRefunds === 1 ? "refund hasn't" : "refunds haven't"} gone through`, href: "/admin/returns", cta: "Fix now" },
     d.pendingReturns > 0 && { tone: "gold", text: `${d.pendingReturns} return ${d.pendingReturns === 1 ? "request" : "requests"} waiting`, href: "/admin/returns", cta: "Review" },
     d.pendingVendors > 0 && { tone: "gold", text: `${d.pendingVendors} vendor ${d.pendingVendors === 1 ? "application" : "applications"} waiting`, href: "/admin/vendors", cta: "Review" },
-    d.pendingProducts > 0 && { tone: "gold", text: `${d.pendingProducts} ${d.pendingProducts === 1 ? "product" : "products"} awaiting approval`, href: "/admin/products", cta: "Review" },
+    d.pendingProducts > 0 && { tone: "gold", text: `${d.pendingProducts} ${d.pendingProducts === 1 ? "product" : "products"} awaiting approval`, href: "/admin/products?status=pending", cta: "Review" },
     d.staleUnpaid > 0 && { tone: "gold", text: `${d.staleUnpaid} unpaid ${d.staleUnpaid === 1 ? "order is" : "orders are"} over 48 hours old (the daily job cancels them)`, href: "/admin/orders?status=created", cta: "View" },
   ].filter(Boolean) as { tone: string; text: string; href: string; cta: string }[];
 
@@ -148,7 +148,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             {d.lowStock.map((p) => (
               <li key={p.id} className="flex justify-between gap-3">
                 <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span className="truncate">{p.name}</span>
+                  <Link href={`/admin/products/${p.id}`} className="truncate font-medium text-brand-primary hover:underline">{p.name}</Link>
                   <span className="flex min-w-0 items-center gap-1.5 text-brand-muted">
                     <span aria-hidden="true">·</span>
                     <VendorMark url={p.vendorLogoUrl} name={p.vendor} size="xs" />
@@ -160,6 +160,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             ))}
           </ul>
         )}
+        <Link href="/admin/products?status=active&stock=low-stock" className="mt-3 inline-block text-xs font-medium text-brand-primary underline">View all low-stock products</Link><span className="mx-2 text-brand-muted">·</span><Link href="/admin/products?status=active&stock=out-of-stock" className="text-xs font-medium text-brand-primary underline">View all out-of-stock products</Link>
       </section>
 
       <section aria-labelledby="customers-heading" className="space-y-3 rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">

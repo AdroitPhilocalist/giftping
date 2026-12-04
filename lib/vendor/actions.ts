@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { GST_CERTIFICATE_BUCKET, prepareGstCertificate } from "@/lib/vendor/gst-certificate";
 import { toPersonalizationOptions } from "@/lib/personalization/engraving";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/db/server";
@@ -15,9 +17,10 @@ import { removeProductImageFiles } from "@/lib/storage/upload";
 import { uniqueSlug } from "@/lib/utils/slug";
 import { vendorApplicationSchema, type VendorApplicationInput } from "@/lib/validation/vendor.schema";
 import { parseFreeTags, productSchema, type ProductFormInput } from "@/lib/validation/product.schema";
-import type { ProductSnapshot } from "@/lib/catalog/product-review";
+import { shouldNotifyProductReview, type ProductSnapshot } from "@/lib/catalog/product-review";
 import { captureProductSnapshot, recordProductChange } from "@/lib/vendor/product-snapshot";
 import { sendBackToReviewIfLive, syncProductThumbnail } from "@/lib/vendor/product-helpers";
+import { notifyProductReview } from "@/lib/vendor/review-notifications";
 
 export interface VendorActionResult {
   error?: string;
@@ -29,7 +32,7 @@ export interface VendorActionResult {
 // Vendor application
 // ---------------------------------------------------------------------------
 
-export async function registerVendorAction(raw: VendorApplicationInput): Promise<VendorActionResult> {
+export async function registerVendorAction(raw: VendorApplicationInput, certificateForm?: FormData): Promise<VendorActionResult> {
   const user = await getServerUser();
   if (!user) return { error: "Sign in to apply as a vendor." };
 
@@ -39,6 +42,16 @@ export async function registerVendorAction(raw: VendorApplicationInput): Promise
   const parsed = vendorApplicationSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const input = parsed.data;
+  let certificate: Awaited<ReturnType<typeof prepareGstCertificate>> | null = null;
+  if (input.gstin) {
+    const uploaded = certificateForm?.get("certificate");
+    if (!(uploaded instanceof File) || !uploaded.size) return { error: "Upload your GST registration certificate when you provide a GSTIN." };
+    try { certificate = await prepareGstCertificate(uploaded); }
+    catch (error) { return { error: error instanceof Error ? error.message : "Couldn't read the GST certificate." }; }
+  }
+  let encryptedAccount: string;
+  try { encryptedAccount = encryptSecret(input.bankAccountNumber); }
+  catch { return { error: "We couldn't securely prepare your application. Please try again later." }; }
 
   const existing = await getMyVendor(user.id);
   if (existing) return { error: "You've already submitted a vendor application." };
@@ -67,12 +80,24 @@ export async function registerVendorAction(raw: VendorApplicationInput): Promise
     return { error: "We couldn't submit your application. Please try again." };
   }
 
+  let certificatePath: string | null = null;
+  if (certificate) {
+    certificatePath = `${vendor.id}/${randomUUID()}.${certificate.extension}`;
+    const { error: uploadError } = await createAdminClient().storage.from(GST_CERTIFICATE_BUCKET).upload(certificatePath, certificate.body, { contentType: certificate.contentType, upsert: false });
+    if (uploadError) {
+      await createAdminClient().from("vendors").delete().eq("id", vendor.id);
+      return { error: "Couldn't save your GST certificate. Please try again." };
+    }
+  }
   const { error: privateError } = await supabase.from("vendor_private").insert({
     vendor_id: vendor.id,
     legal_name: input.businessName,
     gstin: input.gstin,
+    gst_certificate_path: certificatePath,
     pan: input.pan,
-    bank_account_number_encrypted: encryptSecret(input.bankAccountNumber),
+    licence_status: input.licenceStatus,
+    licence_details: input.licenceStatus === "no" ? null : input.licenceDetails || null,
+    bank_account_number_encrypted: encryptedAccount,
     bank_account_last4: input.bankAccountNumber.slice(-4),
     bank_ifsc: input.bankIfsc,
     bank_account_name: input.bankAccountName,
@@ -87,6 +112,7 @@ export async function registerVendorAction(raw: VendorApplicationInput): Promise
   if (privateError) {
     // Don't leave a half-created application behind. Applicants have no DELETE policy on vendors
     // (deliberately), so this compensating cleanup is the one place the service role is used here.
+    if (certificatePath) await createAdminClient().storage.from(GST_CERTIFICATE_BUCKET).remove([certificatePath]);
     await createAdminClient().from("vendors").delete().eq("id", vendor.id);
     return { error: "We couldn't submit your application. Please try again." };
   }
@@ -130,6 +156,10 @@ export async function saveProductAction(
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const input = parsed.data;
+  const privateDetails = Array.isArray(vendor.details) ? vendor.details[0] : vendor.details;
+  if (!privateDetails?.gstin && input.vendorGstRate !== null && input.vendorGstRate > 0) {
+    return { error: "No GSTIN is on file. Use 0% for your vendor GST rate, or contact GiftPing to update your tax details." };
+  }
 
   const supabase = await createClient();
   const fields = {
@@ -141,7 +171,6 @@ export async function saveProductAction(
     sku: input.sku || null,
     stock_quantity: input.stockQuantity,
     weight_grams: input.weightGrams ?? null,
-    gst_rate: input.gstRate,
     hsn_code: input.hsnCode || null,
     tags: parseFreeTags(input.tags),
     occasion_tags: input.occasionTags,
@@ -152,6 +181,7 @@ export async function saveProductAction(
 
   let id = productId;
   let before: ProductSnapshot | null = null;
+  let previousStatus: string | null = null;
 
   if (id === null) {
     const { data, error } = await supabase
@@ -166,6 +196,9 @@ export async function saveProductAction(
     }
     id = data.id;
   } else {
+    const { data: existing } = await supabase.from("products").select("status").eq("id", id).eq("vendor_id", vendor.id).maybeSingle();
+    if (!existing) return { error: "Product not found." };
+    previousStatus = existing.status;
     // Capture the version the reviewer last knew about before this save changes it. A null here means
     // the row is gone (or not this vendor's), so don't silently update a product we can't review.
     before = await captureProductSnapshot(supabase, id, vendor.id);
@@ -178,7 +211,7 @@ export async function saveProductAction(
     }
   }
 
-  const { error: priceError } = await supabase.from("product_vendor_prices").upsert({ product_id: id, unit_amount: input.basePrice });
+  const { error: priceError } = await supabase.from("product_vendor_prices").upsert({ product_id: id, unit_amount: input.basePrice, vendor_gst_rate: input.vendorGstRate });
   if (priceError) return { error: priceError.message.includes("VENDOR_PRODUCT_LIMIT") ? "You've reached your product limit. Contact GiftPing if you need more listings." : "Product saved, but your vendor price couldn't be saved.", id };
 
   const variantError = await syncVariants(supabase, id, input.variants);
@@ -195,7 +228,12 @@ export async function saveProductAction(
   if (after) await recordProductChange({ actorId: user.id, productId: id, before, after });
   if (attributeError) return { error: attributeError, id };
 
+  if (shouldNotifyProductReview(previousStatus, before, after)) {
+    await notifyProductReview(input.name, vendor.business_name);
+  }
+
   revalidatePath("/vendor/products");
+  revalidatePath("/admin/products");
   return { success: true, id };
 }
 
@@ -282,13 +320,15 @@ export async function setProductActiveAction(productId: string, active: boolean)
 
   const supabase = await createClient();
   let before: ProductSnapshot | null = null;
+  let resubmittedName: string | null = null;
   // A listing without a photo shows a blank placeholder to shoppers (and lands in the reviewer's queue), so it can't be sent for review yet.
   if (active) {
-    const { data: product } = await supabase.from("products").select("thumbnail_url").eq("id", productId).eq("vendor_id", vendor.id).maybeSingle();
+    const { data: product } = await supabase.from("products").select("thumbnail_url, status, name").eq("id", productId).eq("vendor_id", vendor.id).maybeSingle();
     if (!product) return { error: "Product not found." };
     if (!product.thumbnail_url) return { error: "Add at least one photo before sending this product for review." };
     const { data: price } = await supabase.from("product_vendor_prices").select("unit_amount").eq("product_id", productId).maybeSingle();
     if (!price) return { error: "Edit the product and enter your price to GiftPing before sending it for review." };
+    if (product.status !== "pending") resubmittedName = product.name;
     before = await captureProductSnapshot(supabase, productId, vendor.id);
   }
   // Deactivating is instant. Reactivating goes back through admin review ('pending') — the DB trigger
@@ -304,9 +344,11 @@ export async function setProductActiveAction(productId: string, active: boolean)
   if (active) {
     const after = await captureProductSnapshot(supabase, productId, vendor.id);
     if (before && after) await recordProductChange({ actorId: user.id, productId, before, after });
+    if (resubmittedName) await notifyProductReview(resubmittedName, vendor.business_name);
   }
 
   revalidatePath("/vendor/products");
+  revalidatePath("/admin/products");
   return { success: true };
 }
 

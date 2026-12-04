@@ -37,19 +37,21 @@ export function ProductReviewDetails({
   history,
   current,
   everApproved,
+  live = false,
 }: {
   history: ProductReviewAuditRow[];
   current: ProductSnapshot | null;
   everApproved: boolean;
+  live?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const summary = summariseProductReview(history);
   const after = current ?? summary?.after ?? null;
 
-  const status = !everApproved
+  const status = live ? "Live listing" : !everApproved
     ? "New listing"
     : summary
-      ? `${plural(summary.editCount, "save")} since its last approval`
+      ? `${plural(summary.editCount, "save or resubmission", "saves or resubmissions")} since its last approval`
       : "Listing resubmitted for review";
 
   return (
@@ -133,6 +135,13 @@ function ProductReviewContent({
           No content changes — the vendor resubmitted this listing for review.
         </p>
       )}
+      {summary.before.vendorPrice === undefined && after.vendorPrice !== undefined ? (
+        <p className="mt-3 text-xs text-brand-muted">Vendor prices were not captured in the older review history, so the previous amount cannot be recovered from these records.</p>
+      ) : null}
+      <div className="mt-4 rounded-lg border border-brand-dark/10 bg-brand-surface/70 p-3">
+        <h4 className="text-sm font-medium text-brand-dark">Current product details</h4>
+        <SnapshotDetails snapshot={after} />
+      </div>
     </section>
   );
 }
@@ -265,7 +274,7 @@ function VariantDiff({ change }: { change: ProductVariantChange }) {
 function VariantSummary({ variant }: { variant: ProductVariantSnapshot }) {
   return (
     <p className="mt-1 text-xs text-brand-muted">
-      {formatCurrency(variant.priceAdjustment)} price adjustment · {plural(variant.stockQuantity, "unit")} in stock
+      Customer price adjustment {formatCurrency(variant.priceAdjustment)} · vendor price adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} · {plural(variant.stockQuantity, "unit")} in stock
     </p>
   );
 }
@@ -295,12 +304,14 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
   const rows: Array<[string, string]> = [
     ["Category", snapshot.categoryName || "—"],
     ["Product type", snapshot.productTypeName || "—"],
+    ["Vendor price", snapshot.vendorPrice === undefined ? "Not recorded" : snapshot.vendorPrice === null ? "Not provided" : formatCurrency(snapshot.vendorPrice)],
+    ["Vendor GST rate", snapshot.vendorGstRate === undefined ? "Not recorded" : snapshot.vendorGstRate === null ? "Not provided" : `${snapshot.vendorGstRate}%`],
     ["Regular price", formatCurrency(snapshot.basePrice)],
     ["Sale price", snapshot.salePrice === null ? "No sale price" : formatCurrency(snapshot.salePrice)],
     ["Stock", String(snapshot.stockQuantity)],
     ["SKU", snapshot.sku || "—"],
     ["Weight", snapshot.weightGrams === null ? "—" : `${snapshot.weightGrams} g`],
-    ["GST", `${snapshot.gstRate}%`],
+    ["Product GST rate", `${snapshot.gstRate}%`],
     ["HSN code", snapshot.hsnCode || "—"],
     ["Search tags", snapshot.tags.join(", ") || "None"],
     ["Occasions", snapshot.occasionTags.join(", ") || "None"],
@@ -333,7 +344,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
                   {variant.name}: {variant.value}
                 </p>
                 <p className="text-xs text-brand-muted">
-                  {formatCurrency(variant.priceAdjustment)} price adjustment · {plural(variant.stockQuantity, "unit")} in stock
+                  Customer adjustment {formatCurrency(variant.priceAdjustment)} · vendor adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} · {plural(variant.stockQuantity, "unit")} in stock
                 </p>
               </li>
             ))}

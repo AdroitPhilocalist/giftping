@@ -118,7 +118,7 @@ export function ProductBuyBox({
         toast.error(result.error);
         return;
       }
-      // Let the robin do its "into the basket" moment before anything else reacts — see CartFlyLayer.
+      // Send the product photo and starting point to the add-to-cart animation.
       if (flyFrom) {
         const detail: AddToCartFlyDetail = {
           ...flyFrom,

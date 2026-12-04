@@ -16,7 +16,7 @@ export default async function MyReviewsPage() {
       <Link href="/account" className="text-sm text-brand-muted hover:underline">
         ← My Account
       </Link>
-      <h1 className="mt-2 font-heading text-3xl text-brand-dark">My Reviews</h1>
+      <h1 className="account-page-heading mt-2 font-heading text-3xl text-brand-dark">My Reviews</h1>
       <p className="mt-1 text-sm text-brand-muted">Everything you&apos;ve written, and a place to change your mind.</p>
 
       {reviews.length === 0 ? (

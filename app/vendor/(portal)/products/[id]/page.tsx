@@ -1,5 +1,7 @@
 import { parsePersonalizationOptions } from "@/lib/personalization/engraving";
+import { createClient } from "@/lib/db/server";
 import { notFound } from "next/navigation";
+import { availableProductBackgrounds } from "@/lib/storage/product-backgrounds";
 import { ImageManager } from "@/components/vendor/ImageManager";
 import { ProductForm } from "@/components/vendor/ProductForm";
 import { Badge } from "@/components/ui/Badge";
@@ -8,13 +10,18 @@ import { getActiveCategoryOptions, getProductAttributeOptions, getProductTypeOpt
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { vendor } = await requireApprovedVendor();
-  const [product, categories, productTypes, productAttributes] = await Promise.all([
+  const details = Array.isArray(vendor.details) ? vendor.details[0] : vendor.details;
+  const [product, categories, productTypes, productAttributes, backgrounds] = await Promise.all([
     getVendorProduct(vendor.id, id),
     getActiveCategoryOptions(),
     getProductTypeOptions(),
     getProductAttributeOptions(),
+    availableProductBackgrounds(),
   ]);
   if (!product) notFound();
+  const db = await createClient();
+  const { data: request, error: requestError } = await db.from("product_moderation_requests").select("action,reason").eq("product_id", id).is("resolved_at", null).maybeSingle();
+  if (requestError) throw requestError;
 
   const attributeValuesDefault: Record<string, string[]> = {};
   for (const row of product.attributeValues) {
@@ -33,17 +40,19 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           {product.status === "active" ? "Live" : product.status === "inactive" ? "Hidden" : product.status === "rejected" ? "Needs changes" : "In review"}
         </Badge>
       </div>
+      {request ? <div className="rounded-xl border border-brand-secondary/25 bg-brand-accent/30 p-4 text-sm"><p className="font-semibold">{request.action === "hide" ? "GiftPing has hidden this product" : "GiftPing has requested changes"}</p><p className="mt-2 whitespace-pre-wrap">{request.reason}</p><p className="mt-2 text-xs text-brand-muted">{product.status === "active" ? "This listing remains live until you save changes. Your changes will then go to GiftPing for review." : product.status === "pending" ? "Your listing is in review. GiftPing will decide when it can go live again." : "Edit your product, then choose Resubmit for review on the products page. GiftPing must approve it before it can go live."}</p></div> : null}
       {product.status === "rejected" && product.rejection_reason ? (
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Reviewer note: {product.rejection_reason}</p>
       ) : null}
 
-      <ImageManager productId={product.id} images={images} />
+      <ImageManager productId={product.id} images={images} backgrounds={backgrounds} />
 
       <ProductForm
         productId={product.id}
         categories={categories}
         productTypes={productTypes}
         productAttributes={productAttributes}
+        hasVendorGstin={Boolean(details?.gstin)}
         primaryImageUrl={images[0]?.medium_url ?? images[0]?.url ?? null}
         willGoOffline={product.status === "active"}
         defaultValues={{
@@ -54,6 +63,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           shortDescription: product.short_description ?? "",
           description: product.description ?? "",
           basePrice: product.vendorPrice ?? undefined,
+          vendorGstRate: product.vendorGstRate ?? undefined,
           sku: product.sku ?? "",
           stockQuantity: product.stock_quantity,
           weightGrams: product.weight_grams ?? undefined,

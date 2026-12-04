@@ -15,7 +15,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="shop-letterhead flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-heading text-3xl text-brand-dark">My Wishlist</h1>
           {items.length > 0 ? (
@@ -28,7 +28,7 @@ export default async function WishlistPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-3 rounded-card border border-dashed border-brand-dark/15 p-16 text-center">
+        <div className="shop-saved-empty mt-10 flex flex-col items-center gap-3 rounded-card border border-dashed border-brand-dark/15 p-16 text-center">
           <Robin pose="heart" className="w-32" />
           <p className="text-brand-muted">Nothing saved yet — tap the heart on any gift to keep it here.</p>
           <Button asChild>

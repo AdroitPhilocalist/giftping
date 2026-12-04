@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Store } from "lucide-react";
-import { BasketArt } from "@/components/art/BasketArt";
 import { Robin } from "@/components/art/Robin";
 import { BuyAssurances } from "@/components/shop/BuyAssurances";
 import { CheckoutSteps } from "@/components/shop/CheckoutSteps";
@@ -24,15 +23,11 @@ export default async function CartPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       {needsMerge ? <GuestCartMerger /> : null}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="purchase-heading flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-3">
-          {/* The shopper's REAL items, photos tucked into the basket — they drop in when the page opens and again whenever something is added. */}
+          {/* Actual product photos drop behind the front of the shopping bag. */}
           <div className="w-32 shrink-0 sm:w-44">
-            {cart.groups.length > 0 ? (
-              <LiveBasket animateOnMount items={cart.groups.flatMap((g) => g.lines).map((l) => ({ id: l.id, name: l.name, imageUrl: l.imageUrl, quantity: l.quantity }))} />
-            ) : (
-              <BasketArt full={false} />
-            )}
+            <LiveBasket animateOnMount items={cart.groups.flatMap((g) => g.lines).map((l) => ({ id: l.id, name: l.name, imageUrl: l.imageUrl, quantity: l.quantity }))} />
           </div>
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Your basket</p>
@@ -48,9 +43,9 @@ export default async function CartPage() {
       {cart.groups.length > 0 ? <div className="mt-6"><FestivalCountdown themeId={theme.id} variant="note" /></div> : null}
 
       {cart.groups.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-3 rounded-card border border-brand-secondary/20 bg-gradient-to-b from-brand-accent/60 to-brand-surface p-10 text-center shadow-card sm:p-16">
+        <div className="parcel-paper mt-10 flex flex-col items-center gap-3 rounded-card border border-brand-secondary/20 bg-gradient-to-b from-brand-accent/60 to-brand-surface p-10 text-center shadow-card sm:p-16">
           <div className="relative w-40">
-            <BasketArt full={false} title="An empty gifting basket" />
+            <LiveBasket items={[]} label="An empty shopping bag" />
             <Robin pose="peeking" priority className="absolute -top-8 left-1/2 w-16 -translate-x-1/2 sm:-top-10 sm:w-20" title="The GiftPing robin, peeking into an empty basket" />
           </div>
           <h2 className="font-heading text-2xl text-brand-dark">Your basket is empty</h2>
@@ -65,10 +60,10 @@ export default async function CartPage() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="cart-columns mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
           <div className="space-y-6">
             {cart.groups.map((group) => (
-              <section key={group.vendorId} className="basket-weave rounded-card border border-brand-dark/[0.06] p-5 shadow-card">
+              <section key={group.vendorId} className="parcel-paper basket-weave rounded-card border border-brand-dark/[0.06] p-5 shadow-card">
                 <header className="flex items-center gap-2 border-b border-brand-dark/10 pb-3">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><Store className="h-4 w-4" aria-hidden="true" /></span>
                   {group.vendorSlug ? (
@@ -95,7 +90,7 @@ export default async function CartPage() {
             ))}
           </div>
 
-          <aside className="h-fit space-y-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-6 shadow-lift lg:sticky lg:top-32">
+          <aside className="order-receipt h-fit space-y-4 rounded-card border border-brand-dark/[0.06] bg-brand-surface p-6 shadow-lift lg:sticky lg:top-32">
             <h2 className="font-heading text-xl text-brand-dark">Order summary</h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">

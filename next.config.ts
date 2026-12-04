@@ -8,6 +8,10 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : undefined;
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/vendor/upload-image": ["./public/images/product-backgrounds/*.png"],
+    "/vendor/products/*": ["./public/images/product-backgrounds/*.png"],
+  },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
@@ -26,6 +30,7 @@ const nextConfig: NextConfig = {
   // Tune down if a page ever shows an update more slowly than expected; see the Next docs' `staleTimes` page.
   experimental: {
     staleTimes: { dynamic: 30, static: 180 },
+    serverActions: { bodySizeLimit: "3mb" },
   },
   // Baseline hardening headers on every response — Next/Vercel don't set any of these on their own (Vercel's
   // own HSTS only covers a verified custom domain, not these). The Content-Security-Policy lives in proxy.ts

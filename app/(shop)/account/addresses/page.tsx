@@ -14,7 +14,7 @@ export default async function AddressesPage() {
       <Link href="/account" className="text-sm text-brand-muted hover:underline">
         ← My Account
       </Link>
-      <h1 className="mt-2 font-heading text-3xl text-brand-dark">Saved Addresses</h1>
+      <h1 className="account-page-heading mt-2 font-heading text-3xl text-brand-dark">Saved Addresses</h1>
       <p className="mt-1 text-sm text-brand-muted">Up to 10 addresses. Your default is pre-selected at checkout.</p>
       <div className="mt-6">
         <AddressBook addresses={addresses} />

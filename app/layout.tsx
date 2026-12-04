@@ -19,6 +19,7 @@ import { festivalForTheme } from "@/lib/festivals/calendar";
 import { RobinCursor } from "@/components/motion/RobinCursor";
 import { NavProgress } from "@/components/motion/NavProgress";
 import { siteImage } from "@/lib/content/imagery";
+import { getValentineMotion } from "@/lib/theme/valentine-motion-settings";
 import { getActiveTheme } from "@/lib/theme/active";
 import { getThemePreviewOverride } from "@/lib/theme/preview";
 import { resolveTheme } from "@/lib/theme/themes";
@@ -54,6 +55,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await getServerUser();
   const [theme, previewId] = await Promise.all([getActiveTheme(), getThemePreviewOverride()]);
+  const motion = theme.id === "valentines" ? (await getValentineMotion()).effects : null;
   const festival = festivalForTheme(theme.id);
   const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
   const requestHeaders = await headers();
@@ -68,6 +70,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme={theme.id}
+      data-valentine-motion={motion ? Object.entries(motion).filter(([, enabled]) => enabled).map(([key]) => key).join(" ") : undefined}
       data-hero-header={heroHeader ? "true" : undefined}
       className={`${newsreader.variable} ${dmSans.variable} h-full antialiased`}
     >

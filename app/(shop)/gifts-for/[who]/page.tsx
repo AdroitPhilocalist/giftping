@@ -37,7 +37,7 @@ export default async function GiftsForPage({ params, searchParams }: { params: P
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden border-b border-brand-dark/[0.06] bg-brand-accent/70">
+      <section className="shop-scene relative isolate overflow-hidden border-b border-brand-dark/[0.06] bg-brand-accent/70">
         {portrait ? <HeroBackdrop image={portrait} priority className="w-[45%] [mask-image:linear-gradient(to_right,transparent_0%,black_55%)]" /> : <Jaali className="opacity-[0.07]" />}
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="rise max-w-xl">

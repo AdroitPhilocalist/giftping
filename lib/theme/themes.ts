@@ -26,6 +26,7 @@ export const THEMES: Record<string, ThemeDef> = {
   // Festivals — scheduled/previewed in /admin/themes. A festival that also has an entry in lib/festivals/calendar.ts gets the countdown and floating ambience.
   diwali: { id: "diwali", label: "Diwali", kind: "festival", announcement: "Light up someone's Diwali — gifts that glow." },
   christmas: { id: "christmas", label: "Christmas", kind: "festival", announcement: "The season of giving is here — gifts worth unwrapping." },
+  valentines: { id: "valentines", label: "Valentine's Day", kind: "festival", announcement: "Thoughtful gifts for the people you love." },
   // Test themes: they exist to prove that a complete restyle is only variables. They are never offered for scheduling.
   "demo-night": { id: "demo-night", label: "Demo · Night", kind: "demo", announcement: DEFAULT_ANNOUNCEMENT },
   "demo-jewel": { id: "demo-jewel", label: "Demo · Jewel", kind: "demo", announcement: "A festive-style makeover — colours only, no page changed." },

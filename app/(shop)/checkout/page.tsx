@@ -39,7 +39,7 @@ export default async function CheckoutPage() {
   const items = (
     <div className="space-y-4">
       {Array.from(groups.entries()).map(([vendorId, group]) => (
-        <div key={vendorId} className="rounded-card border border-brand-dark/[0.06] bg-brand-surface p-4 shadow-card">
+        <div key={vendorId} className="parcel-paper rounded-card border border-brand-dark/[0.06] bg-brand-surface p-4 shadow-card">
           <div className="flex items-center justify-between border-b border-brand-dark/10 pb-2 text-sm">
             <span className="flex items-center gap-2 font-heading text-brand-dark">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><Store className="h-3.5 w-3.5" aria-hidden="true" /></span>
@@ -83,7 +83,7 @@ export default async function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="purchase-heading flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.28em] text-brand-secondary-dark">Almost there</p>
           <h1 className="mt-2 font-heading text-4xl text-brand-dark">Check<span className="accent-word">out</span></h1>

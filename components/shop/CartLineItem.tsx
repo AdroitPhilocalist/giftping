@@ -37,7 +37,7 @@ export function CartLineItem({ line }: { line: CartLine }) {
   const { engraving, recipientName, giftMessage, occasion } = line.personalization;
 
   return (
-    <li className={cn("flex gap-4 py-5", isPending && "opacity-60")}>
+    <li className={cn("cart-line flex gap-4 py-5", isPending && "opacity-60")}>
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-button border border-brand-dark/10 shadow-sm sm:h-28 sm:w-28">
         <ProductImage src={line.imageUrl} alt={line.name} className="h-full w-full" sizes="112px" />
       </div>
@@ -94,7 +94,7 @@ export function CartLineItem({ line }: { line: CartLine }) {
           </p>
         ) : null}
 
-        <div className="mt-3 flex items-center justify-between">
+        <div className="cart-line-actions mt-3 flex items-center justify-between">
           {purchasable ? (
             <div className="flex items-center rounded-full border border-brand-dark/15 bg-brand-surface">
               <button

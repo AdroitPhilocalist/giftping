@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Star, Trash2 } from "lucide-react";
@@ -8,6 +8,7 @@ import { deleteProductImageAction, setPrimaryImageAction } from "@/lib/vendor/ac
 import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { prepareForUpload } from "@/lib/client/prepare-image";
+import type { ProductBackground } from "@/lib/product-images/backgrounds";
 
 export interface ManagedImage {
   id: string;
@@ -17,20 +18,34 @@ export interface ManagedImage {
   is_primary: boolean;
 }
 
-export function ImageManager({ productId, images }: { productId: string; images: ManagedImage[] }) {
+export function ImageManager({ productId, images, backgrounds = [] }: { productId: string; images: ManagedImage[]; backgrounds?: readonly ProductBackground[] }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [backgroundId, setBackgroundId] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewRef = useRef<string | null>(null);
+  useEffect(() => () => { if (previewRef.current) URL.revokeObjectURL(previewRef.current); }, []);
+  function selectFiles(files: File[]) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = files.length === 1 ? URL.createObjectURL(files[0]) : null;
+    setPreviewUrl(previewRef.current);
+    setSelectedFiles(files);
+    setBackgroundId("");
+  }
+  const background = backgrounds.find((item) => item.id === backgroundId);
   const [isPending, startTransition] = useTransition();
 
-  async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return;
     setUploading(true);
     let uploaded = 0;
-    for (const file of Array.from(files)) {
+    for (const file of files) {
       try {
         const body = new FormData();
         body.set("productId", productId);
+        if (backgroundId) body.set("background", backgroundId);
         body.set("file", await prepareForUpload(file), file.name);
         const response = await fetch("/api/vendor/upload-image", { method: "POST", body });
         const json = (await response.json()) as { error?: string };
@@ -45,6 +60,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
     }
     setUploading(false);
     if (inputRef.current) inputRef.current.value = "";
+    selectFiles([]);
     if (uploaded > 0) {
       toast(`${uploaded} photo${uploaded === 1 ? "" : "s"} uploaded`);
       router.refresh();
@@ -76,9 +92,18 @@ export function ImageManager({ productId, images }: { productId: string; images:
           accept="image/jpeg,image/png,image/webp"
           multiple
           className="hidden"
-          onChange={(e) => void handleFiles(e.target.files)}
+          onChange={(e) => selectFiles(Array.from(e.target.files ?? []))}
         />
       </div>
+
+      {selectedFiles.length > 0 ? (
+        <div className="mt-4 space-y-4 rounded-xl border border-brand-dark/10 bg-brand-accent/20 p-4">
+          <div><h3 className="font-medium text-brand-dark">Preview your photo</h3><p className="mt-1 text-xs text-brand-muted">{selectedFiles.length === 1 ? selectedFiles[0].name : `${selectedFiles.length} photos selected`}</p></div>
+          {backgrounds.length > 0 ? <><p className="text-xs leading-relaxed text-brand-muted">Choose a background for transparent PNG or WebP cutouts. White-background photos must be made transparent first; use the original option to upload them unchanged. The same selection applies to all selected photos.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setBackgroundId("")} aria-pressed={!backgroundId} className={`rounded-full border px-3 py-1.5 text-xs ${!backgroundId ? "border-brand-primary bg-brand-primary text-brand-on-primary" : "border-brand-dark/20 bg-brand-surface"}`}>Original photo</button>{backgrounds.map((item) => <button type="button" key={item.id} onClick={() => setBackgroundId(item.id)} aria-pressed={backgroundId === item.id} className={`rounded-full border px-3 py-1.5 text-xs ${backgroundId === item.id ? "border-brand-primary bg-brand-primary text-brand-on-primary" : "border-brand-dark/20 bg-brand-surface"}`}>{item.label}</button>)}</div></> : null}
+          {previewUrl ? <div role="img" aria-label="Selected product photo preview" className="relative aspect-square w-full max-w-64 overflow-hidden rounded-xl bg-brand-surface" style={background ? { backgroundImage: `url('/images/product-backgrounds/${background.filename}')`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}><div className={background ? "absolute inset-[10%]" : "absolute inset-0"} style={{ backgroundImage: `url('${previewUrl}')`, backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain" }} /></div> : <p className="text-xs text-brand-muted">Select a single photo to preview it before uploading.</p>}
+          <div className="flex flex-wrap gap-2"><Button type="button" size="sm" disabled={uploading} onClick={() => void handleFiles(selectedFiles)}>{uploading ? "Uploading…" : "Upload photos"}</Button><Button type="button" size="sm" variant="secondary" disabled={uploading} onClick={() => { selectFiles([]); if (inputRef.current) inputRef.current.value = ""; }}>Cancel</Button></div>
+        </div>
+      ) : null}
 
       {images.length === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed border-brand-dark/15 p-8 text-center text-sm text-brand-muted">

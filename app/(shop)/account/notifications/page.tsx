@@ -23,7 +23,7 @@ export default async function NotificationSettingsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <Link href="/account" className="text-sm text-brand-muted hover:underline">← My Account</Link>
-      <h1 className="mt-2 font-heading text-3xl text-brand-dark">Notification settings</h1>
+      <h1 className="account-page-heading mt-2 font-heading text-3xl text-brand-dark">Notification settings</h1>
       <p className="mt-1 text-sm text-brand-muted">Choose which emails you&apos;d like. You&apos;ll always see updates inside GiftPing, and order emails about payments and delivery are important — keep those on.</p>
       <MarketingConsentCard initialOn={me?.marketing_opt_in ?? false} changedLabel={changedLabel} />
       <PushControls />

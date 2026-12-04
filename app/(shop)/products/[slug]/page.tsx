@@ -201,7 +201,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
         <PersonalizationPreviewProvider>
         <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-          <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="shop-photo-mount lg:sticky lg:top-28 lg:self-start">
             <ProductGallery images={images} productName={product.name} engraving={engraving} />
           </div>
 
@@ -225,7 +225,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </p>
             ) : null}
 
-            <div className="mt-6 border-t border-brand-dark/10 pt-6">
+            <div className="shop-order-rule mt-6 border-t border-brand-dark/10 pt-6">
               <ProductBuyBox
                 engraving={engraving}
                 productId={product.id}
