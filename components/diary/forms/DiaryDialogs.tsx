@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "@/components/ui/Toast";
 import { useDiaryMode } from "../DiaryMode";
+import { useReminderDefaults } from "../ReminderDefaultsProvider";
 import { prepareForUpload } from "@/lib/client/prepare-image";
 import {
   deleteContactAction, deleteEventAction, deleteGiftAction, logGiftAction, saveContactAction, saveEventAction, setEventActiveAction,
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils/cn";
 import { Select } from "@/components/ui/Select";
 
 type EventType = (typeof EVENT_TYPES)[number];
-const REMINDER_PRESETS = [1, 3, 7, 14, 30];
+const REMINDER_PRESETS = [1, 3, 7, 14, 21, 30, 45, 60];
 
 async function sendPhoto(contactId: string, file: File): Promise<string | null> {
   try {
@@ -141,6 +142,7 @@ export function DateDialog({ people, contactId, contactName, event, defaultType,
   trigger: (open: () => void) => ReactNode;
 }) {
   const router = useRouter();
+  const defaultReminderDays = useReminderDefaults();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +152,8 @@ export function DateDialog({ people, contactId, contactName, event, defaultType,
     title: event?.title ?? "",
     eventDate: event?.event_date ?? "",
     isRecurring: event?.is_recurring ?? true,
-    reminderDays: event?.reminder_days ?? [7, 3],
+    reminderDays: event?.reminder_days ?? [],
+    remindersEnabled: event ? event.is_active && event.reminders_enabled !== false : true,
     notes: event?.notes ?? "",
   });
   const [form, setForm] = useState(initial);
@@ -206,13 +209,15 @@ export function DateDialog({ people, contactId, contactName, event, defaultType,
             </PaperField>
             <div className="sm:pt-6"><SwitchRow id="d-rep" checked={form.isRecurring} onChange={(v) => set("isRecurring", v)} label="Every year" /></div>
           </div>
-          <PaperField label="Remind me" hint="Up to four. Choose none to keep the date without reminders.">
+          <SwitchRow id="d-reminders" checked={form.remindersEnabled} onChange={(v) => set("remindersEnabled", v)} label="Reminders for this occasion" />
+          {form.remindersEnabled ? <PaperField label="Your reminders" hint="GiftPing’s standard reminders apply automatically. Choose up to four extra days.">
+            <p className="dy-hand text-[1.2rem]">{defaultReminderDays.length ? `Standard: ${defaultReminderDays.join(", ")} days before` : "No standard reminders are set right now."}</p>
             <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="Reminders">
-              {REMINDER_PRESETS.map((d) => (
+              {REMINDER_PRESETS.filter((d) => !defaultReminderDays.includes(d)).map((d) => (
                 <button key={d} type="button" className="dy-chip" aria-pressed={form.reminderDays.includes(d)} onClick={() => toggleDay(d)}><Bell className="h-3.5 w-3.5" aria-hidden="true" />{d === 1 ? "1 day" : `${d} days`} before</button>
               ))}
             </div>
-          </PaperField>
+          </PaperField> : <p className="dy-hand text-[1.2rem]">Reminders are off. This date will stay in your diary.</p>}
           <PaperField label="Notes" htmlFor="d-notes"><textarea id="d-notes" className="dy-field" value={form.notes} maxLength={500} onChange={(e) => set("notes", e.target.value)} placeholder="Anything to remember?" /></PaperField>
           <PaperError message={error} />
           <FormButtons pending={pending} submitLabel="Save date" onCancel={() => setOpen(false)} tone="green" />

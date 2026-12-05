@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/db/admin";
 import { appBaseUrl, notifyUser } from "@/lib/notifications/notify";
 import { buildDataExportEmail } from "@/lib/notifications/templates";
 import { buildDataExportPdf } from "@/lib/account/export-pdf";
+import { getReminderDefaults } from "@/lib/diary/reminder-settings-server";
+import { effectiveReminderDays } from "@/lib/diary/reminder-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,18 @@ export async function POST() {
 
   // Include the applicant's licence disclosure in their own data export.
   const exported = result.data && typeof result.data === "object" && !Array.isArray(result.data) ? result.data as Record<string, unknown> : null;
+  if (exported?.gifting_diary && typeof exported.gifting_diary === "object" && !Array.isArray(exported.gifting_diary)) {
+    const { data: events, error: eventError } = await admin.from("diary_events").select("event_type,title,event_date,is_recurring,notes,reminder_days,reminders_enabled,is_active,contact:diary_contacts!inner(name)").eq("user_id", user.id).order("event_date");
+    if (eventError) return NextResponse.json({ error: "We couldn't prepare your diary data. Please try again." }, { status: 500 });
+    let defaults: number[];
+    try { defaults = await getReminderDefaults(); } catch { return NextResponse.json({ error: "We couldn't prepare your reminder settings. Please try again." }, { status: 500 }); }
+    exported.gifting_diary = { ...exported.gifting_diary as Record<string, unknown>, dates: (events ?? []).map((event) => ({
+      person: (Array.isArray(event.contact) ? event.contact[0] : event.contact)?.name ?? null,
+      type: event.event_type, title: event.title, date: event.event_date, repeats_yearly: event.is_recurring, notes: event.notes,
+      reminder_days_before: effectiveReminderDays(defaults, event.reminder_days, event.is_active && event.reminders_enabled),
+      reminders_on: event.is_active && event.reminders_enabled,
+    })) };
+  }
   if (exported?.boutique && typeof exported.boutique === "object" && !Array.isArray(exported.boutique)) {
     const { data: vendor, error: licenceError } = await admin.from("vendors").select("details:vendor_private(licence_status, licence_details)").eq("user_id", user.id).maybeSingle();
     if (licenceError) {

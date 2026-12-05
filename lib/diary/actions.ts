@@ -117,6 +117,8 @@ export async function saveEventAction(raw: EventInput, id?: string): Promise<Dia
     event_date: e.eventDate,
     is_recurring: e.isRecurring,
     reminder_days: e.reminderDays,
+    reminders_enabled: e.remindersEnabled,
+    is_active: true,
     notes: e.notes,
   };
   const client = await createClient();
@@ -147,7 +149,7 @@ export async function setEventActiveAction(id: string, active: boolean): Promise
   const g = await gate();
   if ("error" in g) return g;
   if (!idSchema.safeParse(id).success) return { error: "Invalid date." };
-  const { error } = await (await createClient()).from("diary_events").update({ is_active: active }).eq("id", id).eq("user_id", g.userId);
+  const { error } = await (await createClient()).from("diary_events").update({ is_active: true, reminders_enabled: active }).eq("id", id).eq("user_id", g.userId);
   if (error) return { error: "Couldn't update reminders. Please try again." };
   refresh();
   return {};

@@ -57,9 +57,10 @@ export const eventSchema = z.object({
   reminderDays: z
     .array(z.coerce.number().int().min(1, "Reminders are 1–60 days before").max(60, "Reminders are 1–60 days before"))
     .max(4, "Choose up to 4 reminders")
-    .default([7, 3])
+    .default([])
     .transform((d) => Array.from(new Set(d)).sort((a, b) => b - a)),
   notes: optionalText(500),
+  remindersEnabled: z.boolean().default(true),
 });
 export type EventInput = z.input<typeof eventSchema>;
 

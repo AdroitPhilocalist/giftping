@@ -35,7 +35,7 @@ export function DateCards({ contactId, contactName, events, moments, themeId }: 
                     <p className="mt-2"><DateRibbon daysAway={m.daysAway} label={m.daysAway <= 0 ? "Today!" : `In ${daysLabel(m.daysAway)}`} size="sm" /></p>
                   ) : <p className="dy-cap mt-2">This date has passed</p>}
                   <div className="mt-3 space-y-2">
-                    <ReminderSwitch id={e.id} active={e.is_active} />
+                    <ReminderSwitch id={e.id} active={e.is_active && e.reminders_enabled !== false} />
                     <span className="flex items-center gap-3">
                       <EditDateButton contactId={contactId} contactName={contactName} event={e} label={occasionName(e.event_type, e.title)} />
                       <RemoveButton kind="event" id={e.id} name={occasionName(e.event_type, e.title)} />

@@ -24,6 +24,7 @@ export interface DiaryEventRow {
   event_date: string;
   is_recurring: boolean;
   reminder_days: number[];
+  reminders_enabled?: boolean;
   is_active: boolean;
   notes: string | null;
   /** when the date was added to the diary — moments before it can't have been "missed" */

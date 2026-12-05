@@ -10,7 +10,7 @@ export async function getDiaryRows(userId: string) {
   const supabase = await createClient();
   const [contacts, events, gifts, plans, profile] = await Promise.all([
     supabase.from("diary_contacts").select("id, name, relationship, interests, gift_preferences, notes, budget_max, is_favorite, tagline, photo_url").eq("user_id", userId).order("name"),
-    supabase.from("diary_events").select("id, contact_id, event_type, title, event_date, is_recurring, reminder_days, is_active, notes, created_at").eq("user_id", userId),
+    supabase.from("diary_events").select("id, contact_id, event_type, title, event_date, is_recurring, reminder_days, reminders_enabled, is_active, notes, created_at").eq("user_id", userId),
     supabase
       .from("gift_history")
       .select("id, contact_id, gift_name, product_id, event_type, amount, gifted_at, notes, item:order_items(product_id, product_name, product_image)")

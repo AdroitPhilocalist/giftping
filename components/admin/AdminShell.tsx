@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftToLine, ArrowRightToLine, ArrowUpRight, BarChart3, Building2,
-  ChevronDown, CircleDollarSign, Gift, GiftIcon, Image, LayoutDashboard, Mail,
+  BellRing, ChevronDown, CircleDollarSign, Gift, GiftIcon, Image, LayoutDashboard, Mail,
   Menu, PackageSearch, Palette, RotateCcw, Search, Shapes, ShoppingBag,
   Store, Tag, Tags, Users, X, type LucideIcon,
 } from "lucide-react";
@@ -30,6 +30,7 @@ const GROUPS: NavGroup[] = [
   ] },
   { label: "Customers & growth", items: [
     { label: "Users", href: "/admin/users", icon: Users, keywords: "customers accounts" },
+    { label: "Diary reminders", href: "/admin/diary-reminders", icon: BellRing, keywords: "occasion birthday schedule notifications" },
     { label: "Corporate", href: "/admin/corporate-enquiries", icon: Building2, keywords: "enquiries business" },
     { label: "Coupons", href: "/admin/coupons", icon: Tag, keywords: "discounts offers" },
     { label: "GiftPing Score", href: "/admin/gift-score", icon: GiftIcon, keywords: "rewards loyalty" },

@@ -9,6 +9,8 @@ import type { DiaryGiftRow } from "@/lib/diary/view";
 import { loadCandidatePool, type CandidatePool } from "@/lib/diary/candidates";
 import { suggestGifts } from "@/lib/diary/suggestion-matcher";
 import { formatCurrency } from "@/lib/utils/format";
+import { getReminderDefaults } from "@/lib/diary/reminder-settings-server";
+import { effectiveReminderDays } from "@/lib/diary/reminder-settings";
 
 /**
  * The daily diary reminder run (Vercel Cron -> /api/cron/diary-reminders).
@@ -40,6 +42,7 @@ const PAGE = 500;
 export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryRun?: boolean }): Promise<ReminderRunSummary> {
   const now = opts.now ?? new Date();
   const admin = createAdminClient();
+  const defaults = await getReminderDefaults();
   const summary: ReminderRunSummary = {
     eventsScanned: 0, remindersDue: 0, inAppSent: 0, emailSent: 0, emailSkippedNoProvider: 0, emailSkippedOptOut: 0, pushSent: 0, pushNotSubscribed: 0, pushSkippedOptOut: 0, duplicatesSkipped: 0, errors: 0,
   };
@@ -65,11 +68,12 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
     const { data: events, error } = await admin
       .from("diary_events")
       .select(
-        `id, user_id, contact_id, event_type, title, event_date, is_recurring, reminder_days,
+        `id, user_id, contact_id, event_type, title, event_date, is_recurring, reminder_days, reminders_enabled,
          contact:diary_contacts!inner ( name, relationship, interests, gift_preferences, budget_max ),
          owner:users!inner ( email, full_name, timezone, deleted_at, anonymized_at )`,
       )
       .eq("is_active", true)
+      .eq("reminders_enabled", true)
       .order("id")
       .range(offset, offset + PAGE - 1);
     if (error) throw error;
@@ -82,7 +86,7 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
       const contact = Array.isArray(event.contact) ? event.contact[0] : event.contact;
       if (!owner || !contact || owner.deleted_at || owner.anonymized_at) return [];
       const today = localDateIn(owner.timezone, now);
-      return dueReminders({ eventDate: event.event_date, isRecurring: event.is_recurring, reminderDays: event.reminder_days, today }).map((d) => ({ event, owner, contact, ...d }));
+      return dueReminders({ eventDate: event.event_date, isRecurring: event.is_recurring, reminderDays: effectiveReminderDays(defaults, event.reminder_days, event.reminders_enabled), today }).map((d) => ({ event, owner, contact, ...d }));
     });
     summary.remindersDue += due.length;
     if (due.length === 0) {

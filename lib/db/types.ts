@@ -660,6 +660,7 @@ export type Database = {
           last_reminded_at: string | null
           notes: string | null
           reminder_days: number[]
+          reminders_enabled: boolean
           reminder_days_before: number
           title: string | null
           updated_at: string
@@ -676,6 +677,7 @@ export type Database = {
           last_reminded_at?: string | null
           notes?: string | null
           reminder_days?: number[]
+          reminders_enabled?: boolean
           reminder_days_before?: number
           title?: string | null
           updated_at?: string
@@ -692,6 +694,7 @@ export type Database = {
           last_reminded_at?: string | null
           notes?: string | null
           reminder_days?: number[]
+          reminders_enabled?: boolean
           reminder_days_before?: number
           title?: string | null
           updated_at?: string
