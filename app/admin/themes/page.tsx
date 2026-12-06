@@ -9,7 +9,9 @@ import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
 import { resolveTheme, schedulableThemes, THEMES } from "@/lib/theme/themes";
 import { getThemePreviewOverride } from "@/lib/theme/preview";
-import { themeScheduleStatus } from "@/lib/theme/schedule";
+import { getStorefrontChoice } from "@/lib/db/themes";
+import { StorefrontThemeControl } from "@/components/admin/StorefrontThemeControl";
+import { resolveScheduledThemeId, themeScheduleStatus } from "@/lib/theme/schedule";
 import { getHomeAnimations } from "@/lib/home/animation-settings";
 import { AnimationSwitches } from "@/components/admin/AnimationSwitches";
 import { getValentineMotion } from "@/lib/theme/valentine-motion-settings";
@@ -21,14 +23,21 @@ const VARIANT = { live: "primary", paused: "neutral", scheduled: "gold", expired
 
 export default async function AdminThemesPage() {
   await requireRole("admin");
-  const [{ data: schedules }, previewing, homeAnimationSettings, valentineMotion] = await Promise.all([
+  const [{ data: schedules, error: scheduleError }, previewing, homeAnimationSettings, valentineMotion, storefront] = await Promise.all([
     // The admin's own session: RLS (is_admin) lets them see paused/scheduled/expired rows the public can't.
     (await createClient()).from("site_themes").select("*").order("starts_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
     getThemePreviewOverride(),
     getHomeAnimations(),
     getValentineMotion(),
+    getStorefrontChoice(),
   ]);
   const festivals = schedulableThemes();
+  const windows = (schedules ?? []).map((row) => ({
+    id: row.id, themeId: row.theme_id, startsAt: row.starts_at, endsAt: row.ends_at,
+    isActive: row.is_active, createdAt: row.created_at,
+  }));
+  const scheduled = resolveTheme(resolveScheduledThemeId(windows));
+  const live = storefront.choice === "schedule" ? scheduled : resolveTheme(storefront.choice);
 
   return (
     <div className="space-y-8">
@@ -39,7 +48,8 @@ export default async function AdminThemesPage() {
         </p>
       </div>
 
-      <HomeAnimationSettings initial={homeAnimationSettings.animations} loadError={homeAnimationSettings.error} />
+      <StorefrontThemeControl choice={storefront.choice} liveLabel={live.label} scheduledLabel={scheduled.label}
+        previewLabel={previewing ? resolveTheme(previewing).label : null} unavailable={storefront.error || Boolean(scheduleError)} />
       <AnimationSwitches
         title="Valentine’s Day motion"
         description="Choose the effects for the Valentine’s theme. Visitors who prefer reduced motion see the still designs."
@@ -53,15 +63,14 @@ export default async function AdminThemesPage() {
         savedMessage="Saved. These settings apply when the Valentine’s theme is shown."
         saveAction={saveValentineMotion}
       />
-      <ThemePreviewPanel themes={Object.values(THEMES)} previewing={previewing} />
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-xl text-brand-dark">Scheduled themes</h2>
-          {festivals.length > 0 ? <ThemeScheduleDialog themes={festivals} /> : null}
+          {festivals.length > 0 ? <ThemeScheduleDialog themes={festivals} windows={windows} manual={storefront.choice !== "schedule"} /> : null}
         </div>
 
-        {festivals.length === 0 ? (
+        {scheduleError ? <p role="alert" className="mt-4 text-sm text-brand-muted">Could not load the theme schedules.</p> : festivals.length === 0 ? (
           <div className="mt-4 flex flex-col items-center gap-2 rounded-card border border-dashed border-brand-dark/15 p-10 text-center">
             <PartyPopper className="h-8 w-8 text-brand-dark/25" />
             <p className="max-w-sm text-sm text-brand-muted">
@@ -70,7 +79,7 @@ export default async function AdminThemesPage() {
             <Link href="/design" className="text-xs font-medium text-brand-secondary-dark underline underline-offset-2">See the live style sheet</Link>
           </div>
         ) : !schedules || schedules.length === 0 ? (
-          <p className="mt-4 rounded-card border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-muted">Nothing scheduled yet — the site shows the native look until you add one.</p>
+          <p className="mt-4 rounded-card border border-dashed border-brand-dark/15 p-10 text-center text-sm text-brand-muted">No saved festival schedules.</p>
         ) : (
           <ul className="mt-4 divide-y divide-brand-dark/10 overflow-hidden rounded-card border border-brand-dark/10 bg-brand-surface">
             {schedules.map((s) => {
@@ -81,14 +90,14 @@ export default async function AdminThemesPage() {
                 <li key={s.id} className="flex flex-wrap items-center gap-4 p-4">
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-brand-dark">
-                      {label} <Badge variant={VARIANT[status]}>{status}</Badge>
+                      {label} <Badge variant={VARIANT[status]}>{status === "live" ? "Within dates" : status}</Badge>
                     </p>
                     <p className="text-xs text-brand-muted">
                       {[s.note, s.starts_at && `from ${istDate(s.starts_at)}`, s.ends_at && `until ${istDate(s.ends_at)}`].filter(Boolean).join(" · ") || "No dates set — runs until paused."}
                     </p>
                   </div>
                   <div className="flex items-center gap-5">
-                    <ThemeScheduleDialog themes={festivals} initial={form} />
+                    <ThemeScheduleDialog themes={festivals} windows={windows} manual={storefront.choice !== "schedule"} initial={form} />
                     <ThemeScheduleRowActions id={s.id} active={s.is_active} />
                   </div>
                 </li>
@@ -97,6 +106,8 @@ export default async function AdminThemesPage() {
           </ul>
         )}
       </div>
+      <ThemePreviewPanel themes={Object.values(THEMES)} previewing={previewing} />
+      <HomeAnimationSettings initial={homeAnimationSettings.animations} loadError={homeAnimationSettings.error} />
     </div>
   );
 }

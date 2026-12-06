@@ -6,6 +6,7 @@ import { z } from "zod";
 import { endOfDayIST, startOfDayIST } from "@/lib/admin/coupons";
 import { getServerUser, requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
+import { STOREFRONT_CHOICE_KEY, isStorefrontChoice } from "@/lib/theme/storefront-choice";
 import { SITE_THEMES_TAG } from "@/lib/db/themes";
 import { THEME_PREVIEW_COOKIE } from "@/lib/theme/preview";
 import { isThemeId, schedulableThemes } from "@/lib/theme/themes";
@@ -90,5 +91,20 @@ export async function setThemePreviewAction(themeId: string | null): Promise<{ e
     });
   }
   revalidatePath("/", "layout");
+  return {};
+}
+
+
+export async function setStorefrontChoiceAction(choice: unknown): Promise<{ error?: string }> {
+  const user = await admin();
+  if (!user) return { error: "Admin access required." };
+  if (!isStorefrontChoice(choice)) return { error: "Unknown storefront choice." };
+
+  const { error } = await (await createClient()).from("platform_settings").upsert({
+    key: STOREFRONT_CHOICE_KEY, value: choice, updated_by: user.id,
+    description: "Manual storefront theme or automatic scheduling",
+  });
+  if (error) return { error: "Could not update the live storefront. Please try again." };
+  refresh();
   return {};
 }

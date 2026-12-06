@@ -1,4 +1,5 @@
 import "server-only";
+import { STOREFRONT_CHOICE_KEY, isStorefrontChoice, type StorefrontChoice } from "@/lib/theme/storefront-choice";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/db/admin";
 import { resolveScheduledThemeId, type ThemeScheduleRow } from "@/lib/theme/schedule";
@@ -75,3 +76,18 @@ export const getScheduledThemeId = unstable_cache(
   ["scheduled-theme-id"],
   { tags: [SITE_THEMES_TAG], revalidate: REVALIDATE_SECONDS },
 );
+
+// Cache independently of the schedules. A manual choice stays active across schedule boundaries.
+export const getStorefrontChoice = unstable_cache(async (): Promise<{ choice: StorefrontChoice; error: boolean }> => {
+  try {
+    const { data, error } = await createAdminClient().from("platform_settings")
+      .select("value").eq("key", STOREFRONT_CHOICE_KEY).maybeSingle();
+    if (error) throw error;
+    const choice = data ? data.value : "schedule";
+    if (!isStorefrontChoice(choice)) throw new Error("Invalid storefront theme choice");
+    return { choice, error: false };
+  } catch (error) {
+    console.error("Could not load storefront theme choice", error);
+    return { choice: "schedule", error: true };
+  }
+}, ["storefront-theme-choice"], { tags: [SITE_THEMES_TAG], revalidate: REVALIDATE_SECONDS });
