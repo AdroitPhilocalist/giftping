@@ -18,9 +18,9 @@ export function VendorOrderDetails({ order }: { order: VendorOrder }) {
       <Button size="sm" variant="ghost" className="h-auto min-h-0 px-0 py-1 text-brand-secondary-dark" onClick={() => setOpen(true)}>
         <Eye className="h-3.5 w-3.5" aria-hidden="true" /> View order details
       </Button>
-      <Modal open={open} onOpenChange={setOpen} title={order.orderNumber} description={`${order.items.length} ${order.items.length === 1 ? "item" : "items"} for fulfilment`} className="max-h-[calc(100vh-2rem)] max-w-3xl overflow-y-auto">
+      <Modal open={open} onOpenChange={setOpen} title={order.orderNumber} description={`${order.items.length} product ${order.items.length === 1 ? "line" : "lines"}`} className="max-h-[calc(100vh-2rem)] max-w-3xl overflow-y-auto">
         <section>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">Items to pack</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">Order items</p>
           <ul className="mt-2 divide-y divide-brand-dark/10 overflow-hidden rounded-xl border border-brand-dark/10 bg-brand-surface">
             {order.items.map((item) => {
               const p = (item.personalization ?? {}) as Record<string, string>;

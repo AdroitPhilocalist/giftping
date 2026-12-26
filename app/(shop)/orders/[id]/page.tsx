@@ -25,6 +25,7 @@ import { getReturnWindowDays } from "@/lib/commerce/returns";
 import { getMyOrder } from "@/lib/db/orders";
 import { getReviewedProducts } from "@/lib/db/reviews";
 import { formatCurrency } from "@/lib/utils/format";
+import { getFulfilmentIssues } from "@/lib/db/fulfilment-issues";
 
 export const metadata = { title: "Your Order — GiftPing" };
 
@@ -50,6 +51,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   // windowDays/theme/reviewedProductIds don't depend on the order itself — fetch alongside it, not after it.
   const [order, windowDays, theme, reviewedProducts] = await Promise.all([getMyOrder(id, user.id), getReturnWindowDays(), getActiveTheme(), getReviewedProducts(user.id)]);
   if (!order) notFound();
+  const issues = await getFulfilmentIssues([id]);
 
   const progress = describeOrderProgress(order.status);
   const address = (order.delivery_address ?? {}) as Address;
@@ -63,6 +65,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
       <OrderCelebration />
+      {issues.length > 0 && <section aria-label="Order fulfilment updates" className="mb-6 space-y-3">{issues.map((issue) => <div key={issue.id} className="rounded-2xl border border-brand-secondary/30 bg-brand-accent/40 p-4 text-sm text-brand-dark"><p className="font-semibold">Update from {byVendor.get(issue.vendor_id)?.name ?? "the vendor"}</p><p className="mt-1 whitespace-pre-wrap">Reason: {issue.reason}</p><p className="mt-2">{issue.resolved_at ? "GiftPing has closed this report. Please contact us if you need an update about your order." : "GiftPing is reviewing this and will contact you about the next steps. Your order has not been automatically cancelled."}</p></div>)}</section>}
       <Link href="/orders" className="mb-4 inline-block text-sm text-brand-muted hover:text-brand-dark hover:underline">← All orders</Link>
       <OrderHero
         orderNumber={order.order_number}

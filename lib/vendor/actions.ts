@@ -28,6 +28,28 @@ export interface VendorActionResult {
   id?: string;
 }
 
+/** Stock-only update, guarded by ownership and the value last seen by the vendor. */
+export async function updateVendorStockAction(productId: string, variantId: string | null, expected: number, quantity: number): Promise<VendorActionResult> {
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 2147483647 || !Number.isInteger(expected) || expected < 0 || expected > 2147483647 || typeof productId !== "string" || (variantId !== null && typeof variantId !== "string")) return { error: "Enter a valid whole stock quantity." };
+  const user = await getServerUser();
+  if (!user) return { error: "Sign in again to continue." };
+  const vendor = await getMyVendor(user.id);
+  if (!vendor || vendor.status !== "approved") return { error: "Your vendor account isn't approved yet." };
+  const db = createAdminClient();
+  const { data: product, error: productError } = await db.from("products").select("id, slug").eq("id", productId).eq("vendor_id", vendor.id).maybeSingle();
+  if (productError || !product) return { error: "Product not found." };
+  const result = variantId
+    ? await db.from("product_variants").update({ stock_quantity: quantity }).eq("id", variantId).eq("product_id", productId).eq("is_active", true).eq("stock_quantity", expected).select("id").maybeSingle()
+    : await db.from("products").update({ stock_quantity: quantity }).eq("id", productId).eq("vendor_id", vendor.id).eq("stock_quantity", expected).select("id").maybeSingle();
+  if (result.error) return { error: "Couldn't update stock. Please try again." };
+  if (!result.data) return { error: "Stock changed since this page opened. Refresh and try again." };
+  revalidatePath("/vendor/products");
+  revalidatePath(`/vendor/products/${productId}`);
+  revalidatePath(`/products/${product.slug}`);
+  revalidatePath("/admin/products");
+  return { success: true };
+}
+
 // ---------------------------------------------------------------------------
 // Vendor application
 // ---------------------------------------------------------------------------

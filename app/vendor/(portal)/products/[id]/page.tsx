@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { availableProductBackgrounds } from "@/lib/storage/product-backgrounds";
 import { ImageManager } from "@/components/vendor/ImageManager";
 import { ProductForm } from "@/components/vendor/ProductForm";
+import { StockEditor } from "@/components/vendor/StockEditor";
 import { Badge } from "@/components/ui/Badge";
 import { getActiveCategoryOptions, getProductAttributeOptions, getProductTypeOptions, getVendorProduct, requireApprovedVendor } from "@/lib/db/vendor-portal";
 
@@ -45,9 +46,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Reviewer note: {product.rejection_reason}</p>
       ) : null}
 
+      <StockEditor productId={product.id} stock={product.stock_quantity} variants={product.variants.filter((v) => v.is_active)} />
       <ImageManager productId={product.id} images={images} backgrounds={backgrounds} />
 
       <ProductForm
+        key={`${product.stock_quantity}-${product.variants.map((v) => `${v.id}:${v.stock_quantity}`).join("|")}`}
         productId={product.id}
         categories={categories}
         productTypes={productTypes}

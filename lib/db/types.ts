@@ -39,6 +39,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      vendor_fulfilment_issues: {
+        Row: { id: string; order_id: string; vendor_id: string; reason: string; created_at: string; resolved_at: string | null; resolved_by: string | null }
+        Insert: { id?: string; order_id: string; vendor_id: string; reason: string; created_at?: string; resolved_at?: string | null; resolved_by?: string | null }
+        Update: { id?: string; order_id?: string; vendor_id?: string; reason?: string; created_at?: string; resolved_at?: string | null; resolved_by?: string | null }
+        Relationships: []
+      }
       product_vendor_prices: {
         Row: { product_id: string; unit_amount: number; vendor_gst_rate: number | null; updated_at: string }
         Insert: { product_id: string; unit_amount: number; vendor_gst_rate?: number | null; updated_at?: string }
@@ -3086,6 +3092,8 @@ export type Database = {
     }
     Functions: {
       anonymize_user: { Args: { p_user_id: string }; Returns: Json }
+      report_vendor_fulfilment_issue: { Args: { p_order_id: string; p_vendor_id: string; p_reason: string }; Returns: string }
+      accept_vendor_order_safely: { Args: { p_order_id: string; p_vendor_id: string }; Returns: string }
       moderate_live_product: { Args: { p_product_id: string; p_reason: string; p_hide: boolean }; Returns: undefined }
       approve_fixed_price_product: { Args: { p_product_id: string; p_mrp: number; p_selling: number; p_expected_cost: number; p_customer_gst_rate: number; p_variants: Json }; Returns: undefined }
       apply_shipment_update: {

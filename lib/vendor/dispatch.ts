@@ -41,18 +41,10 @@ export interface PackageInput {
 
 export async function acceptOrder(vendorId: string, orderId: string): Promise<{ error?: string }> {
   const admin = createAdminClient();
-  const { data: order } = await admin.from("orders").select("status").eq("id", orderId).maybeSingle();
-  if (!order || !PAID_STATES.includes(order.status)) return { error: "This order isn't ready to be accepted." };
-
-  const { data, error } = await admin
-    .from("order_items")
-    .update({ fulfilment_status: "confirmed" })
-    .eq("order_id", orderId)
-    .eq("vendor_id", vendorId)
-    .eq("fulfilment_status", "pending")
-    .select("id");
+  const { data, error } = await admin.rpc("accept_vendor_order_safely", { p_order_id: orderId, p_vendor_id: vendorId });
   if (error) return { error: "Couldn't accept the order. Please try again." };
-  if (!data || data.length === 0) return { error: "There's nothing waiting to be accepted on this order." };
+  if (data === "issue_open") return { error: "This order was reported to GiftPing. Wait for the admin to review it." };
+  if (data !== "accepted") return { error: "There's nothing waiting to be accepted on this order." };
   return {};
 }
 

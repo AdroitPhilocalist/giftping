@@ -180,6 +180,43 @@ h1, h2, h3, .font-heading {
     linear-gradient(100deg, var(--gp-hero-scrim) 0%, color-mix(in srgb, var(--gp-hero-scrim) 55%, transparent) 38%, transparent 68%),
     linear-gradient(to top, color-mix(in srgb, var(--gp-hero-scrim) 65%, transparent) 0%, transparent 30%);
 }
+.gp-hero-welcome {
+  color: #f8e8c9;
+  font-size: clamp(.68rem, 1.3vw, .84rem);
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgb(0 0 0 / .8);
+}
+.gp-hero-wordmark {
+  margin: .8rem 0 0;
+  color: #fff8e9;
+  font-size: clamp(2.2rem, 6.7vw, 5rem);
+  font-weight: 400;
+  letter-spacing: .18em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-shadow: 0 2px 5px rgb(0 0 0 / .7), 0 6px 30px rgb(0 0 0 / .6);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .gp-hero-wordmark {
+    background: linear-gradient(180deg, #ead3a0 0%, #fff9ed 28%, #fff9ed 68%, #dfbd7e 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / .65)) drop-shadow(0 5px 16px rgb(0 0 0 / .45));
+  }
+}
+.gp-hero-wordmark-rule {
+  display: block;
+  width: min(8rem, 30%);
+  height: 1px;
+  margin: 1.4rem 0 0;
+  background: linear-gradient(90deg, transparent, var(--gp-hero-gold-light), transparent);
+  box-shadow: 0 1px 5px rgb(0 0 0 / .4);
+}
 @media (max-width: 639px) {
   /* a phone crops the same photo much narrower, so the diagonal wash alone isn't enough — add a flatter bottom-up fade behind the stacked text */
   .gp-hero-scrim { background: linear-gradient(to top, var(--gp-hero-scrim) 0%, color-mix(in srgb, var(--gp-hero-scrim) 70%, transparent) 45%, color-mix(in srgb, var(--gp-hero-scrim) 20%, transparent) 75%, transparent 100%); }
@@ -555,7 +592,15 @@ h1, h2, h3, .font-heading {
   100% { transform: translateY(82px) scale(.92); opacity: 0; }
 }
 .gp-bag-product-drop { animation: gp-bag-product-drop 900ms cubic-bezier(.35,0,.65,1) both; transform-box: fill-box; transform-origin: center; }
-@media (prefers-reduced-motion: reduce) { .gp-bag-product-drop { display: none; } }
+@keyframes gp-bag-product-appear {
+  0%, 72% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.gp-bag-product-inside { animation: gp-bag-product-appear 900ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .gp-bag-product-drop { display: none; }
+  .gp-bag-product-inside { animation: none; }
+}
 
 @keyframes gp-basket-jiggle {
   0%, 100% { transform: rotate(0); }

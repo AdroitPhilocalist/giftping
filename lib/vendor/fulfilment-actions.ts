@@ -7,6 +7,7 @@ import { getRequestIp } from "@/lib/auth/request-ip";
 import { getServerUser } from "@/lib/auth/session";
 import { getMyVendor } from "@/lib/db/vendor-portal";
 import { acceptOrder, bookShipment, type DispatchResult } from "@/lib/vendor/dispatch";
+import { createAdminClient } from "@/lib/db/admin";
 
 const orderIdSchema = z.string().uuid();
 const packageSchema = z.object({
@@ -28,6 +29,19 @@ async function approvedVendor() {
 
 async function throttled() {
   return !(await checkRateLimit(dispatchRateLimit, await getRequestIp())).success;
+}
+
+export async function reportFulfilmentIssueAction(orderId: string, reason: string): Promise<{ error?: string }> {
+  const vendor = await approvedVendor();
+  if (!vendor) return { error: "Vendor access required." };
+  if (await throttled()) return { error: "Please wait a moment and try again." };
+  const parsed = z.string().trim().min(20, "Please explain the reason in at least 20 characters.").max(500).safeParse(reason);
+  if (!orderIdSchema.safeParse(orderId).success || !parsed.success) return { error: parsed.error?.issues[0]?.message ?? "Invalid order or reason." };
+  const { data, error } = await createAdminClient().rpc("report_vendor_fulfilment_issue", { p_order_id: orderId, p_vendor_id: vendor.id, p_reason: parsed.data });
+  if (error) { console.error("Fulfilment report failed", error); return { error: "Could not send the report. Please try again." }; }
+  if (data !== "reported") return { error: data === "already_reported" ? "This issue has already been reported." : "This order can no longer be reported. Refresh and contact GiftPing." };
+  revalidatePath("/vendor/orders"); revalidatePath(`/orders/${orderId}`); revalidatePath(`/admin/orders/${orderId}`);
+  return {};
 }
 
 export async function acceptOrderAction(orderId: string): Promise<{ error?: string }> {

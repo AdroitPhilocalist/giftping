@@ -64,6 +64,7 @@ export default async function VendorProductsPage() {
                 <Badge variant={status.variant} className={status.className}>
                   {status.label}
                 </Badge>
+                <Link href={`/vendor/products/${product.id}#stock`} className="text-sm font-medium text-brand-primary underline underline-offset-4">Update stock</Link>
                 <ProductRowActions productId={product.id} status={product.status} />
               </li>
             );

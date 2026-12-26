@@ -10,6 +10,9 @@ import { Badge } from "@/components/ui/Badge";
 import { getAdminOrder } from "@/lib/db/admin-orders";
 import { RETURN_REASONS, type ReturnReason } from "@/lib/commerce/refunds";
 import { formatCurrency } from "@/lib/utils/format";
+import { getFulfilmentIssues } from "@/lib/db/fulfilment-issues";
+import { createClient } from "@/lib/db/server";
+import { ClearFulfilmentIssue } from "@/components/admin/ClearFulfilmentIssue";
 
 export const metadata = { title: "Order — GiftPing Admin" };
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
@@ -21,6 +24,12 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
   if (!z.string().uuid().safeParse(id).success) notFound();
   const order = await getAdminOrder(id);
   if (!order) notFound();
+  const issues = await getFulfilmentIssues([id]);
+  const vendorIds = [...new Set(issues.map((issue) => issue.vendor_id))];
+  const db = await createClient();
+  const vendorResult = vendorIds.length ? await db.from("vendors").select("id,business_name").in("id", vendorIds) : { data: [], error: null };
+  if (vendorResult.error) throw vendorResult.error;
+  const vendorNames = new Map((vendorResult.data ?? []).map((vendor) => [vendor.id, vendor.business_name]));
 
   const customer = one(order.customer);
   const addr = (order.delivery_address ?? {}) as Record<string, string | null>;
@@ -54,6 +63,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">This order is cancelled but its payment is still captured — the refund didn&apos;t complete{capturedPayment.failure_reason ? ` (${capturedPayment.failure_reason})` : ""}. Use “Retry refund”.</p>
       ) : null}
       {order.notes ? <p className="text-sm text-brand-dark/70"><span className="text-brand-muted">Note: </span>{order.notes}</p> : null}
+      {issues.length > 0 && <section aria-label="Vendor fulfilment reports" className="space-y-3">{issues.map((issue) => <div key={issue.id} className="rounded-xl border border-brand-secondary/30 bg-brand-accent/40 p-4 text-sm text-brand-dark"><p className="font-semibold">{vendorNames.get(issue.vendor_id) ?? "Vendor"} · {issue.resolved_at ? "Report closed" : "Unable to fulfil — needs attention"}</p><p className="mt-2 whitespace-pre-wrap">{issue.reason}</p><p className="mt-2">The customer can see this reason in their order and notifications. Review the affected items and contact the customer and vendor. The order has not been automatically cancelled or refunded.</p>{!issue.resolved_at && <ClearFulfilmentIssue id={issue.id} orderId={order.id} />}</div>)}</section>}
 
       <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
         <h2 className="font-heading text-lg text-brand-dark">Items</h2>

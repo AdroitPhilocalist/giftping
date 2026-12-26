@@ -6,7 +6,8 @@ import { ExternalLink, Truck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Input";
 import { toast } from "@/components/ui/Toast";
-import { acceptOrderAction, bookShipmentAction } from "@/lib/vendor/fulfilment-actions";
+import { acceptOrderAction, bookShipmentAction, reportFulfilmentIssueAction } from "@/lib/vendor/fulfilment-actions";
+import { Modal } from "@/components/ui/Modal";
 import { SHIPMENT_STATUS_LABEL } from "@/lib/integrations/shiprocket-status";
 import type { VendorOrder } from "@/lib/db/vendor-portal";
 
@@ -15,15 +16,19 @@ export function OrderFulfilment({
   order,
   defaultWeightGrams,
   courierEnabled,
+  issue,
 }: {
   order: VendorOrder;
   defaultWeightGrams: number;
   courierEnabled: boolean;
+  issue: { reason: string } | null;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [pkg, setPkg] = useState({ weightGrams: String(defaultWeightGrams), lengthCm: "20", breadthCm: "15", heightCm: "10" });
   const [error, setError] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reason, setReason] = useState("");
 
   const shipment = order.shipment;
   const pending = order.items.some((i) => i.fulfilment_status === "pending");
@@ -57,6 +62,7 @@ export function OrderFulfilment({
   }
 
   if (cancelled) return <p className="text-sm text-brand-muted">This order was cancelled.</p>;
+  if (issue) return <div role="status" className="rounded-xl border border-brand-secondary/30 bg-brand-accent/40 p-3 text-sm text-brand-dark"><p className="font-semibold">Unable to fulfil · reported to GiftPing</p><p className="mt-1 whitespace-pre-wrap">{issue.reason}</p><p className="mt-1">GiftPing is reviewing this. Contact the admin if anything changes.</p></div>;
 
   if (shipment?.awb_number) {
     return (
@@ -86,9 +92,21 @@ export function OrderFulfilment({
         <Button size="sm" onClick={accept} disabled={isPending}>
           {isPending ? "Accepting…" : "Accept order"}
         </Button>
+        <Button type="button" size="sm" variant="secondary" className="ml-2" onClick={() => { setError(null); setReportOpen(true); }}>Unable to fulfil</Button>
+        <Modal open={reportOpen} onOpenChange={setReportOpen} title="Unable to fulfil this order?" description="Explain the issue clearly. Your reason will be shared with GiftPing and the customer. This does not cancel or refund the order.">
+          <label htmlFor={`issue-${order.orderId}`} className="block text-sm font-medium text-brand-dark">Reason (at least 20 characters)</label>
+          <textarea id={`issue-${order.orderId}`} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} rows={4} className="mt-2 w-full rounded-xl border border-brand-dark/20 bg-brand-surface p-3 text-sm" placeholder="For example, the item was damaged and a replacement is unavailable." />
+          <p className="mt-1 text-xs text-brand-muted">Please avoid private information. {reason.length}/500</p>
+          {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+          <div className="mt-4 flex gap-2"><Button type="button" disabled={isPending} onClick={() => { setError(null); startTransition(async () => { const result = await reportFulfilmentIssueAction(order.orderId, reason); if (result.error) setError(result.error); else { setReportOpen(false); toast.success("GiftPing and the customer have been notified."); router.refresh(); } }); }}>{isPending ? "Sending…" : "Send report"}</Button><Button type="button" variant="secondary" onClick={() => setReportOpen(false)}>Go back</Button></div>
+        </Modal>
         {error ? <p className="mt-2 text-xs text-red-700">{error}</p> : null}
       </div>
     );
+  }
+
+  if (!order.items.every((item) => item.fulfilment_status === "confirmed")) {
+    return <p className="text-sm text-brand-muted">See order details for each item’s status.</p>;
   }
 
   return (

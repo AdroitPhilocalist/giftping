@@ -78,18 +78,11 @@ function AtriumHero({ animations, themeId }: { animations: HomeAnimations; theme
           <div className="w-full max-w-7xl lg:px-2">
             <div className="max-w-2xl text-left">
               <div className="rise">
-                <p className="gp-hero-eyebrow">{animations.fairyLights || animations.ribbon || animations.centerPop ? "Welcome to" : "Welcome to GiftPing Mall"}</p>
+                <p className="gp-hero-welcome">Welcome to the gifting mall</p>
+                <h1 className="gp-hero-wordmark font-heading">GiftPing</h1>
+                <span className="gp-hero-wordmark-rule" aria-hidden="true" />
                 {animations.fairyLights ? <HeroBrand variant="lights" /> : null}
                 {animations.ribbon ? <HeroBrand variant="ribbon" /> : null}
-                {animations.centerPop ? <HeroBrand variant="center" /> : null}
-                <h1 className="gp-hero-title mt-5 font-heading text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.75rem]">
-                  A World of Gifts.
-                  <br />A World of <span className="gp-hero-gold">Emotions.</span>
-                </h1>
-                <span className="gp-hero-rule" aria-hidden="true" />
-                <p className="gp-hero-lede mt-6 max-w-md text-base leading-relaxed sm:text-lg">
-                  Step into a premium gifting destination where every gift tells a story.
-                </p>
               </div>
               <div className="rise mt-8 flex flex-wrap gap-3" style={{ "--rise-delay": "140ms" } as React.CSSProperties}>
                 <Button size="lg" asChild>

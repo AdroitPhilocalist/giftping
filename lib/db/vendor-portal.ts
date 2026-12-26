@@ -165,7 +165,7 @@ export interface VendorOrder {
 const VENDOR_ORDER_SELECT = `
   id, order_id, product_id, product_name, product_image, variant_label, personalization, quantity, total_price,
   discount_amount, fulfilment_status, created_at,
-  order:orders ( id, order_number, status, placed_at, delivery_address, gift_message, gift_wrap_selected, gift_wrap_style, delivery_speed ),
+  order:orders!inner ( id, order_number, status, placed_at, delivery_address, gift_message, gift_wrap_selected, gift_wrap_style, delivery_speed ),
   financials:order_item_financials ( vendor_payout )
 `;
 
@@ -173,14 +173,14 @@ const VENDOR_ORDER_SELECT = `
  * The vendor's own PAID orders, grouped per order, with their shipment (if any). Read with the vendor's session —
  * RLS (order_visible_to_vendors) is what hides unpaid/abandoned orders, not just this query.
  */
-export async function getVendorOrders(vendorId: string) {
+export async function getVendorOrders(vendorId: string, orderNumber = "") {
   const supabase = await createClient();
-  const { data: rows, error } = await supabase
+  let query = supabase
     .from("order_items")
     .select(VENDOR_ORDER_SELECT)
-    .eq("vendor_id", vendorId)
-    .order("created_at", { ascending: false })
-    .limit(200);
+    .eq("vendor_id", vendorId);
+  if (orderNumber) query = query.ilike("order.order_number", `%${orderNumber}%`);
+  const { data: rows, error } = await query.order("created_at", { ascending: false }).limit(200);
   if (error) throw error;
 
   const orderIds = Array.from(new Set((rows ?? []).map((r) => r.order_id)));
