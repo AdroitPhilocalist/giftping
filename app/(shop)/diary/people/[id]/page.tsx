@@ -4,6 +4,7 @@ import { DiaryDesk } from "@/components/diary/book/DiaryDesk";
 import type { TimelineGift } from "@/components/diary/person/GiftTimeline";
 import { PersonSpread } from "@/components/diary/person/PersonSpread";
 import { requireRole } from "@/lib/auth/session";
+import { requireDiaryAccess } from "@/lib/diary/access";
 import { getDiaryRows } from "@/lib/db/diary";
 import { createClient } from "@/lib/db/server";
 import { getWishlistProductIds } from "@/lib/db/wishlists";
@@ -25,6 +26,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   if (!z.string().uuid().safeParse(id).success) notFound();
 
   const user = await requireRole("customer", "vendor", "admin");
+  await requireDiaryAccess(user.id);
   // rows, the catalogue, the theme and the wishlist don't depend on each other — fetch together.
   const [rows, pool, theme, wished] = await Promise.all([getDiaryRows(user.id), loadCandidatePool(await createClient()), getActiveTheme(), getWishlistProductIds(user.id)]);
   const contact = rows.contacts.find((c) => c.id === id);

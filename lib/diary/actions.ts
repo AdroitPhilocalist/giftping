@@ -5,6 +5,7 @@ import { z } from "zod";
 import { checkRateLimit, diaryRateLimit } from "@/lib/auth/rate-limit";
 import { getRequestIp } from "@/lib/auth/request-ip";
 import { getServerUser } from "@/lib/auth/session";
+import { diaryAccess } from "@/lib/diary/access";
 import { createClient } from "@/lib/db/server";
 import type { Database } from "@/lib/db/types";
 import { removeDiaryPhoto } from "@/lib/storage/diary-photos";
@@ -27,6 +28,8 @@ const idSchema = z.string().uuid();
 async function gate(): Promise<{ userId: string } | { error: string }> {
   const user = await getServerUser();
   if (!user) return { error: "Please sign in." };
+  const access = await diaryAccess(user.id);
+  if (access !== "active") return { error: access === "unavailable" ? "Diary access is temporarily unavailable. Please try again later." : "An active GiftPing membership is required to use your diary." };
   if (!(await checkRateLimit(diaryRateLimit, await getRequestIp())).success) return { error: "You're doing that a little fast — please wait a moment." };
   return { userId: user.id };
 }

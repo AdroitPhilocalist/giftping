@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { DiaryDesk } from "@/components/diary/book/DiaryDesk";
 import { YearSpread } from "@/components/diary/year/YearSpread";
 import { requireRole } from "@/lib/auth/session";
+import { requireDiaryAccess } from "@/lib/diary/access";
 import { getDiaryRows } from "@/lib/db/diary";
 import { summariseYear } from "@/lib/diary/memories";
 import { toMonthData } from "@/lib/diary/page-data";
@@ -12,6 +13,7 @@ export const metadata = { title: "The year at a glance — GiftPing", robots: { 
 
 export default async function DiaryYearPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const user = await requireRole("customer", "vendor", "admin");
+  await requireDiaryAccess(user.id);
   const [rows, theme, params] = await Promise.all([getDiaryRows(user.id), getActiveTheme(), searchParams]);
   if (rows.contacts.length === 0) redirect("/diary"); // an empty diary starts on its front page
   if (params.year === undefined) redirect("/diary?p=year"); // this year is a spread of the diary book itself; other years keep this page

@@ -28,6 +28,12 @@ export function verifyCheckoutSignature(args: {
   return safeEqualHex(hmacHex(args.keySecret, `${args.razorpayOrderId}|${args.razorpayPaymentId}`), args.signature);
 }
 
+/** Subscription checkout uses payment_id|subscription_id, unlike order checkout. */
+export function verifySubscriptionSignature(args: { subscriptionId: string; paymentId: string; signature: string | null | undefined; keySecret: string }): boolean {
+  if (!args.keySecret) return false;
+  return safeEqualHex(hmacHex(args.keySecret, `${args.paymentId}|${args.subscriptionId}`), args.signature);
+}
+
 export function verifyWebhookSignature(args: {
   rawBody: string;
   signature: string | null | undefined;

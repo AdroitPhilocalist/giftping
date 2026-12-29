@@ -111,6 +111,12 @@ async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unkn
 
 export type { ServiceabilityResult } from "./shiprocket-serviceability";
 
+/** Fresh read-only quote for the vendor's packed parcel. No shipment or AWB is created. */
+export async function fetchCourierQuote(args: { pickupPincode: string; deliveryPincode: string; weightKg: number; lengthCm: number; breadthCm: number; heightCm: number; declaredValue: number }): Promise<unknown> {
+  const qs = new URLSearchParams({ pickup_postcode: args.pickupPincode, delivery_postcode: args.deliveryPincode, weight: String(args.weightKg), length: String(args.lengthCm), breadth: String(args.breadthCm), height: String(args.heightCm), declared_value: String(args.declaredValue), cod: "0", is_return: "0" });
+  return call<unknown>(`/courier/serviceability/?${qs}`, { method: "GET" });
+}
+
 export async function fetchServiceability(args: {
   pickupPincode: string;
   deliveryPincode: string;

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/db/admin";
 import { parsePersonalizationOptions } from "@/lib/personalization/engraving";
+import { readPackageDimensions } from "@/lib/commerce/package-dimensions";
 import {
   PRODUCT_VENDOR_CHANGE_ACTION,
   PRODUCT_SNAPSHOT_VERSION,
@@ -53,6 +54,7 @@ interface SnapshotRow {
   sku: string | null;
   stock_quantity: number;
   weight_grams: number | null;
+  dimensions: unknown;
   gst_rate: number;
   hsn_code: string | null;
   tags: string[];
@@ -79,6 +81,7 @@ const PRODUCT_SNAPSHOT_SELECT = `
   sku,
   stock_quantity,
   weight_grams,
+  dimensions,
   gst_rate,
   hsn_code,
   tags,
@@ -150,6 +153,7 @@ function toSnapshot(row: SnapshotRow): ProductSnapshot {
     sku: row.sku ?? "",
     stockQuantity: row.stock_quantity,
     weightGrams: row.weight_grams,
+    packageDimensions: (() => { const d = readPackageDimensions(row.dimensions); return d ? `${d.lengthCm} × ${d.breadthCm} × ${d.heightCm} cm` : ""; })(),
     gstRate: Number(row.gst_rate),
     hsnCode: row.hsn_code ?? "",
     tags: cleanStrings(row.tags),

@@ -7,21 +7,27 @@ import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { CheckoutSteps } from "@/components/shop/CheckoutSteps";
 import { ProductImage } from "@/components/shop/ProductImage";
 import { getServerUser } from "@/lib/auth/session";
-import { loadCheckoutSnapshot, quoteFor } from "@/lib/commerce/checkout";
+import { loadCheckoutSnapshot, quoteFor, type CheckoutDiscountChoice } from "@/lib/commerce/checkout";
+import { memberGameState } from "@/lib/membership/game-server";
+import { giftScoreCoupon } from "@/lib/gifting-score/service";
 import { getReturnWindowDays } from "@/lib/commerce/returns";
 import { getAddresses } from "@/lib/db/addresses";
 import { formatCurrency } from "@/lib/utils/format";
+import { liveDeliveryEnabled } from "@/lib/commerce/live-delivery";
 
 export const metadata = { title: "Checkout — GiftPing" };
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ reward?: string }> }) {
   const user = await getServerUser();
   if (!user) redirect("/sign-in?redirectTo=/checkout"); // proxy.ts normally gets there first
 
-  const [snapshot, addresses, returnDays] = await Promise.all([loadCheckoutSnapshot(user.id), getAddresses(user.id), getReturnWindowDays()]);
+  const [snapshot, addresses, returnDays, params, game] = await Promise.all([loadCheckoutSnapshot(user.id), getAddresses(user.id), getReturnWindowDays(), searchParams, memberGameState(user.id).catch(() => null)]);
   if (!snapshot) redirect("/cart");
 
-  const quote = quoteFor(snapshot, false);
+  const requested = params.reward;
+  const choice: CheckoutDiscountChoice = requested === "coupon" && snapshot.coupon ? "coupon" : requested === "score" && giftScoreCoupon(snapshot.giftPingScore) ? "score" : game?.session?.reward_percent && (requested === "game" || requested === undefined) ? "game" : "standard";
+  const quote = quoteFor(snapshot, false, undefined, choice, game?.session?.reward_percent ?? undefined);
+  const liveDelivery = liveDeliveryEnabled(snapshot.settings.liveCourierCheckout);
   const quoteByKey = new Map(quote.lines.map((l) => [l.key, l]));
 
   const blocked =
@@ -45,9 +51,9 @@ export default async function CheckoutPage() {
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-accent text-brand-secondary-dark"><Store className="h-3.5 w-3.5" aria-hidden="true" /></span>
               {group.vendorName}
             </span>
-            <span className="text-xs text-brand-muted">
+            {!liveDelivery && <span className="text-xs text-brand-muted">
               Delivery: {(quote.deliveryByVendor[vendorId] ?? 0) === 0 ? "Free" : formatCurrency(quote.deliveryByVendor[vendorId])}
-            </span>
+            </span>}
           </div>
           <ul className="divide-y divide-brand-dark/10">
             {group.lines.map((line) => {
@@ -91,6 +97,7 @@ export default async function CheckoutPage() {
         <CheckoutSteps current={1} />
       </div>
       <CheckoutForm
+        liveDeliveryEnabled={liveDelivery}
         addresses={addresses}
         quote={{
           subtotal: quote.subtotal,
@@ -101,10 +108,14 @@ export default async function CheckoutPage() {
           itemCount: snapshot.lines.reduce((n, l) => n + l.quantity, 0),
           couponCode: snapshot.couponCode,
           couponMessage: snapshot.couponLookupError ?? quote.couponError,
-          giftScore: snapshot.giftPingScore.tier && !snapshot.coupon && quote.discount > 0
+          discountChoice: choice,
+          discountLabel: choice === "game" ? "Member game reward" : choice === "score" ? "GiftPing Score reward" : snapshot.coupon ? "Coupon discount" : "GiftPing Score reward",
+          scoreAvailable: Boolean(giftScoreCoupon(snapshot.giftPingScore)),
+          giftScore: snapshot.giftPingScore.tier && (choice === "score" || (choice === "standard" && !snapshot.coupon)) && quote.discount > 0
             ? { score: snapshot.giftPingScore.score, percent: snapshot.giftPingScore.tier.discountPercent, cap: snapshot.giftPingScore.tier.maxDiscountAmount }
             : { score: snapshot.giftPingScore.score, percent: 0, cap: 0 },
         }}
+        game={game ? { session: game.session, settings: game.settings } : null}
         giftWrapCharge={snapshot.settings.giftWrapCharge}
         freeDeliveryThreshold={snapshot.settings.freeDeliveryThreshold}
         expressSurcharge={snapshot.settings.expressSurcharge}

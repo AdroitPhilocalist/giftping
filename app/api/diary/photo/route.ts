@@ -6,6 +6,7 @@ import { checkRateLimit, getClientIp, uploadRateLimit } from "@/lib/auth/rate-li
 import { createClient } from "@/lib/db/server";
 import { ImageValidationError, MAX_UPLOAD_BYTES, processDiaryPhoto } from "@/lib/storage/resize";
 import { removeDiaryPhoto, storeDiaryPhoto } from "@/lib/storage/diary-photos";
+import { diaryAccess } from "@/lib/diary/access";
 
 // A Route Handler (not a Server Action): photos exceed the 1MB Server Action body cap.
 // Whose diary is whoever is signed in — never an id from the request. The person is looked up through the USER's own session, so RLS (owner only, no admin
@@ -15,6 +16,8 @@ const idSchema = z.string().uuid();
 
 async function gate(request: Request) {
   const user = await requireRole("customer", "vendor", "admin");
+  const access = await diaryAccess(user.id);
+  if (access !== "active") return { user, limited: NextResponse.json({ error: access === "unavailable" ? "Diary access is temporarily unavailable." : "An active membership is required to use the diary." }, { status: access === "unavailable" ? 503 : 403 }) };
   const limited = await checkRateLimit(uploadRateLimit, `${user.id}:${getClientIp(request)}`);
   if (!limited.success) return { user, limited: NextResponse.json({ error: "Too many uploads — wait a moment." }, { status: 429 }) };
   return { user, limited: null };

@@ -11,6 +11,7 @@ export const metadata = { title: "My Account — GiftPing" };
 
 const TILES: { href: string; icon: LucideIcon; title: string; text: string }[] = [
   { href: "/account/profile", icon: User, title: "Profile", text: "Your name, contact number, and photo." },
+  { href: "/account/membership", icon: Sparkles, title: "Membership", text: "Your membership and renewal details." },
   { href: "/account/giftping-score", icon: Sparkles, title: "How GiftPing Score works", text: "See exactly what contributes to your score and rewards." },
   { href: "/orders", icon: PackageSearch, title: "My orders", text: "Track parcels, ask for a return, see your history." },
   { href: "/diary", icon: BookHeart, title: "Gifting diary", text: "The people and dates you never want to miss." },

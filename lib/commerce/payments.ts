@@ -366,6 +366,11 @@ export async function processWebhookEvent(event: RazorpayWebhookEvent): Promise<
       // With auto-capture Razorpay still sends this for payments that are already captured, and capturing twice
       // errors — so look at the payment's real state first. Only a genuinely "authorized" payment is captured here.
       if (!payment?.id || !payment.order_id) return "ignored:malformed";
+      // Subscription authorisations can also emit payment.authorized. Never capture an unknown
+      // gateway order through the product-order flow.
+      const knownOrder = await createAdminClient().from("orders").select("id").eq("razorpay_order_id", payment.order_id).maybeSingle();
+      if (knownOrder.error) throw knownOrder.error;
+      if (!knownOrder.data) return "ignored:unknown_order";
       let current = await fetchRazorpayPayment(payment.id);
       if (current.status === "authorized") current = await captureRazorpayPayment(current.id, current.amount);
       if (current.status !== "captured") return `payment_${current.status}`;

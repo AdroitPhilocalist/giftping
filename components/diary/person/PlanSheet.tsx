@@ -198,8 +198,8 @@ function PreviewPlanSheet({ data, personName }: { data: PlanViewData; personName
 
       {!plan ? (
         <div className="mt-4 flex flex-col items-center gap-3 py-3 text-center">
-          <p className="dy-hand max-w-md text-[1.35rem] leading-[1.15]">Nothing planned yet. Sign in to start a plan for {personName} and keep it across the years.</p>
-          <Link href={signInHref} className="dy-btn dy-btn--copper">Sign in to start a plan <span aria-hidden="true">→</span></Link>
+          <p className="dy-hand max-w-md text-[1.35rem] leading-[1.15]">Nothing planned yet. Join to start a plan for {personName} and keep it across the years.</p>
+          <Link href={signInHref} className="dy-btn dy-btn--copper">Join to start a plan <span aria-hidden="true">→</span></Link>
         </div>
       ) : (
         <>
@@ -239,12 +239,12 @@ function PreviewPlanSheet({ data, personName }: { data: PlanViewData; personName
                   </div>
                 </div>
               ) : (
-                <p className="dy-hand text-[1.25rem] leading-[1.15] text-[var(--dy-ink-soft)]">A plan is started — sign in to write your own idea and keep it.</p>
+                <p className="dy-hand text-[1.25rem] leading-[1.15] text-[var(--dy-ink-soft)]">A plan is started — join to write your own idea and keep it.</p>
               )}
               {plan.note ? <p className="dy-hand text-[1.2rem] leading-[1.15]"><span className="dy-cap block">Why this one?</span>{plan.note}</p> : null}
             </div>
             <div className="flex flex-col items-stretch gap-2 md:items-end">
-              <Link href={signInHref} className="dy-btn dy-btn--lg dy-btn--copper">Sign in to keep this plan <span aria-hidden="true">→</span></Link>
+              <Link href={signInHref} className="dy-btn dy-btn--lg dy-btn--copper">Join to keep this plan <span aria-hidden="true">→</span></Link>
               <p className="dy-cap text-left md:text-right">A sample plan — your own dates and gifts stay private.</p>
             </div>
           </div>

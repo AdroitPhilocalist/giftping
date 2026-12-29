@@ -1,4 +1,4 @@
-import { signInHref } from "@/lib/auth/paths";
+const membershipHref = "/membership?diary=members";
 
 /**
  * Where a diary link should point. The real diary and the guest sample share every page component,
@@ -13,10 +13,10 @@ export function diaryPersonHref(id: string, preview = false, eventId?: string) {
 
 export function diaryYearHref(year: number, preview = false) {
   const real = `/diary/year?year=${year}`;
-  return preview ? signInHref(real) : real;
+  return preview ? membershipHref : real;
 }
 
 export function diaryReviewHref(year: number, preview = false) {
   const real = `/diary/review?year=${year}`;
-  return preview ? signInHref(real) : real;
+  return preview ? membershipHref : real;
 }

@@ -198,7 +198,7 @@ export function computeQuote(input: {
   for (const [vendorId, net] of netByVendor) {
     // Express is a paid upgrade on top of whatever Standard would have cost — including free (a free threshold
     // waives the ordinary delivery fee, not the premium for going faster).
-    const base = net >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
+    const base = net > settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
     const express = expressVendorIds.has(vendorId) ? settings.expressSurcharge : 0;
     deliveryByVendor[vendorId] = round2(base + express);
   }

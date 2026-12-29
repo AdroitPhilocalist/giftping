@@ -13,6 +13,7 @@ import { formatCurrency } from "@/lib/utils/format";
 import { getFulfilmentIssues } from "@/lib/db/fulfilment-issues";
 import { createClient } from "@/lib/db/server";
 import { ClearFulfilmentIssue } from "@/components/admin/ClearFulfilmentIssue";
+import { getOrderGameReward } from "@/lib/db/orders";
 
 export const metadata = { title: "Order — GiftPing Admin" };
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
@@ -25,6 +26,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
   const order = await getAdminOrder(id);
   if (!order) notFound();
   const issues = await getFulfilmentIssues([id]);
+  const gameReward = await getOrderGameReward(id);
   const vendorIds = [...new Set(issues.map((issue) => issue.vendor_id))];
   const db = await createClient();
   const vendorResult = vendorIds.length ? await db.from("vendors").select("id,business_name").in("id", vendorIds) : { data: [], error: null };
@@ -107,7 +109,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
           })}
         </ul>
         <dl className="mt-3 space-y-1 border-t border-brand-dark/10 pt-3 text-sm">
-          {[["Subtotal", order.subtotal], ["Discount" + (order.coupon_code ? ` (${order.coupon_code})` : ""), -Number(order.discount_amount)], ["Delivery", order.delivery_charge], [`Gift wrap${wrapStyleLabel(order.gift_wrap_style) ? ` (${wrapStyleLabel(order.gift_wrap_style)})` : ""}`, order.gift_wrap_charge]].map(([l, v]) => Number(v) !== 0 ? (
+          {[["Subtotal", order.subtotal], [gameReward ? `Member game reward (${gameReward}%)` : "Discount" + (order.coupon_code ? ` (${order.coupon_code})` : ""), -Number(order.discount_amount)], ["Delivery", order.delivery_charge], [`Gift wrap${wrapStyleLabel(order.gift_wrap_style) ? ` (${wrapStyleLabel(order.gift_wrap_style)})` : ""}`, order.gift_wrap_charge]].map(([l, v]) => Number(v) !== 0 ? (
             <div key={String(l)} className="flex justify-between"><dt className="text-brand-muted">{l}</dt><dd>{formatCurrency(Number(v))}</dd></div>
           ) : null)}
           <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatCurrency(Number(order.total_amount))}</dd></div>

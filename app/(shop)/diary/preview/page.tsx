@@ -11,7 +11,7 @@ import { getActiveTheme } from "@/lib/theme/active";
 
 export const metadata: Metadata = {
   title: "My Gifting Diary — a sample — GiftPing",
-  description: "Look around a sample of GiftPing's personal gifting diary — people, dates, gift ideas and reminders. Sign in to save your own.",
+  description: "Look around a sample of GiftPing's personal gifting diary — people, dates, gift ideas and reminders. Membership unlocks your own diary.",
   // The sample is a useful door into the product, but it should never be indexed as if it were a
   // customer's diary. The real /diary is protected and never reachable by a crawler anyway.
   robots: { index: false, follow: true },

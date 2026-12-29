@@ -554,6 +554,38 @@ Fill one result per case: **PASS / FAIL / BLOCKED / NOT RUN / N/A**. Use the cas
 
 ## 10. Personal gifting diary and reminders
 
+### Members-only diary — test membership, no payment
+
+**Prerequisites:** On the confirmed test project, apply the membership foundation and diary membership migrations in that order. Run a build containing the membership and diary changes. The account `test-customer@giftping.test` has a simulated test-mode membership with no Razorpay subscription or renewal; use the test credentials in section 0. Do not use a real customer's account for these checks. No Razorpay payment is involved.
+
+1. As the test customer, open `/account/membership` and `/diary`. Confirm the membership is active, no renewal is scheduled, and the existing diary and saved people are available.
+2. Sign in as a separate test customer without membership. Open `/diary` and a saved-person URL. Confirm access redirects to membership information. The sample at `/diary/preview` should remain available and contain only fictional data.
+3. With developer assistance, use a separate dedicated fixture to expire a simulated test membership. Confirm the diary is inaccessible and existing entries remain in the database. Restore an active test period and confirm those entries become available again. Never change a real subscription or delete existing diary data for this test.
+4. Through a controlled dry run, check that inactive members have no due diary reminders and active members' due reminders are included. A dry run does not prove that an email or push was delivered. Verify direct database access through an authenticated non-member cannot read or alter the private diary rows.
+
+These checks do **not** test payment, renewal, cancellation at Razorpay, or WhatsApp. Those require their respective provider setup and separate tests. The paid membership feature remains disabled until its gateway and webhook are ready.
+
+### Members-only WhatsApp diary reminders
+
+**Prerequisites:** Follow [WhatsApp setup and test](../guides/whatsapp-diary-setup.md), using a controlled Meta test account and a phone number owned by the tester. Until the Meta account, templates, webhook, database migration and feature flag are configured, mark actual-message checks **BLOCKED**.
+
+1. As an active test member, open **Account → Notification settings**. Request a code for the tester's WhatsApp number, enter the six-digit code, and verify that reminders remain off until explicitly enabled. Reject incorrect, expired and replayed codes; check the attempt/request limits.
+2. Opt in and confirm the choice persists. Confirm a non-member cannot enable reminders. Opt out, change the number, and expire the membership in a controlled fixture; verify no diary messages are sent in each case. Restore the fixture afterward.
+3. For a due diary date, use the existing reminder schedule and an approved Meta template. Check one test reminder; repeat the job and confirm there is no duplicate. Reply STOP to withdraw consent and check the webhook records the opt-out.
+4. Verify WhatsApp settings do not change email marketing consent. WhatsApp marketing is a future feature and must not send in this version.
+
+Automated and dry-run checks do not prove a message was delivered. Confirm delivery in the Meta test account and on the tester's phone, without using real customer numbers.
+
+### Member checkout games — Robin, Memory Match and Catching Gifts
+
+**Prerequisites:** Apply the member-game migration on the confirmed test project and enable the feature only in the test environment, as described in [member game setup and testing](../guides/member-game-testing.md). Use the simulated member and separate non-member.
+
+1. In Admin → Member games, preview all three games and verify previews award no discount. Change the enabled games, odds, and turn limit; save, reload, and restore the original settings. Enable Catching Gifts only after its database migration is applied.
+2. As the member, add an item to the cart and start a game at checkout. Confirm the applicable odds or the game rules and product-only, non-stacking terms are visible. Reload during and after play; progress, assigned game and reward must not change.
+3. Apply an eligible coupon and, if available, select the GiftPing Score reward. Choose between those and the game reward; confirm totals, GST, delivery and gift-wrap charges update correctly and only one discount applies.
+4. With test-mode payment and controlled test orders, check payment retry, order details, a successful payment and the next order. Confirm the vendor's agreed amount is unchanged, and a failed/abandoned unpaid order cannot be used to reroll.
+5. As a non-member or expired member, confirm the game and its reward are unavailable. A visual-only preview at `/membership/robin-preview` never applies a discount.
+
 ### DIARY-01 · P1 — Person, occasion and privacy
 
 1. Sign in as the customer → `/diary`. Add a fictional person, relationship and interests; open the person’s page and add an occasion with a valid date.

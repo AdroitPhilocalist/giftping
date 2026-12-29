@@ -1,5 +1,6 @@
 import { LegalPage } from "@/components/pages/LegalPage";
 import { getCommerceSettings } from "@/lib/commerce/settings";
+import { liveDeliveryEnabled } from "@/lib/commerce/live-delivery";
 import { getReturnWindowDays } from "@/lib/commerce/returns";
 import { formatCurrency } from "@/lib/utils/format";
 
@@ -22,7 +23,7 @@ export default async function RefundsPage() {
           "Delivery and gift-wrap charges are returned when a whole order is cancelled before it ships. A return after delivery refunds the item itself.",
         ] }] },
         { heading: "Damaged or wrong items", body: ["If something arrives damaged, defective or not as described, request a return within the return window and tell us what went wrong. We review every request and refund the item when it is approved."] },
-        { heading: "Delivery charges", body: [`Delivery is ${formatCurrency(settings.deliveryCharge)} per boutique, and free when that boutique’s items come to ${formatCurrency(settings.freeDeliveryThreshold)} or more. Optional gift wrapping is ${formatCurrency(settings.giftWrapCharge)}.`] },
+        { heading: "Delivery charges", body: [liveDeliveryEnabled(settings.liveCourierCheckout) ? `Delivery is calculated at checkout for each boutique and is free when that boutique’s items total over ${formatCurrency(settings.freeDeliveryThreshold)} after discounts. Optional gift wrapping is ${formatCurrency(settings.giftWrapCharge)}.` : `Delivery is ${formatCurrency(settings.deliveryCharge)} per boutique, and free when that boutique’s items total over ${formatCurrency(settings.freeDeliveryThreshold)} after discounts. Optional gift wrapping is ${formatCurrency(settings.giftWrapCharge)}.`] },
         { heading: "If a payment goes wrong", body: ["If you were charged but your order wasn’t confirmed, or an item sold out while you were paying, the money is returned automatically. If you don’t see it within 7 working days, contact us with your order number."] },
       ]}
     />

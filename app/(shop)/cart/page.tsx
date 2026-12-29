@@ -12,6 +12,7 @@ import { LiveBasket } from "@/components/shop/LiveBasket";
 import { Button } from "@/components/ui/Button";
 import { getCartView, hasUnmergedGuestCart } from "@/lib/commerce/cart";
 import { getCommerceSettings } from "@/lib/commerce/settings";
+import { liveDeliveryEnabled } from "@/lib/commerce/live-delivery";
 import { getReturnWindowDays } from "@/lib/commerce/returns";
 import { formatCurrency } from "@/lib/utils/format";
 
@@ -80,7 +81,7 @@ export default async function CartPage() {
                   ))}
                 </ul>
                 <footer className="space-y-3 border-t border-brand-dark/10 pt-3 text-sm">
-                  <FreeDeliveryNudge subtotal={group.subtotal} threshold={settings.freeDeliveryThreshold} boutique={group.vendorName} />
+                  {liveDeliveryEnabled(settings.liveCourierCheckout) ? <p className="text-xs text-brand-muted">Free delivery when this boutique&apos;s items total over {formatCurrency(settings.freeDeliveryThreshold)} after discounts.</p> : <FreeDeliveryNudge subtotal={group.subtotal} threshold={settings.freeDeliveryThreshold} boutique={group.vendorName} />}
                   <div className="flex justify-between">
                     <span className="text-brand-muted">Subtotal from {group.vendorName}</span>
                     <span className="font-medium text-brand-dark">{formatCurrency(group.subtotal)}</span>

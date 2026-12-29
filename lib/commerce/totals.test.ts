@@ -86,6 +86,11 @@ describe("fixed vendor payout", () => {
 });
 
 describe("computeQuote — plain cart", () => {
+  it("requires the vendor's post-discount subtotal to be strictly above the delivery threshold", () => {
+    const policy = { ...settings, freeDeliveryThreshold: 1999 };
+    expect(computeQuote({ lines: [line({ unitPrice: 1999 })], coupon: null, giftWrap: false, settings: policy }).delivery).toBe(79);
+    expect(computeQuote({ lines: [line({ unitPrice: 1999.01 })], coupon: null, giftWrap: false, settings: policy }).delivery).toBe(0);
+  });
   it("totals, free delivery over the threshold, GST extracted not added", () => {
     const q = computeQuote({ lines: [line({ quantity: 2 })], coupon: null, giftWrap: false, settings });
     expect(q.subtotal).toBe(2000);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { BookHeart, LogOut, Package, User } from "lucide-react";
+import { BookHeart, LogOut, Package, Sparkles, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOutAction } from "@/lib/auth/actions";
 import { pushLogout } from "@/lib/push/client";
@@ -59,6 +59,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           <div className="my-1.5 h-px bg-brand-dark/[0.07]" />
 
           <DropdownMenu.Item asChild><Link href="/account" className={itemClass}><Row icon={User}>My Account</Row></Link></DropdownMenu.Item>
+          <DropdownMenu.Item asChild><Link href="/membership" className={itemClass}><Row icon={Sparkles}>GiftPing Membership</Row></Link></DropdownMenu.Item>
           <DropdownMenu.Item asChild><Link href="/orders" className={itemClass}><Row icon={Package}>My Orders</Row></Link></DropdownMenu.Item>
           <DropdownMenu.Item asChild><Link href="/diary" className={itemClass}><Row icon={BookHeart}>My Diary</Row></Link></DropdownMenu.Item>
 

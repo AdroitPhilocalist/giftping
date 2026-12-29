@@ -156,6 +156,7 @@ export interface VendorOrder {
   giftWrapStyle: string | null;
   /** Only THIS vendor's own speed choice — never the raw delivery_speed blob, which also holds every other vendor's choice on a multi-vendor order. */
   expressRequested: boolean;
+  deliveryPlan?: { speed: "cheapest" | "fastest"; courierRatePaise: number; bufferPaise?: number; etdDays: number; package: { weightGrams: number; lengthCm: number; breadthCm: number; heightCm: number } } | null;
   items: VendorOrderItem[];
   shipment: VendorOrderShipment | null;
   payout: number;
@@ -218,7 +219,8 @@ export async function getVendorOrders(vendorId: string, orderNumber = "") {
       giftMessage: order.gift_message,
       giftWrap: order.gift_wrap_selected,
       giftWrapStyle: order.gift_wrap_style,
-      expressRequested: (order.delivery_speed as Record<string, { speed?: string }> | null)?.[vendorId]?.speed === "express",
+      expressRequested: ["express", "fastest"].includes((order.delivery_speed as Record<string, { speed?: string }> | null)?.[vendorId]?.speed ?? ""),
+      deliveryPlan: (() => { const p = (order.delivery_speed as Record<string, VendorOrder["deliveryPlan"]> | null)?.[vendorId]; return p && (p.speed === "cheapest" || p.speed === "fastest") ? p : null; })(),
       items: [],
       shipment: shipmentByOrder.get(row.order_id) ?? null,
       payout: 0,

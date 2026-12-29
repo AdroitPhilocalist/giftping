@@ -11,6 +11,8 @@ import { suggestGifts } from "@/lib/diary/suggestion-matcher";
 import { formatCurrency } from "@/lib/utils/format";
 import { getReminderDefaults } from "@/lib/diary/reminder-settings-server";
 import { effectiveReminderDays } from "@/lib/diary/reminder-settings";
+import { diaryEntitlementMode } from "@/lib/diary/access";
+import { sendWhatsAppReminder, whatsappConfigured } from "@/lib/whatsapp/meta";
 
 /**
  * The daily diary reminder run (Vercel Cron -> /api/cron/diary-reminders).
@@ -33,6 +35,8 @@ export interface ReminderRunSummary {
   pushSent: number;
   pushNotSubscribed: number;
   pushSkippedOptOut: number;
+  whatsappSent: number;
+  whatsappFailed: number;
   duplicatesSkipped: number;
   errors: number;
 }
@@ -43,14 +47,16 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
   const now = opts.now ?? new Date();
   const admin = createAdminClient();
   const defaults = await getReminderDefaults();
+  const mode = await diaryEntitlementMode();
+  if (!mode) throw new Error("Diary membership mode is not configured or does not match Razorpay");
   const summary: ReminderRunSummary = {
-    eventsScanned: 0, remindersDue: 0, inAppSent: 0, emailSent: 0, emailSkippedNoProvider: 0, emailSkippedOptOut: 0, pushSent: 0, pushNotSubscribed: 0, pushSkippedOptOut: 0, duplicatesSkipped: 0, errors: 0,
+    eventsScanned: 0, remindersDue: 0, inAppSent: 0, emailSent: 0, emailSkippedNoProvider: 0, emailSkippedOptOut: 0, pushSent: 0, pushNotSubscribed: 0, pushSkippedOptOut: 0, whatsappSent: 0, whatsappFailed: 0, duplicatesSkipped: 0, errors: 0,
   };
 
   let pool: CandidatePool | null = null;
   const loadPool = async () => (pool ??= await loadCandidatePool(admin));
 
-  async function claim(eventId: string, userId: string, occurrence: string, daysBefore: number, channel: "in_app" | "email" | "push"): Promise<boolean> {
+  async function claim(eventId: string, userId: string, occurrence: string, daysBefore: number, channel: "in_app" | "email" | "push" | "whatsapp"): Promise<boolean> {
     const { data, error } = await admin
       .from("diary_reminder_log")
       .upsert(
@@ -70,7 +76,7 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
       .select(
         `id, user_id, contact_id, event_type, title, event_date, is_recurring, reminder_days, reminders_enabled,
          contact:diary_contacts!inner ( name, relationship, interests, gift_preferences, budget_max ),
-         owner:users!inner ( email, full_name, timezone, deleted_at, anonymized_at )`,
+         owner:users!inner ( email, full_name, timezone, is_active, deleted_at, anonymized_at )`,
       )
       .eq("is_active", true)
       .eq("reminders_enabled", true)
@@ -81,10 +87,15 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
     summary.eventsScanned += events.length;
 
     // Which of this page's events are due today (in their owner's timezone)?
+    const ids = Array.from(new Set(events.map((event) => event.user_id)));
+    const membershipTime = now.toISOString();
+    const { data: members, error: membershipError } = await admin.from("membership_subscriptions").select("user_id").eq("provider_mode", mode).in("user_id", ids).lte("current_period_start", membershipTime).gt("current_period_end", membershipTime);
+    if (membershipError) throw membershipError;
+    const activeMembers = new Set((members ?? []).map((member) => member.user_id));
     const due = events.flatMap((event) => {
       const owner = Array.isArray(event.owner) ? event.owner[0] : event.owner;
       const contact = Array.isArray(event.contact) ? event.contact[0] : event.contact;
-      if (!owner || !contact || owner.deleted_at || owner.anonymized_at) return [];
+      if (!activeMembers.has(event.user_id) || !owner || !contact || !owner.is_active || owner.deleted_at || owner.anonymized_at) return [];
       const today = localDateIn(owner.timezone, now);
       return dueReminders({ eventDate: event.event_date, isRecurring: event.is_recurring, reminderDays: effectiveReminderDays(defaults, event.reminder_days, event.reminders_enabled), today }).map((d) => ({ event, owner, contact, ...d }));
     });
@@ -126,6 +137,20 @@ export async function runDiaryReminders(opts: { now?: Date; appUrl: string; dryR
         const when = d.daysBefore === 1 ? "tomorrow" : `in ${d.daysBefore} days`;
 
         if (opts.dryRun) continue;
+
+        // WhatsApp is opt-in and independent of the email/push preferences. Recheck membership and consent immediately before sending.
+        if (whatsappConfigured()) {
+          const [{ data: wa, error: waError }, currentMember] = await Promise.all([
+            admin.from("whatsapp_preferences").select("phone,diary_opt_in").eq("user_id", d.event.user_id).maybeSingle(),
+            admin.from("membership_subscriptions").select("id").eq("user_id", d.event.user_id).eq("provider_mode", mode).lte("current_period_start", new Date().toISOString()).gt("current_period_end", new Date().toISOString()).limit(1).maybeSingle(),
+          ]);
+          if (waError || currentMember.error) { summary.whatsappFailed += 1; }
+          else if (wa?.diary_opt_in && currentMember.data && await claim(d.event.id, d.event.user_id, d.occurrence, d.daysBefore, "whatsapp")) {
+            const sent = await sendWhatsAppReminder(wa.phone, label, when);
+            if (sent.ok) summary.whatsappSent += 1;
+            else summary.whatsappFailed += 1; // Keep the claim: an ambiguous failure may already have delivered.
+          }
+        }
 
         // ---- in-app
         if (await claim(d.event.id, d.event.user_id, d.occurrence, d.daysBefore, "in_app")) {

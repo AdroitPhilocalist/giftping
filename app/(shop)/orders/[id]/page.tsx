@@ -22,7 +22,7 @@ import type { BadgeVariant } from "@/components/ui/Badge";
 import { getServerUser } from "@/lib/auth/session";
 import { RETURN_REASONS, returnWindow, type ReturnReason } from "@/lib/commerce/refunds";
 import { getReturnWindowDays } from "@/lib/commerce/returns";
-import { getMyOrder } from "@/lib/db/orders";
+import { getMyOrder, getOrderGameReward } from "@/lib/db/orders";
 import { getReviewedProducts } from "@/lib/db/reviews";
 import { formatCurrency } from "@/lib/utils/format";
 import { getFulfilmentIssues } from "@/lib/db/fulfilment-issues";
@@ -49,7 +49,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!user) notFound(); // proxy.ts redirects signed-out visitors first
 
   // windowDays/theme/reviewedProductIds don't depend on the order itself — fetch alongside it, not after it.
-  const [order, windowDays, theme, reviewedProducts] = await Promise.all([getMyOrder(id, user.id), getReturnWindowDays(), getActiveTheme(), getReviewedProducts(user.id)]);
+  const [order, windowDays, theme, reviewedProducts, gameReward] = await Promise.all([getMyOrder(id, user.id), getReturnWindowDays(), getActiveTheme(), getReviewedProducts(user.id), getOrderGameReward(id, user.id)]);
   if (!order) notFound();
   const issues = await getFulfilmentIssues([id]);
 
@@ -98,7 +98,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               // Once delivered, the journey ends there: hide any stray scans the courier sent after the delivery scan.
               const deliveredAt = shipment?.status === "delivered" ? sorted.find((e) => e.raw_status === "DELIVERED")?.occurred_at : undefined;
               const events = deliveredAt ? sorted.filter((e) => +new Date(e.occurred_at) <= +new Date(deliveredAt)) : sorted;
-              const expressRequested = (order.delivery_speed as Record<string, { speed?: string }> | null)?.[vendorId]?.speed === "express";
+              const expressRequested = ["express", "fastest"].includes((order.delivery_speed as Record<string, { speed?: string }> | null)?.[vendorId]?.speed ?? "");
               return (
                 <div key={vendorId} className="rounded-card border border-brand-dark/10 bg-brand-surface shadow-card p-4 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -249,7 +249,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <dl className="mt-3 space-y-2">
               <SummaryRow label="Subtotal" value={formatCurrency(Number(order.subtotal))} />
               {Number(order.discount_amount) > 0 ? (
-                <SummaryRow label={`Coupon ${order.coupon_code ?? ""}`.trim()} value={`− ${formatCurrency(Number(order.discount_amount))}`} />
+                <SummaryRow label={gameReward ? `Member game reward (${gameReward}%)` : order.coupon_code ? `Coupon ${order.coupon_code}` : "Discount"} value={`− ${formatCurrency(Number(order.discount_amount))}`} />
               ) : null}
               <SummaryRow label="Delivery" value={Number(order.delivery_charge) === 0 ? "Free" : formatCurrency(Number(order.delivery_charge))} />
               {order.gift_wrap_selected ? <SummaryRow label={`Gift wrapping${wrapStyleLabel(order.gift_wrap_style) ? ` · ${wrapStyleLabel(order.gift_wrap_style)}` : ""}`} value={formatCurrency(Number(order.gift_wrap_charge))} /> : null}

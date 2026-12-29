@@ -71,7 +71,7 @@ export default async function VendorOrdersPage({ searchParams }: { searchParams:
                   <VendorOrderDetails order={order} />
                 </div>
 
-                <OrderFulfilment order={order} defaultWeightGrams={defaultWeightGrams(order.weightItems)} courierEnabled={courierEnabled} issue={issue} />
+                <OrderFulfilment order={order} defaultWeightGrams={defaultWeightGrams(order.weightItems)} courierEnabled={courierEnabled} issue={issue} quotePreviewEnabled={process.env.NODE_ENV !== "production" || process.env.SHIPROCKET_QUOTE_PREVIEW_ENABLED === "true"} />
               </li>
           ); })}
         </ul>

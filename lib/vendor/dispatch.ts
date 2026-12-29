@@ -48,7 +48,7 @@ export async function acceptOrder(vendorId: string, orderId: string): Promise<{ 
   return {};
 }
 
-export async function bookShipment(args: { vendorId: string; orderId: string; pkg: PackageInput }): Promise<DispatchResult> {
+export async function bookShipment(args: { vendorId: string; orderId: string; pkg: PackageInput; selectedCourierId?: number; selectedDeliveryDays?: number }): Promise<DispatchResult> {
   if (!isShiprocketConfigured()) return { error: "Courier booking isn't switched on yet." };
   const admin = createAdminClient();
   const { vendorId, orderId, pkg } = args;
@@ -62,8 +62,8 @@ export async function bookShipment(args: { vendorId: string; orderId: string; pk
 
   // Captured at checkout from a real (then-current) serviceability check; it may no longer be bookable by
   // dispatch time, so it's a best-effort preference, never a hard requirement (see assignAwb's own note).
-  const speed = (order.delivery_speed as Record<string, { speed?: string; courierId?: number | null }> | null)?.[vendorId];
-  const preferredCourierId = speed?.speed === "express" ? (speed.courierId ?? null) : null;
+  const speed = (order.delivery_speed as Record<string, { speed?: string; courierId?: number | null; etdDays?: number }> | null)?.[vendorId];
+  const preferredCourierId = args.selectedCourierId ?? (speed?.speed === "express" ? (speed.courierId ?? null) : null);
 
   const { data: items } = await admin
     .from("order_items")
@@ -183,7 +183,8 @@ export async function bookShipment(args: { vendorId: string; orderId: string; pk
     if (preferredCourierId) {
       try {
         ({ awb, courierName } = await assignAwb(shiprocketShipmentId, preferredCourierId));
-      } catch {
+      } catch (error) {
+        if (args.selectedCourierId) throw error;
         ({ awb, courierName } = await assignAwb(shiprocketShipmentId));
         expressDowngraded = true;
       }
@@ -214,7 +215,7 @@ export async function bookShipment(args: { vendorId: string; orderId: string; pk
       category: "order_updates",
       type: "shipment_booked",
       title: "Your gift is packed",
-      message: `${vendor.business_name} has packed your items for order ${order.order_number}${courierName ? ` — ${courierName}, tracking ${awb}` : ""}.`,
+      message: `${vendor.business_name} has packed your items for order ${order.order_number}${courierName ? ` — ${courierName}, tracking ${awb}` : ""}.${args.selectedDeliveryDays && speed?.etdDays && args.selectedDeliveryDays > speed.etdDays ? ` The updated courier estimate is about ${args.selectedDeliveryDays} days after dispatch.` : ""}`,
       linkUrl: `/orders/${order.id}`,
       email: buildShipmentEmail({
         kind: "booked",

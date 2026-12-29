@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/db/admin";
 import type { QuoteSettings } from "@/lib/commerce/totals";
 
-const DEFAULTS = { delivery_charge: 79, free_delivery_threshold: 999, gift_wrap_charge: 49, default_commission_rate: 10, express_delivery_surcharge: 99, payout_hold_days: 7 };
+const DEFAULTS = { delivery_charge: 79, free_delivery_threshold: 1999, delivery_quote_buffer: 5, gift_wrap_charge: 49, default_commission_rate: 10, express_delivery_surcharge: 99, payout_hold_days: 7 };
 
 function num(value: unknown, fallback: number): number {
   const n = typeof value === "number" ? value : Number(value);
@@ -18,13 +18,15 @@ function num(value: unknown, fallback: number): number {
  * must be the same row the payout functions read (`supabase/migrations/20260920150000_vendor_controls_and_payouts.sql`).
  */
 export const getCommerceSettings = cache(async function getCommerceSettings(): Promise<
-  QuoteSettings & { platformCommissionRate: number; payoutHoldDays: number }
+  QuoteSettings & { platformCommissionRate: number; payoutHoldDays: number; deliveryQuoteBuffer: number; liveCourierCheckout: boolean }
 > {
   const { data } = await createAdminClient().from("platform_settings").select("key, value");
   const byKey = new Map((data ?? []).map((r) => [r.key, r.value]));
   return {
     deliveryCharge: num(byKey.get("delivery_charge"), DEFAULTS.delivery_charge),
     freeDeliveryThreshold: num(byKey.get("free_delivery_threshold"), DEFAULTS.free_delivery_threshold),
+    deliveryQuoteBuffer: num(byKey.get("delivery_quote_buffer"), DEFAULTS.delivery_quote_buffer),
+    liveCourierCheckout: typeof byKey.get("live_courier_checkout") === "boolean" ? byKey.get("live_courier_checkout") === true : true,
     giftWrapCharge: num(byKey.get("gift_wrap_charge"), DEFAULTS.gift_wrap_charge),
     expressSurcharge: num(byKey.get("express_delivery_surcharge"), DEFAULTS.express_delivery_surcharge),
     platformCommissionRate: num(byKey.get("default_commission_rate"), DEFAULTS.default_commission_rate),

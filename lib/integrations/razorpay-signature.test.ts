@@ -1,8 +1,16 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { signWebhookBody, verifyCheckoutSignature, verifyWebhookSignature } from "./razorpay-signature";
+import { signWebhookBody, verifyCheckoutSignature, verifySubscriptionSignature, verifyWebhookSignature } from "./razorpay-signature";
 
 const hex = (secret: string, data: string) => createHmac("sha256", secret).update(data).digest("hex");
+
+describe("verifySubscriptionSignature", () => {
+  it("checks the subscription callback in Razorpay's documented field order", () => {
+    const base = { subscriptionId: "sub_ABC", paymentId: "pay_XYZ", keySecret: "s3cret" };
+    expect(verifySubscriptionSignature({ ...base, signature: hex("s3cret", "pay_XYZ|sub_ABC") })).toBe(true);
+    expect(verifySubscriptionSignature({ ...base, signature: hex("s3cret", "sub_ABC|pay_XYZ") })).toBe(false);
+  });
+});
 
 describe("verifyCheckoutSignature", () => {
   const base = { razorpayOrderId: "order_ABC", razorpayPaymentId: "pay_XYZ", keySecret: "s3cret" };

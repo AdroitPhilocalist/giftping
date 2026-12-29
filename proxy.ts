@@ -133,18 +133,11 @@ export async function proxy(request: NextRequest) {
 
   // The diary is the product's signature feature, so a signed-out visitor who asks for it gets the
   // read-only sample book instead of a sign-in wall. Saving anything still needs an account: every
-  // action inside the preview links to sign-in with the REAL diary as its destination.
+  // action inside the preview points to membership for the REAL diary.
   if (!user && (pathname === DIARY_PATH || pathname === `${DIARY_PATH}/`)) {
     const preview = new URL(DIARY_PREVIEW_PATH, request.url);
     request.nextUrl.searchParams.forEach((value, key) => preview.searchParams.set(key, value));
     return redirect(preview);
-  }
-
-  // Signed-in readers should never stay in the sample; the same ?p= spread opens in their own book.
-  if (user && isDiaryPreviewPath(pathname)) {
-    const diary = new URL(DIARY_PATH, request.url);
-    request.nextUrl.searchParams.forEach((value, key) => diary.searchParams.set(key, value));
-    return redirect(diary);
   }
 
   const needsAuth = isProtectedCustomerPath(pathname) || isVendorPath(pathname) || isAdminPath(pathname);

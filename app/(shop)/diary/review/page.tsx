@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { DiaryDesk } from "@/components/diary/book/DiaryDesk";
 import { ReviewSpread, type ReviewPerson } from "@/components/diary/review/ReviewSpread";
 import { requireRole } from "@/lib/auth/session";
+import { requireDiaryAccess } from "@/lib/diary/access";
 import { getDiaryRows } from "@/lib/db/diary";
 import { rememberedStreak, reviewYear } from "@/lib/diary/memories";
 import { localDateIn } from "@/lib/diary/recurrence";
@@ -12,6 +13,7 @@ export const metadata = { title: "Your gifting year — GiftPing", robots: { ind
 
 export default async function DiaryReviewPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const user = await requireRole("customer", "vendor", "admin");
+  await requireDiaryAccess(user.id);
   const [rows, theme, params] = await Promise.all([getDiaryRows(user.id), getActiveTheme(), searchParams]);
   if (rows.contacts.length === 0) redirect("/diary");
   if (params.year === undefined) redirect("/diary?p=gifting"); // this year is a spread of the diary book itself; other years keep this page

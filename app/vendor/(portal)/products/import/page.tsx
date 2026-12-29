@@ -37,7 +37,7 @@ export default async function ImportProductsPage() {
         <h1 className="mt-2 font-heading text-3xl text-brand-dark">Import products from a spreadsheet</h1>
         <p className="mt-1 max-w-2xl text-sm text-brand-muted">
           Add many products at once. Fill in the template (Excel or Google Sheets), save it as CSV and upload it here — we check every row first and only import when everything is fine.
-          Up to {MAX_IMPORT_ROWS} products per file. Photos are added afterwards, one product at a time. After importing, edit each product to provide your GST rate before submitting it for review. Any customer GST rate in an older template is ignored; GiftPing sets it during review.
+          Up to {MAX_IMPORT_ROWS} products per file. Photos are added afterwards, one product at a time. After importing, edit each product to provide your GST rate and packed weight and dimensions before submitting it for review. Any customer GST rate in an older template is ignored; GiftPing sets it during review.
         </p>
       </div>
 

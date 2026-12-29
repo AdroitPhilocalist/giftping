@@ -72,13 +72,13 @@ export type DeliveryNudge =
  */
 export function deliveryNudge(groups: readonly { vendorName: string; subtotal: number }[], threshold: number): DeliveryNudge {
   if (!(threshold > 0) || groups.length === 0) return { kind: "none" };
-  const below = groups.filter((g) => g.subtotal < threshold);
+  const below = groups.filter((g) => g.subtotal <= threshold);
   if (below.length === 0) return { kind: "unlocked" };
   const best = below.reduce((a, b) => (b.subtotal > a.subtotal ? b : a));
   return {
     kind: "progress",
     boutique: best.vendorName,
-    remaining: Math.round((threshold - best.subtotal) * 100) / 100,
+    remaining: Math.round((threshold - best.subtotal + 0.01) * 100) / 100,
     // never show 100% while something is still missing
     pct: Math.min(99, Math.max(0, Math.round((best.subtotal / threshold) * 100))),
   };

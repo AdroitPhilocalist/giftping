@@ -22,8 +22,8 @@ function PreviewHeart({ signInHref, className }: { signInHref: string; className
     <button
       type="button"
       onClick={(event) => { event.preventDefault(); event.stopPropagation(); router.push(signInHref); }}
-      aria-label="Sign in to save to your wishlist"
-      title="Sign in to save to your wishlist"
+      aria-label="Join to save to your wishlist"
+      title="Join to save to your wishlist"
       className={cn("dy-heart-btn", className)}
     >
       <Heart className="h-4 w-4" />

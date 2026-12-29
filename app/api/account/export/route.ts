@@ -35,6 +35,20 @@ export async function POST() {
 
   // Include the applicant's licence disclosure in their own data export.
   const exported = result.data && typeof result.data === "object" && !Array.isArray(result.data) ? result.data as Record<string, unknown> : null;
+  if (exported) {
+    const games = await admin.from("member_game_sessions").select("game,reward_percent,envelope,order_id,closed_at,created_at").eq("user_id", user.id).order("created_at");
+    if (games.error && !["42P01", "PGRST205"].includes(games.error.code)) return NextResponse.json({ error: "We couldn't prepare your member game data." }, { status: 500 });
+    exported.member_game_history = games.data ?? [];
+    const wa = await admin.from("whatsapp_preferences").select("phone,verified_at,diary_opt_in,diary_consent_at").eq("user_id", user.id).maybeSingle();
+    if (wa.error && !["42P01", "PGRST205"].includes(wa.error.code)) return NextResponse.json({ error: "We couldn't prepare your WhatsApp preferences." }, { status: 500 });
+    exported.whatsapp_preferences = wa.data ?? null;
+    const subscriptions = await admin.from("membership_subscriptions").select("id,status,provider_mode,price_paise,currency,current_period_start,current_period_end,cancel_at_period_end,created_at").eq("user_id", user.id).order("created_at");
+    if (subscriptions.error && !["42P01", "PGRST205"].includes(subscriptions.error.code)) return NextResponse.json({ error: "We couldn't prepare your membership data. Please try again." }, { status: 500 });
+    const rows = subscriptions.data ?? [];
+    const payments = rows.length ? await admin.from("membership_payments").select("subscription_id,provider_payment_id,amount_paise,currency,status,period_start,period_end,created_at").in("subscription_id", rows.map((row) => row.id)) : { data: [], error: null };
+    if (payments.error) return NextResponse.json({ error: "We couldn't prepare your membership payment data. Please try again." }, { status: 500 });
+    exported.membership = rows.map((row) => ({ ...row, payments: (payments.data ?? []).filter((payment) => payment.subscription_id === row.id) }));
+  }
   if (exported?.gifting_diary && typeof exported.gifting_diary === "object" && !Array.isArray(exported.gifting_diary)) {
     const { data: events, error: eventError } = await admin.from("diary_events").select("event_type,title,event_date,is_recurring,notes,reminder_days,reminders_enabled,is_active,contact:diary_contacts!inner(name)").eq("user_id", user.id).order("event_date");
     if (eventError) return NextResponse.json({ error: "We couldn't prepare your diary data. Please try again." }, { status: 500 });

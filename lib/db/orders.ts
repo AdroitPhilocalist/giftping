@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/db/server";
+import { gameEnabled } from "@/lib/membership/game-server";
 
 const ORDER_SELECT = `
   id, order_number, status, created_at, placed_at, delivery_address, gift_message, gift_wrap_selected, gift_wrap_style, gift_wrap_charge,
@@ -29,6 +30,14 @@ export async function getMyOrder(orderId: string, userId: string) {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+export async function getOrderGameReward(orderId: string, userId?: string) {
+  if (!gameEnabled()) return null;
+  let query = (await createClient()).from("orders").select("member_game_reward_percent").eq("id", orderId);
+  if (userId) query = query.eq("customer_id", userId);
+  const { data } = await query.maybeSingle();
+  return data?.member_game_reward_percent ?? null;
 }
 
 const ORDER_LIST_SELECT = `

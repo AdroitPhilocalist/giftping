@@ -15,7 +15,7 @@ export function PickButton(props: PickButtonProps) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
     return (
-      <Link href={signInHref} className="dy-link relative z-[2] inline-flex items-center gap-1" aria-label={`Sign in to add this gift to ${props.personName}'s plan`} title={`Sign in to plan a gift for ${props.personName}`}>
+      <Link href={signInHref} className="dy-link relative z-[2] inline-flex items-center gap-1" aria-label={`Join to add this gift to ${props.personName}'s plan`} title={`Join to plan a gift for ${props.personName}`}>
         <Pin className="h-3.5 w-3.5" aria-hidden="true" /> Pick this
       </Link>
     );

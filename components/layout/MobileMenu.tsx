@@ -69,6 +69,7 @@ export function MobileMenu({ signedIn, dashboard }: { signedIn: boolean; dashboa
           </nav>
 
           <div className="mt-4 space-y-2 border-t border-brand-dark/10 pt-4">
+            <Link href="/membership" onClick={() => setOpen(false)} className="block rounded-full border border-brand-secondary/40 px-4 py-3 text-center text-sm font-medium text-brand-dark">GiftPing Membership</Link>
             {dashboard ? (
               <Link href={dashboard.href} onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-brand-secondary px-4 py-3 text-sm font-medium text-brand-on-secondary shadow-card">
                 <LayoutDashboard className="h-4 w-4" /> {dashboard.label}

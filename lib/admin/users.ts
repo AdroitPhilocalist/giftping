@@ -32,6 +32,7 @@ export async function eraseUser(args: { userId: string; actorId: string; byAdmin
   const { data, error } = await admin.rpc("anonymize_user", { p_user_id: args.userId });
   if (error) {
     console.error("anonymize_user failed", error);
+    if (error.message?.includes("MEMBERSHIP_RENEWAL_ACTIVE")) return { ok: false, error: "Cancel the account's membership renewal before deleting the account. Contact GiftPing if cancellation needs help." };
     return { ok: false, error: "Couldn't erase the account. Nothing was changed — please try again." };
   }
   const result = (data as { result: string } | null)?.result ?? "";

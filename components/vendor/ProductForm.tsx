@@ -351,6 +351,17 @@ export function ProductForm({
           </div>
         </div>
         <div className="pt-2"><h3 className="font-medium text-brand-dark">Inventory & product details</h3><p className="mt-1 text-xs leading-relaxed text-brand-muted">GiftPing reviews and sets the GST rate for the customer sale. Provide the HSN code if you know it.</p></div>
+        <div className="rounded-xl border border-brand-primary/15 bg-brand-accent/25 p-4 text-sm leading-relaxed text-brand-dark">
+          <p className="font-semibold">How to measure your shipping parcel</p>
+          <p className="mt-1 text-xs text-brand-dark/75">Enter the measurements for <strong>one product packed and ready for courier pickup</strong>. GiftPing uses these details to estimate delivery options and charges at checkout.</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-brand-dark/75">
+            <li>Pack the product as you normally would for shipping, including its gift box, protective cushioning and outer shipping package.</li>
+            <li>Weigh the complete parcel in grams, including all packaging. For example, 1 kg = 1,000 g.</li>
+            <li>Measure the outside of the sealed parcel in centimetres: length, breadth and height. Include any part that sticks out.</li>
+            <li>Use actual measurements where possible. If the final parcel differs, check and update its measurements before booking pickup.</li>
+          </ol>
+          <p className="mt-2 text-xs text-brand-muted">Example: a sealed parcel weighing 700 g and measuring 30 × 24 × 16 cm. The courier may use package size as well as weight when calculating its charge.</p>
+        </div>
         <div className="grid gap-4 sm:grid-cols-4">
           <div>
             <Label htmlFor="stockQuantity">Stock</Label>
@@ -363,9 +374,15 @@ export function ProductForm({
             <FieldError message={errors.sku?.message} />
           </div>
           <div>
-            <Label htmlFor="weightGrams">Weight (g)</Label>
-            <Input id="weightGrams" type="number" min="0" {...register("weightGrams")} />
+            <Label htmlFor="weightGrams">Packed weight (g)</Label>
+            <Input id="weightGrams" type="number" min="50" max="50000" required {...register("weightGrams")} />
+            <p className="mt-1 text-xs text-brand-muted">Include the packaging used for shipping.</p>
           </div>
+          {([
+            ["packageLengthCm", "Packed length (cm)"],
+            ["packageBreadthCm", "Packed breadth (cm)"],
+            ["packageHeightCm", "Packed height (cm)"],
+          ] as const).map(([field, label]) => <div key={field}><Label htmlFor={field}>{label}</Label><Input id={field} type="number" min="1" max="200" step="0.1" required {...register(field)} /><FieldError message={errors[field]?.message} /></div>)}
           <div>
             <Label htmlFor="hsnCode">HSN code</Label>
             <Input id="hsnCode" {...register("hsnCode")} />

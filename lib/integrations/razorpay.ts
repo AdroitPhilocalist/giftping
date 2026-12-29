@@ -91,6 +91,22 @@ export function createRazorpayOrder(args: { amountPaise: number; receipt: string
   });
 }
 
+export function createMembershipPlan(pricePaise: number) {
+  return call<{ id: string }>("/v1/plans", { method: "POST", body: { period: "yearly", interval: 1, item: { name: "GiftPing Membership", amount: pricePaise, currency: "INR" } } });
+}
+
+export function createMembershipSubscription(planId: string, localId: string) {
+  return call<{ id: string; status: string }>("/v1/subscriptions", { method: "POST", body: { plan_id: planId, total_count: 30, quantity: 1, customer_notify: 1, notes: { giftping_membership_id: localId } } });
+}
+
+export function fetchMembershipSubscription(subscriptionId: string) {
+  return call<{ id: string; status: string; current_end?: number | null }>(`/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { method: "GET" });
+}
+
+export function cancelMembershipSubscription(subscriptionId: string, atCycleEnd: boolean) {
+  return call<{ id: string; status: string; has_scheduled_changes?: boolean }>(`/v1/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, { method: "POST", body: { cancel_at_cycle_end: atCycleEnd ? 1 : 0 } });
+}
+
 export function fetchRazorpayPayment(paymentId: string) {
   return call<RazorpayPayment>(`/v1/payments/${encodeURIComponent(paymentId)}`, { method: "GET" });
 }

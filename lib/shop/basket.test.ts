@@ -58,14 +58,15 @@ describe("deliveryNudge", () => {
     expect(deliveryNudge([{ vendorName: "A", subtotal: 100 }], 0)).toEqual({ kind: "none" });
     expect(deliveryNudge([], 999)).toEqual({ kind: "none" });
   });
-  it("is unlocked when every boutique has reached the threshold (exactly at it counts)", () => {
-    expect(deliveryNudge([{ vendorName: "A", subtotal: 999 }, { vendorName: "B", subtotal: 1500 }], 999)).toEqual({ kind: "unlocked" });
+  it("is unlocked when every boutique is above the threshold", () => {
+    expect(deliveryNudge([{ vendorName: "A", subtotal: 999.01 }, { vendorName: "B", subtotal: 1500 }], 999)).toEqual({ kind: "unlocked" });
+    expect(deliveryNudge([{ vendorName: "A", subtotal: 999 }], 999)).toEqual({ kind: "progress", boutique: "A", remaining: 0.01, pct: 99 });
   });
   it("points at the boutique closest to unlocking it", () => {
-    expect(deliveryNudge([{ vendorName: "A", subtotal: 200 }, { vendorName: "B", subtotal: 700 }, { vendorName: "C", subtotal: 1200 }], 1000)).toEqual({ kind: "progress", boutique: "B", remaining: 300, pct: 70 });
+    expect(deliveryNudge([{ vendorName: "A", subtotal: 200 }, { vendorName: "B", subtotal: 700 }, { vendorName: "C", subtotal: 1200 }], 1000)).toEqual({ kind: "progress", boutique: "B", remaining: 300.01, pct: 70 });
   });
   it("never shows 100% while something is missing, and rounds the money to paise", () => {
-    expect(deliveryNudge([{ vendorName: "A", subtotal: 998.99 }], 999)).toEqual({ kind: "progress", boutique: "A", remaining: 0.01, pct: 99 });
+    expect(deliveryNudge([{ vendorName: "A", subtotal: 998.99 }], 999)).toEqual({ kind: "progress", boutique: "A", remaining: 0.02, pct: 99 });
   });
 });
 

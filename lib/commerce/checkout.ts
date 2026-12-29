@@ -30,6 +30,7 @@ export interface CheckoutLine extends QuoteLineInput {
   personalization: Personalization;
   hsnCode: string | null;
   weightGrams: number | null;
+  dimensions: Json | null;
   /** Non-null when this line can't be bought right now (delisted, out of stock, option removed…). */
   issue: string | null;
 }
@@ -77,7 +78,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
     catalogue
       .from("products")
       .select(
-        `id, name, slug, base_price, sale_price, stock_quantity, status, thumbnail_url, gst_rate, hsn_code, weight_grams,
+        `id, name, slug, base_price, sale_price, stock_quantity, status, thumbnail_url, gst_rate, hsn_code, weight_grams, dimensions,
          category_id, vendor_id, vendor:vendors ( id, business_name, status )`,
       )
       .in("id", productIds),
@@ -152,6 +153,7 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
       vendorUnitPayout: vendorAmount,
       hsnCode: product?.hsn_code ?? null,
       weightGrams: product?.weight_grams ?? null,
+      dimensions: product?.dimensions ?? null,
       variantIds: row.variant_ids,
       variantLabels: chosen.filter((v) => v).map((v) => `${v!.name}: ${v!.value}`),
       personalization: asPersonalization(row.personalization),
@@ -179,20 +181,25 @@ export async function loadCheckoutSnapshot(userId: string): Promise<CheckoutSnap
   };
 }
 
-export function quoteFor(snapshot: CheckoutSnapshot, giftWrap: boolean, expressVendorIds?: ReadonlySet<string>): Quote {
-  const automaticReward = snapshot.coupon ? null : giftScoreCoupon(snapshot.giftPingScore);
+export type CheckoutDiscountChoice = "standard" | "game" | "coupon" | "score";
+
+export function quoteFor(snapshot: CheckoutSnapshot, giftWrap: boolean, expressVendorIds?: ReadonlySet<string>, choice: CheckoutDiscountChoice = "standard", gameReward?: 5 | 10 | 15): Quote {
+  const scoreReward = giftScoreCoupon(snapshot.giftPingScore);
+  const automaticReward = choice === "score" ? scoreReward : choice === "standard" && !snapshot.coupon ? scoreReward : null;
+  const gameCoupon: CouponRule | null = choice === "game" && gameReward ? { id: "member-game", code: "MEMBER_GAME", discountType: "percentage", discountValue: gameReward, minOrderAmount: 0, maxDiscountAmount: null, vendorId: null, categoryId: null } : null;
+  const coupon = choice === "game" ? gameCoupon : choice === "score" ? automaticReward : choice === "coupon" ? snapshot.coupon : snapshot.coupon ?? automaticReward;
   const quote = computeQuote({
     lines: snapshot.lines,
     // A score reward is automatic, platform-funded and deliberately does not stack
     // with an entered code. Customers can still use the code if it gives them a
     // better deal; we keep that choice clear at checkout.
-    coupon: snapshot.coupon ?? automaticReward,
+    coupon,
     giftWrap,
     settings: snapshot.settings,
     expressVendorIds,
   });
   // An automatic reward must never trap a shopper at checkout when it cannot be applied.
-  return automaticReward && quote.couponError
+  return automaticReward && !snapshot.coupon && choice === "standard" && quote.couponError
     ? computeQuote({ lines: snapshot.lines, coupon: null, giftWrap, settings: snapshot.settings, expressVendorIds })
     : quote;
 }
@@ -230,6 +237,9 @@ export async function persistOrder(args: {
   idempotencyKey: string;
   /** Vendor ids that were validated (server-side, against a fresh serviceability check) as genuinely upgraded to Express. */
   expressSelections?: ReadonlyMap<string, ExpressSelection>;
+  liveDeliverySpeed?: Record<string, Json>;
+  memberGame?: { mode: "test" | "live"; gameId: string | null; useGame: boolean };
+  useCoupon?: boolean;
 }): Promise<PlaceOrderOutcome> {
   const { snapshot, quote } = args;
   const expressSelections = args.expressSelections ?? new Map<string, ExpressSelection>();
@@ -241,7 +251,7 @@ export async function persistOrder(args: {
     }),
   );
   // Score discounts are not coupons: only a real stored coupon gets a redemption row.
-  const applied = snapshot.coupon && !quote.couponError ? snapshot.coupon : null;
+  const applied = snapshot.coupon && !quote.couponError && !args.memberGame?.useGame && args.useCoupon !== false ? snapshot.coupon : null;
   const quoteByKey = new Map(quote.lines.map((l) => [l.key, l]));
 
   const items = snapshot.lines.map((line) => {
@@ -283,20 +293,21 @@ export async function persistOrder(args: {
     total_amount: quote.total,
     coupon_id: applied?.id ?? null,
     coupon_code: applied?.code ?? null,
-    delivery_speed: deliverySpeed,
+    delivery_speed: args.liveDeliverySpeed ?? deliverySpeed,
   };
 
-  const { data, error } = await createAdminClient().rpc("place_order", {
-    p_customer_id: args.userId,
-    p_order: order as unknown as Json,
-    p_items: items as unknown as Json,
-  });
+  const admin = createAdminClient();
+  const payload = { p_customer_id: args.userId, p_order: order as unknown as Json, p_items: items as unknown as Json };
+  const { data, error } = args.memberGame
+    ? await admin.rpc("place_order_with_member_game", { ...payload, p_mode: args.memberGame.mode, p_game_id: args.memberGame.gameId, p_use_game: args.memberGame.useGame })
+    : await admin.rpc("place_order", payload);
 
   if (error) {
     const message = error.message ?? "";
     if (message.includes("OUT_OF_STOCK")) return { ok: false, error: "Something in your cart just sold out. Please review your cart." };
     if (message.includes("COUPON_UNAVAILABLE")) return { ok: false, error: "That coupon is no longer available. Remove it and try again." };
     if (message.includes("PRICE_CHANGED")) return { ok: false, error: "A product price changed. Please review your cart and try again." };
+    if (message.includes("GAME_")) return { ok: false, error: "Your member reward changed or is unavailable. Refresh checkout and try again." };
     console.error("place_order failed", error);
     return { ok: false, error: "We couldn't place your order. Please try again." };
   }

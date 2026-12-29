@@ -35,7 +35,7 @@ export function PrivateNotes({ contactId, name, notes }: { contactId: string; na
         <h2 id="notes-h" className="dy-h"><Feather className="dy-h-icon" aria-hidden="true" /> Private notes <Lock className="h-4 w-4 text-[var(--gp-copper)]" aria-label="Only you can see this" /></h2>
         <span className="flex-1" />
         {preview ? (
-          <Link href={signInHref} className="dy-link">Sign in to write your own</Link>
+          <Link href={signInHref} className="dy-link">Join to write your own</Link>
         ) : !editing ? (
           <button type="button" className="dy-link" onClick={() => setEditing(true)}>{saved ? "Edit" : "Write a note"}</button>
         ) : null}

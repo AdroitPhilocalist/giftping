@@ -52,6 +52,7 @@ export interface ProductSnapshot {
   sku: string;
   stockQuantity: number;
   weightGrams: number | null;
+  packageDimensions?: string;
   gstRate: number;
   hsnCode: string;
   tags: string[];
@@ -144,6 +145,7 @@ const SCALAR_FIELDS: ScalarFieldSpec[] = [
   { key: "sku", label: "SKU", format: "text" },
   { key: "stockQuantity", label: "Stock", format: "integer" },
   { key: "weightGrams", label: "Weight", format: "weight" },
+  { key: "packageDimensions", label: "Packed dimensions", format: "text" },
   { key: "gstRate", label: "GST", format: "percent" },
   { key: "hsnCode", label: "HSN code", format: "text" },
   { key: "tags", label: "Search tags", format: "list" },

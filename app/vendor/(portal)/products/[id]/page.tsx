@@ -1,4 +1,5 @@
 import { parsePersonalizationOptions } from "@/lib/personalization/engraving";
+import { readPackageDimensions } from "@/lib/commerce/package-dimensions";
 import { createClient } from "@/lib/db/server";
 import { notFound } from "next/navigation";
 import { availableProductBackgrounds } from "@/lib/storage/product-backgrounds";
@@ -32,6 +33,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const engravingSetup = parsePersonalizationOptions(product.personalization_options);
   const engravingDefaults = engravingSetup ? { enabled: true, ...engravingSetup } : undefined;
   const images = [...product.images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
+  const packageDimensions = readPackageDimensions(product.dimensions);
 
   return (
     <div className="space-y-6">
@@ -70,6 +72,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           sku: product.sku ?? "",
           stockQuantity: product.stock_quantity,
           weightGrams: product.weight_grams ?? undefined,
+          packageLengthCm: packageDimensions?.lengthCm,
+          packageBreadthCm: packageDimensions?.breadthCm,
+          packageHeightCm: packageDimensions?.heightCm,
           gstRate: product.gst_rate,
           hsnCode: product.hsn_code ?? "",
           tags: product.tags.join(", "),

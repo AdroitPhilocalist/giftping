@@ -5,6 +5,10 @@ import { PushControls } from "@/components/shop/PushControls";
 import { NOTIFICATION_CATEGORIES } from "@/lib/account/notification-categories";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
+import { createAdminClient } from "@/lib/db/admin";
+import { diaryAccess } from "@/lib/diary/access";
+import { whatsappConfigured } from "@/lib/whatsapp/meta";
+import { WhatsAppDiarySettings } from "@/components/shop/WhatsAppDiarySettings";
 
 export const metadata = { title: "Notification settings — GiftPing" };
 
@@ -19,6 +23,7 @@ export default async function NotificationSettingsPage() {
     supabase.from("marketing_consent_log").select("action, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const changedLabel = lastChange ? `${lastChange.action === "granted" ? "You turned this on" : "You turned this off"} on ${new Date(lastChange.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.` : null;
+  const [wa, membership] = await Promise.all([createAdminClient().from("whatsapp_preferences").select("phone,diary_opt_in").eq("user_id", user.id).maybeSingle(), diaryAccess(user.id)]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
@@ -26,6 +31,7 @@ export default async function NotificationSettingsPage() {
       <h1 className="account-page-heading mt-2 font-heading text-3xl text-brand-dark">Notification settings</h1>
       <p className="mt-1 text-sm text-brand-muted">Choose which emails you&apos;d like. You&apos;ll always see updates inside GiftPing, and order emails about payments and delivery are important — keep those on.</p>
       <MarketingConsentCard initialOn={me?.marketing_opt_in ?? false} changedLabel={changedLabel} />
+      <WhatsAppDiarySettings initialPhone={wa.data?.phone ?? null} initialEnabled={wa.data?.diary_opt_in ?? false} member={membership === "active"} ready={!wa.error && whatsappConfigured()} />
       <PushControls />
       <ul className="mt-6 divide-y divide-brand-dark/10 rounded-2xl border border-brand-dark/10 bg-brand-surface">
         {NOTIFICATION_CATEGORIES.map((c) => (

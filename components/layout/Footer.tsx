@@ -15,6 +15,7 @@ const columns = [
       { label: "Boutiques", href: "/vendors" },
       { label: "Personal Gifting Diary", href: "/diary" },
       { label: "Corporate Gifting", href: "/corporate-gifting" },
+      { label: "GiftPing Membership", href: "/membership" },
     ],
   },
   {

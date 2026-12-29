@@ -21,6 +21,7 @@ import { getMyReviewForProduct, getProductReviews } from "@/lib/db/reviews";
 import { getServerUser } from "@/lib/auth/session";
 import { getWishlistProductIds } from "@/lib/db/wishlists";
 import { getCommerceSettings } from "@/lib/commerce/settings";
+import { liveDeliveryEnabled } from "@/lib/commerce/live-delivery";
 import { getReturnWindowDays } from "@/lib/commerce/returns";
 import { resolveProductSpecifications } from "@/lib/catalog/product-attributes";
 import { labelForTag } from "@/lib/catalog/tags";
@@ -85,7 +86,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ...(product.category ? [{ name: product.category.name, path: `/categories/${product.category.slug}` }] : []),
     { name: product.name, path: `/products/${product.slug}` },
   ];
-  const productSchema = productJsonLd(product, { deliveryCharge: settings.deliveryCharge, freeDeliveryThreshold: settings.freeDeliveryThreshold, returnWindowDays: returnDays });
+  const productSchema = productJsonLd(product, { deliveryCharge: settings.deliveryCharge, freeDeliveryThreshold: settings.freeDeliveryThreshold, returnWindowDays: returnDays, liveShipping: liveDeliveryEnabled(settings.liveCourierCheckout) });
   const breadcrumbSchema = breadcrumbJsonLd(breadcrumbItems);
 
   const tags = [...product.occasion_tags, ...product.recipient_tags];
@@ -137,7 +138,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <div className="rounded-card border border-brand-dark/10 bg-brand-surface p-6">
         <h3 className="flex items-center gap-2 font-heading text-lg text-brand-dark"><Truck className="h-5 w-5 text-brand-secondary" aria-hidden="true" /> Delivery</h3>
         <ul className="mt-3 space-y-2 text-sm leading-relaxed text-brand-dark/70">
-          <li>Delivery is {formatCurrency(settings.deliveryCharge)} per boutique, and free once that boutique&apos;s items come to {formatCurrency(settings.freeDeliveryThreshold)} or more.</li>
+          <li>{liveDeliveryEnabled(settings.liveCourierCheckout) ? `Delivery is calculated at checkout per boutique and is free when that boutique’s items total over ${formatCurrency(settings.freeDeliveryThreshold)} after discounts.` : `Delivery is ${formatCurrency(settings.deliveryCharge)} per boutique, and free when that boutique’s items total over ${formatCurrency(settings.freeDeliveryThreshold)} after discounts.`}</li>
           <li>Each boutique ships its own items, so an order from more than one may arrive in separate parcels.</li>
           <li>Enter your pincode above to see whether we deliver to you and roughly how long it takes.</li>
         </ul>

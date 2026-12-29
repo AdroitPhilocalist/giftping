@@ -39,6 +39,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      membership_plan_versions: {
+        Row: { provider_mode: string; price_paise: number; provider_plan_id: string; created_at: string }
+        Insert: { provider_mode: string; price_paise: number; provider_plan_id: string; created_at?: string }
+        Update: { provider_mode?: string; price_paise?: number; provider_plan_id?: string; created_at?: string }
+        Relationships: []
+      }
+      membership_subscriptions: {
+        Row: { id: string; user_id: string; provider: string; provider_mode: string; provider_plan_id: string; provider_subscription_id: string | null; price_paise: number; currency: string; status: string; current_period_start: string | null; current_period_end: string | null; cancel_at_period_end: boolean; last_provider_event_at: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; user_id: string; provider?: string; provider_mode: string; provider_plan_id: string; provider_subscription_id?: string | null; price_paise: number; currency?: string; status?: string; current_period_start?: string | null; current_period_end?: string | null; cancel_at_period_end?: boolean; last_provider_event_at?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; user_id?: string; provider?: string; provider_mode?: string; provider_plan_id?: string; provider_subscription_id?: string | null; price_paise?: number; currency?: string; status?: string; current_period_start?: string | null; current_period_end?: string | null; cancel_at_period_end?: boolean; last_provider_event_at?: string | null; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "membership_subscriptions_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "users"; referencedColumns: ["id"] }]
+      }
+      membership_payments: {
+        Row: { id: string; subscription_id: string; provider_payment_id: string; amount_paise: number; currency: string; status: string; period_start: string; period_end: string; created_at: string }
+        Insert: { id?: string; subscription_id: string; provider_payment_id: string; amount_paise: number; currency?: string; status: string; period_start: string; period_end: string; created_at?: string }
+        Update: { id?: string; subscription_id?: string; provider_payment_id?: string; amount_paise?: number; currency?: string; status?: string; period_start?: string; period_end?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "membership_payments_subscription_id_fkey"; columns: ["subscription_id"]; isOneToOne: false; referencedRelation: "membership_subscriptions"; referencedColumns: ["id"] }]
+      }
       vendor_fulfilment_issues: {
         Row: { id: string; order_id: string; vendor_id: string; reason: string; created_at: string; resolved_at: string | null; resolved_by: string | null }
         Insert: { id?: string; order_id: string; vendor_id: string; reason: string; created_at?: string; resolved_at?: string | null; resolved_by?: string | null }
@@ -804,6 +822,24 @@ export type Database = {
           },
         ]
       }
+      member_game_sessions: {
+        Row: { id: string; user_id: string; provider_mode: string; game: string; reward_percent: number; envelope: number; order_id: string | null; closed_at: string | null; created_at: string }
+        Insert: { id?: string; user_id: string; provider_mode: string; game?: string; reward_percent: number; envelope: number; order_id?: string | null; closed_at?: string | null; created_at?: string }
+        Update: { id?: string; user_id?: string; provider_mode?: string; game?: string; reward_percent?: number; envelope?: number; order_id?: string | null; closed_at?: string | null; created_at?: string }
+        Relationships: []
+      }
+      whatsapp_preferences: {
+        Row: { user_id: string; phone: string; verified_at: string; diary_opt_in: boolean; diary_consent_at: string | null; updated_at: string }
+        Insert: { user_id: string; phone: string; verified_at: string; diary_opt_in?: boolean; diary_consent_at?: string | null; updated_at?: string }
+        Update: { user_id?: string; phone?: string; verified_at?: string; diary_opt_in?: boolean; diary_consent_at?: string | null; updated_at?: string }
+        Relationships: []
+      }
+      whatsapp_verification_requests: {
+        Row: { id: string; user_id: string; phone: string; code_digest: string; expires_at: string; attempts: number; consumed_at: string | null; created_at: string }
+        Insert: { id?: string; user_id: string; phone: string; code_digest: string; expires_at: string; attempts?: number; consumed_at?: string | null; created_at?: string }
+        Update: { id?: string; user_id?: string; phone?: string; code_digest?: string; expires_at?: string; attempts?: number; consumed_at?: string | null; created_at?: string }
+        Relationships: []
+      }
       diary_reminder_log: {
         Row: {
           channel: string
@@ -1425,6 +1461,8 @@ export type Database = {
       }
       orders: {
         Row: {
+          member_game_session_id: string | null
+          member_game_reward_percent: number | null
           coupon_code: string | null
           coupon_id: string | null
           created_at: string
@@ -1450,6 +1488,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          member_game_session_id?: string | null
+          member_game_reward_percent?: number | null
           coupon_code?: string | null
           coupon_id?: string | null
           created_at?: string
@@ -1475,6 +1515,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          member_game_session_id?: string | null
+          member_game_reward_percent?: number | null
           coupon_code?: string | null
           coupon_id?: string | null
           created_at?: string
@@ -3093,6 +3135,8 @@ export type Database = {
     Functions: {
       anonymize_user: { Args: { p_user_id: string }; Returns: Json }
       report_vendor_fulfilment_issue: { Args: { p_order_id: string; p_vendor_id: string; p_reason: string }; Returns: string }
+      record_membership_charge: { Args: { p_provider_subscription_id: string; p_provider_plan_id: string; p_provider_payment_id: string; p_amount_paise: number; p_period_start: string; p_period_end: string; p_event_at: string }; Returns: string }
+      record_membership_lifecycle: { Args: { p_provider_subscription_id: string; p_status: string; p_event_at: string }; Returns: string }
       accept_vendor_order_safely: { Args: { p_order_id: string; p_vendor_id: string }; Returns: string }
       moderate_live_product: { Args: { p_product_id: string; p_reason: string; p_hide: boolean }; Returns: undefined }
       approve_fixed_price_product: { Args: { p_product_id: string; p_mrp: number; p_selling: number; p_expected_cost: number; p_customer_gst_rate: number; p_variants: Json }; Returns: undefined }
@@ -3217,6 +3261,17 @@ export type Database = {
           vendor_id: string
         }[]
       }
+      reveal_member_robin: { Args: { p_user_id: string; p_mode: string; p_reward: number; p_envelope: number }; Returns: Json }
+      start_member_catch: { Args: { p_user_id: string; p_mode: string; p_lanes: Json }; Returns: Json }
+      play_member_catch: { Args: { p_user_id: string; p_mode: string; p_round: number; p_lane: number | null }; Returns: Json }
+      start_member_game: { Args: { p_user_id: string; p_mode: string; p_game: string; p_secret: Json; p_limit: number }; Returns: Json }
+      play_member_game: { Args: { p_user_id: string; p_mode: string; p_index: number }; Returns: Json }
+      current_member_game: { Args: { p_user_id: string; p_mode: string }; Returns: Json }
+      place_order_with_member_game: { Args: { p_customer_id: string; p_order: Json; p_items: Json; p_mode: string; p_game_id: string | null; p_use_game: boolean }; Returns: Json }
+      start_whatsapp_verification: { Args: { p_user_id: string; p_phone: string; p_digest: string }; Returns: string }
+      verify_whatsapp_code: { Args: { p_user_id: string; p_digest: string }; Returns: boolean }
+      set_whatsapp_diary_consent: { Args: { p_user_id: string; p_enabled: boolean }; Returns: boolean }
+      withdraw_whatsapp_by_phone: { Args: { p_phone: string }; Returns: number }
       place_order: {
         Args: { p_customer_id: string; p_items: Json; p_order: Json }
         Returns: Json

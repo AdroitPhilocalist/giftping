@@ -16,6 +16,7 @@ import { getFeaturedVendors } from "@/lib/db/vendors";
 import { getCartCount } from "@/lib/commerce/cart";
 import { MiniBasket } from "@/components/layout/MiniBasket";
 import { getUnreadNotificationCount } from "@/lib/db/notifications";
+import { getMembershipSettings, getMembershipStatus } from "@/lib/membership/server";
 
 // The header is dark green (see .gp-header-inner in globals.css), so every icon/link inside it reads in cream, not the usual ink — hover fills with a soft
 // cream wash rather than the usual dark one, and the "current" badge stays copper (the one accent that already reads clearly against forest green).
@@ -23,13 +24,15 @@ const iconButton = "relative rounded-full p-2 text-brand-on-primary/85 transitio
 const badge = "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-semibold ring-2 ring-brand-primary";
 export async function Navbar() {
   const user = await getServerUser();
-  const [wishlistCount, cartCount, unreadCount, categories, vendors, productTypes] = await Promise.all([
+  const [wishlistCount, cartCount, unreadCount, categories, vendors, productTypes, membershipSettings, membershipStatus] = await Promise.all([
     user ? getWishlistProductIds(user.id).then((ids) => ids.size) : 0,
     getCartCount(),
     user ? getUnreadNotificationCount(user.id) : 0,
     getFeaturedCategories(),
     getFeaturedVendors(),
     getActiveProductTypes(),
+    getMembershipSettings(),
+    user ? getMembershipStatus(user.id) : null,
   ]);
   const topLevelProductTypes = productTypes.filter((t) => !t.parent_id).sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
   // Staff have their own dashboards and no shopper diary: the header's diary door would only take them into a customer
@@ -50,6 +53,7 @@ export async function Navbar() {
           <NavLinks categories={categories} vendors={vendors} productTypes={topLevelProductTypes} />
 
           <div className="flex items-center gap-0.5 sm:gap-1">
+            {membershipSettings.visible && (!user || membershipStatus?.kind === "none" || (membershipStatus?.kind === "inactive" && ["cancelled", "completed", "expired", "failed"].includes(membershipStatus.subscription.status))) && <Link href="/membership" className="hidden rounded-full border border-brand-secondary/50 px-3 py-1.5 text-xs font-semibold text-brand-on-primary transition-colors hover:bg-brand-secondary hover:text-brand-on-secondary xl:inline-flex">Explore membership</Link>}
             {staff ? null : <DiaryButton />}
             <Link href="/search" aria-label="Search" className={iconButton}><Search className="h-5 w-5" /></Link>
             {user ? (

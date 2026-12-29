@@ -178,6 +178,9 @@ export async function saveProductAction(
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const input = parsed.data;
+  if (!input.weightGrams || input.weightGrams < 50 || input.weightGrams > 50_000 || !input.packageLengthCm || !input.packageBreadthCm || !input.packageHeightCm) {
+    return { error: "Enter the packed weight (50–50,000 g) and all three packed dimensions before saving." };
+  }
   const privateDetails = Array.isArray(vendor.details) ? vendor.details[0] : vendor.details;
   if (!privateDetails?.gstin && input.vendorGstRate !== null && input.vendorGstRate > 0) {
     return { error: "No GSTIN is on file. Use 0% for your vendor GST rate, or contact GiftPing to update your tax details." };
@@ -193,6 +196,7 @@ export async function saveProductAction(
     sku: input.sku || null,
     stock_quantity: input.stockQuantity,
     weight_grams: input.weightGrams ?? null,
+    dimensions: { lengthCm: input.packageLengthCm, breadthCm: input.packageBreadthCm, heightCm: input.packageHeightCm },
     hsn_code: input.hsnCode || null,
     tags: parseFreeTags(input.tags),
     occasion_tags: input.occasionTags,

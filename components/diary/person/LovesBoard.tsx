@@ -44,7 +44,7 @@ export function LovesBoard({ contactId, name, interests }: { contactId: string; 
       <Paperclip className="absolute -top-3 right-8 z-[3] h-8 w-8 rotate-[14deg] text-[var(--dy-ink-soft)]" strokeWidth={1.5} aria-hidden="true" />
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h2 id="loves-h" className="dy-h"><Lightbulb className="dy-h-icon" aria-hidden="true" /> Things {name} loves <HeartDoodle className="text-[0.62em]" /></h2>
-        {preview ? <Link href={signInHref} className="dy-link text-[1.05rem]">Sign in to edit</Link> : null}
+        {preview ? <Link href={signInHref} className="dy-link text-[1.05rem]">Join to edit</Link> : null}
       </div>
       {items.length === 0 && !adding ? (
         <p className="dy-hand mt-2 text-[1.25rem] leading-[1.15] text-[var(--dy-ink-soft)]">Add a few things {name} loves — that&apos;s what makes the gift ideas good.</p>

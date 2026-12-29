@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/db/admin";
 import { razorpayWebhookSecret } from "@/lib/integrations/razorpay";
 import { verifyWebhookSignature } from "@/lib/integrations/razorpay-signature";
 import { processWebhookEvent, type RazorpayWebhookEvent } from "@/lib/commerce/payments";
+import { processMembershipWebhook } from "@/lib/membership/webhooks";
 
 // Webhooks are the source of truth for payment state, so this must run on every delivery, never be cached.
 export const dynamic = "force-dynamic";
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await processWebhookEvent(event);
+    const result = (await processMembershipWebhook(event)) ?? (await processWebhookEvent(event));
     await admin
       .from("webhook_events")
       .update({ status: "processed", result, error: null, processed_at: new Date().toISOString() })

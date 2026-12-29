@@ -333,7 +333,7 @@ export function ReminderSwitch(props: ReminderSwitchProps) {
   if (!preview) return <ReminderSwitchLive {...props} />;
   const label = props.label ?? "Remind me";
   return (
-    <Link href={signInHref} className="flex items-center gap-2" aria-label={`${label} — sign in to change reminders`} title="Sign in to change reminders">
+    <Link href={signInHref} className="flex items-center gap-2" aria-label={`${label} — join to change reminders`} title="Join to change reminders">
       <Bell className="h-4 w-4 text-[var(--dy-ink-soft)]" aria-hidden="true" />
       <span className="dy-cap whitespace-nowrap">{label}</span>
       <span className="dy-switch inline-block" aria-checked={props.active ? "true" : "false"} aria-hidden="true" />
@@ -375,7 +375,7 @@ function ReminderSwitchLive({ id, active, label = "Remind me" }: ReminderSwitchP
 export function AddPersonButton({ size = "sm" }: { size?: "sm" | "md" }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className={cn("dy-btn", size === "sm" && "dy-btn--sm")} aria-label="Sign in to add a person"><Plus className="h-4 w-4" aria-hidden="true" /> Add a person</Link>;
+    return <Link href={signInHref} className={cn("dy-btn", size === "sm" && "dy-btn--sm")} aria-label="Join to add a person"><Plus className="h-4 w-4" aria-hidden="true" /> Add a person</Link>;
   }
   return <PersonDialog trigger={(open) => <button type="button" onClick={open} className={cn("dy-btn", size === "sm" && "dy-btn--sm")}><Plus className="h-4 w-4" aria-hidden="true" /> Add a person</button>} />;
 }
@@ -383,7 +383,7 @@ export function AddPersonButton({ size = "sm" }: { size?: "sm" | "md" }) {
 export function EditPersonButton({ contact, photoUrl }: { contact: DiaryContactRow; photoUrl?: string | null }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className="dy-link inline-flex items-center gap-1" aria-label={`Sign in to edit ${contact.name}`}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</Link>;
+    return <Link href={signInHref} className="dy-link inline-flex items-center gap-1" aria-label={`Join to edit ${contact.name}`}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</Link>;
   }
   return <PersonDialog contact={contact} photoUrl={photoUrl} trigger={(open) => <button type="button" onClick={open} className="dy-link inline-flex items-center gap-1"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</button>} />;
 }
@@ -391,7 +391,7 @@ export function EditPersonButton({ contact, photoUrl }: { contact: DiaryContactR
 export function AddDateButton({ people, contactId, contactName, label = "Add a date", variant = "green" }: { people?: PersonOption[]; contactId?: string; contactName?: string; label?: string; variant?: "green" | "paper" }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")} aria-label="Sign in to add a date"><Plus className="h-4 w-4" aria-hidden="true" /> {label}</Link>;
+    return <Link href={signInHref} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")} aria-label="Join to add a date"><Plus className="h-4 w-4" aria-hidden="true" /> {label}</Link>;
   }
   return <DateDialog people={people} contactId={contactId} contactName={contactName} trigger={(open) => <button type="button" onClick={open} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")}><Plus className="h-4 w-4" aria-hidden="true" /> {label}</button>} />;
 }
@@ -399,7 +399,7 @@ export function AddDateButton({ people, contactId, contactName, label = "Add a d
 export function LogGiftButton({ contactId, contactName, defaultEventType, label = "Log a gift", variant = "green" }: { contactId: string; contactName: string; defaultEventType?: string; label?: string; variant?: "green" | "paper" }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")} aria-label={`Sign in to log a gift for ${contactName}`}><Plus className="h-4 w-4" aria-hidden="true" /> {label}</Link>;
+    return <Link href={signInHref} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")} aria-label={`Join to log a gift for ${contactName}`}><Plus className="h-4 w-4" aria-hidden="true" /> {label}</Link>;
   }
   return <GiftDialog contactId={contactId} contactName={contactName} defaultEventType={defaultEventType} trigger={(open) => <button type="button" onClick={open} className={cn("dy-btn dy-btn--sm", variant === "paper" && "dy-btn--paper")}><Plus className="h-4 w-4" aria-hidden="true" /> {label}</button>} />;
 }
@@ -416,7 +416,7 @@ export function OpenDiaryButton() {
 export function EditDateButton({ contactId, contactName, event, label }: { contactId: string; contactName: string; event: DiaryEventRow; label: string }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className="dy-cap inline-flex items-center gap-1 hover:text-[var(--gp-copper)]" aria-label={`Sign in to edit ${label}`}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</Link>;
+    return <Link href={signInHref} className="dy-cap inline-flex items-center gap-1 hover:text-[var(--gp-copper)]" aria-label={`Join to edit ${label}`}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</Link>;
   }
   return <DateDialog contactId={contactId} contactName={contactName} event={event} trigger={(open) => <button type="button" onClick={open} className="dy-cap inline-flex items-center gap-1 hover:text-[var(--gp-copper)]" aria-label={`Edit ${label}`}><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit</button>} />;
 }
@@ -425,7 +425,7 @@ export function EditDateButton({ contactId, contactName, event, label }: { conta
 export function AddPhotoButton({ contact }: { contact: DiaryContactRow }) {
   const { preview, signInHref } = useDiaryMode();
   if (preview) {
-    return <Link href={signInHref} className="dy-link inline-flex items-center gap-1" aria-label={`Sign in to add a photo of ${contact.name}`}><Camera className="h-3.5 w-3.5" aria-hidden="true" /> Add a photo</Link>;
+    return <Link href={signInHref} className="dy-link inline-flex items-center gap-1" aria-label={`Join to add a photo of ${contact.name}`}><Camera className="h-3.5 w-3.5" aria-hidden="true" /> Add a photo</Link>;
   }
   return <PersonDialog contact={contact} trigger={(open) => <button type="button" onClick={open} className="dy-link inline-flex items-center gap-1"><Camera className="h-3.5 w-3.5" aria-hidden="true" /> Add a photo</button>} />;
 }

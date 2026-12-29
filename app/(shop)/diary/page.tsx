@@ -1,4 +1,5 @@
 import { DiaryDesk } from "@/components/diary/book/DiaryDesk";
+import { requireDiaryAccess } from "@/lib/diary/access";
 import { FirstRun } from "@/components/diary/FirstRun";
 import { DiaryBook } from "@/components/diary/flip/DiaryBook";
 import { buildHomeSpreads } from "@/components/diary/pages/buildSpreads";
@@ -17,6 +18,7 @@ export const metadata = { title: "My Gifting Diary — GiftPing", robots: { inde
 
 export default async function DiaryPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const [user, params] = await Promise.all([requireRole("customer", "vendor", "admin"), searchParams]);
+  await requireDiaryAccess(user.id);
   const supabase = await createClient();
   // none of these depend on each other — fetch together
   const [rows, pool, theme, wished] = await Promise.all([getDiaryRows(user.id), loadCandidatePool(supabase), getActiveTheme(), getWishlistProductIds(user.id)]);

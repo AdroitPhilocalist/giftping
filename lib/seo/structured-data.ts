@@ -81,6 +81,7 @@ export interface ProductPolicies {
   deliveryCharge: number;
   freeDeliveryThreshold: number;
   returnWindowDays: number;
+  liveShipping?: boolean;
 }
 
 export function productJsonLd(product: ProductForSchema, policies?: ProductPolicies): ProductJsonLd {
@@ -110,8 +111,8 @@ export function productJsonLd(product: ProductForSchema, policies?: ProductPolic
   if (policies) {
     // The product page's delivery charge is a FLAT fee waived at the free-delivery threshold — below it, that flat
     // fee really is "the" shipping rate; at or above it the page already says "Free", which 0 correctly represents too.
-    const net = price >= policies.freeDeliveryThreshold ? 0 : policies.deliveryCharge;
-    json.offers.shippingDetails = {
+    const net = price > policies.freeDeliveryThreshold ? 0 : policies.deliveryCharge;
+    if (!policies.liveShipping) json.offers.shippingDetails = {
       "@type": "OfferShippingDetails",
       shippingRate: { "@type": "MonetaryAmount", value: net.toFixed(2), currency: "INR" },
       shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },

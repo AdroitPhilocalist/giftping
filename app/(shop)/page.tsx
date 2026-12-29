@@ -26,6 +26,8 @@ import { siteImage } from "@/lib/content/imagery";
 import { pageMetadata } from "@/lib/seo/site-seo";
 import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { getHomeAnimations } from "@/lib/home/animation-settings";
+import { getMembershipSettings, getMembershipStatus } from "@/lib/membership/server";
+import { MembershipInvitation } from "@/components/shop/MembershipInvitation";
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("home");
 
@@ -36,13 +38,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   // The cinematic full-screen intro is no longer the default homepage. It remains available as an
   // explicit campaign/demo mode at /?welcome=1; the everyday welcome is the robin inside the hero.
   const welcomeOverlay = params.welcome === "1";
-  const [vendors, trending, wishlistIds, banners, theme, homeAnimationSettings] = await Promise.all([
+  const [vendors, trending, wishlistIds, banners, theme, homeAnimationSettings, membershipSettings, membershipStatus] = await Promise.all([
     getFeaturedVendors(),
     getTrendingProducts(),
     user ? getWishlistProductIds(user.id) : Promise.resolve(new Set<string>()),
     getHomeBanners(user ? (user.role === "vendor" || user.role === "admin" ? user.role : "customer") : "guest"),
     getActiveTheme(),
     getHomeAnimations(),
+    getMembershipSettings(),
+    user ? getMembershipStatus(user.id) : null,
   ]);
   // The welcome's robin follows the active theme when that theme has its own art.
   const welcomeRobin = siteImage("robin-waving", theme.id);
@@ -73,6 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
       <GiftFinderBand />
       <DiscoverCards />
       <RelationshipCards />
+      {membershipSettings.visible && (!user || membershipStatus?.kind === "none" || (membershipStatus?.kind === "inactive" && ["cancelled", "completed", "expired", "failed"].includes(membershipStatus.subscription.status))) && <MembershipInvitation pricePaise={membershipSettings.annualPricePaise} />}
 
       {trending.length > 0 ? (
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

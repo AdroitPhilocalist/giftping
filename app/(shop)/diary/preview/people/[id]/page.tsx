@@ -11,7 +11,7 @@ import { getActiveTheme } from "@/lib/theme/active";
 
 export const metadata: Metadata = {
   title: "A sample person — GiftPing Diary",
-  description: "See how one person's page works in GiftPing's personal gifting diary: dates, gift ideas and notes. Sign in to keep your own.",
+  description: "See how one person's page works in GiftPing's personal gifting diary: dates, gift ideas and notes. Membership unlocks your own diary.",
   robots: { index: false, follow: true },
 };
 

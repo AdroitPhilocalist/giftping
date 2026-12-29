@@ -7,7 +7,7 @@ import {
   ArrowLeftToLine, ArrowRightToLine, ArrowUpRight, BarChart3, Building2,
   BellRing, ChevronDown, CircleDollarSign, Gift, GiftIcon, Image, LayoutDashboard, Mail,
   Menu, PackageSearch, Palette, RotateCcw, Search, Shapes, ShoppingBag,
-  Store, Tag, Tags, Users, X, type LucideIcon,
+  Sparkles, Store, Tag, Tags, Truck, Users, X, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
@@ -19,6 +19,7 @@ const GROUPS: NavGroup[] = [
     { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard, keywords: "dashboard home analytics" },
     { label: "Sales", href: "/admin/sales", icon: BarChart3, keywords: "revenue economics reports margin refunds" },
     { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
+    { label: "Delivery", href: "/admin/delivery", icon: Truck, keywords: "shipping courier shiprocket rates charges" },
     { label: "Returns", href: "/admin/returns", icon: RotateCcw, keywords: "refunds" },
     { label: "Payouts", href: "/admin/settlements", icon: CircleDollarSign, keywords: "settlements payments" },
   ] },
@@ -34,6 +35,8 @@ const GROUPS: NavGroup[] = [
     { label: "Corporate", href: "/admin/corporate-enquiries", icon: Building2, keywords: "enquiries business" },
     { label: "Coupons", href: "/admin/coupons", icon: Tag, keywords: "discounts offers" },
     { label: "GiftPing Score", href: "/admin/gift-score", icon: GiftIcon, keywords: "rewards loyalty" },
+    { label: "Member games", href: "/admin/member-games", icon: Gift, keywords: "games discounts rewards memory robin" },
+    { label: "Membership", href: "/admin/membership", icon: Sparkles, keywords: "annual subscription members renewals" },
     { label: "Campaigns", href: "/admin/campaigns", icon: Mail, keywords: "email marketing" },
   ] },
   { label: "Storefront", items: [
