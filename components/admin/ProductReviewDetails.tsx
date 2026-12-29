@@ -1,4 +1,5 @@
 "use client";
+import { MetricInfo } from "@/components/ui/MetricInfo";
 
 import { Eye, Image as ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -274,7 +275,7 @@ function VariantDiff({ change }: { change: ProductVariantChange }) {
 function VariantSummary({ variant }: { variant: ProductVariantSnapshot }) {
   return (
     <p className="mt-1 text-xs text-brand-muted">
-      Customer price adjustment {formatCurrency(variant.priceAdjustment)} · vendor price adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} · {plural(variant.stockQuantity, "unit")} in stock
+      Customer price adjustment {formatCurrency(variant.priceAdjustment)} <MetricInfo term="Customer price adjustment" /> · vendor price adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} <MetricInfo term="Vendor price adjustment" /> · {plural(variant.stockQuantity, "unit")} in stock
     </p>
   );
 }
@@ -324,7 +325,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {rows.map(([label, value]) => (
           <div key={label} className="grid grid-cols-[110px_1fr] gap-2">
-            <dt className="text-brand-muted">{label}</dt>
+            <dt className="text-brand-muted">{label} <MetricInfo term={label === "Regular price" ? "MRP" : label === "Sale price" ? "Selling price" : label === "Product GST rate" ? "Customer sale GST rate" : label} /></dt>
             <dd className="break-words text-brand-dark/80">{value}</dd>
           </div>
         ))}
@@ -344,7 +345,7 @@ function SnapshotDetails({ snapshot }: { snapshot: ProductSnapshot }) {
                   {variant.name}: {variant.value}
                 </p>
                 <p className="text-xs text-brand-muted">
-                  Customer adjustment {formatCurrency(variant.priceAdjustment)} · vendor adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} · {plural(variant.stockQuantity, "unit")} in stock
+                  Customer adjustment {formatCurrency(variant.priceAdjustment)} <MetricInfo term="Customer price adjustment" /> · vendor adjustment {variant.vendorPriceAdjustment == null ? "not recorded" : formatCurrency(variant.vendorPriceAdjustment)} <MetricInfo term="Vendor price adjustment" /> · {plural(variant.stockQuantity, "unit")} in stock
                 </p>
               </li>
             ))}

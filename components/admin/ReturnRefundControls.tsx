@@ -1,4 +1,5 @@
 "use client";
+import { MetricInfo } from "@/components/ui/MetricInfo";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -125,7 +126,7 @@ export function RefundLineButton({ line, label = "Refund…" }: { line: RefundLi
       >
         <div className="space-y-3">
           <div>
-            <Label htmlFor="refund-amount">Amount to refund (₹)</Label>
+            <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor="refund-amount">Amount to refund (₹)</Label><MetricInfo term="Refund amount" /></div>
             <Input id="refund-amount" inputMode="decimal" value={amount} readOnly={line.fixedPricing} onChange={(e) => setAmount(e.target.value)} />
           </div>
           <div>

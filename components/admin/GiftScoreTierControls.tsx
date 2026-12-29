@@ -1,4 +1,5 @@
 "use client";
+import { MetricInfo } from "@/components/ui/MetricInfo";
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
@@ -18,7 +19,7 @@ export function GiftScoreTierControls({ tiers }: { tiers: Tier[] }) {
     else toast.success("Score reward tier saved.");
   });
   return <div className="overflow-hidden rounded-card border border-brand-dark/10 bg-brand-surface">
-    <div className="grid grid-cols-[1fr_1fr_1fr_auto_auto] gap-3 border-b border-brand-dark/10 bg-brand-accent/35 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-brand-muted"><span>Score from</span><span>Reward</span><span>Reward cap</span><span>Live</span><span /></div>
+    <div className="grid grid-cols-[1fr_1fr_1fr_auto_auto] gap-3 border-b border-brand-dark/10 bg-brand-accent/35 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-brand-muted"><span>Score from</span><span>Reward <MetricInfo term="GiftPing Score reward" /></span><span>Reward cap <MetricInfo term="GiftPing Score reward cap" /></span><span>Live</span><span /></div>
     {rows.map((tier) => <div key={tier.id} className="grid grid-cols-[1fr_1fr_1fr_auto_auto] items-center gap-3 border-b border-brand-dark/10 px-4 py-3 last:border-b-0">
       <Input aria-label="Score threshold" inputMode="numeric" value={tier.minScore} onChange={(e) => change(tier.id, { minScore: Number(e.target.value) })} />
       <Input aria-label="Discount percent" inputMode="decimal" value={tier.discountPercent} onChange={(e) => change(tier.id, { discountPercent: Number(e.target.value) })} />

@@ -1,4 +1,5 @@
 "use client";
+import { MetricInfo } from "@/components/ui/MetricInfo";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -314,7 +315,7 @@ export function ProductForm({
                 <p className="mt-2 text-sm leading-relaxed text-brand-on-primary/80">Set your price to GiftPing and see the GST breakdown as you go.</p>
               </div>
               <div className="min-w-44 rounded-xl border border-brand-on-primary/20 bg-brand-on-primary/10 px-4 py-3">
-                <p className="text-xs text-brand-on-primary/75">Your price to GiftPing · per item</p>
+                <p className="text-xs text-brand-on-primary/75">Your price to GiftPing · per item <MetricInfo term="Vendor price including GST" /></p>
                 <p className="mt-1 font-heading text-2xl tabular-nums" aria-live="polite">{currentGross !== null ? formatCurrency(currentGross) : "—"}</p>
                 <p className="mt-1 text-xs text-brand-on-primary/70">Including your declared GST</p>
               </div>
@@ -327,22 +328,22 @@ export function ProductForm({
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <Label htmlFor="vendorNetPrice">Your price before GST (₹)</Label>
+                <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor="vendorNetPrice">Your price before GST (₹)</Label><MetricInfo term="Vendor price before GST" /></div>
                 <Input id="vendorNetPrice" type="number" step="0.01" min="0" value={netPrice} onChange={(event) => updateNet(event.target.value)} />
               </div>
               <div>
-                <Label htmlFor="vendorGstRate">Your GST rate (%)</Label>
+                <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor="vendorGstRate">Your GST rate (%)</Label><MetricInfo term="Vendor GST rate" /></div>
                 <Input id="vendorGstRate" type="number" step="0.01" min="0" max="100" {...vendorGstField} onChange={(event) => { void vendorGstField.onChange(event); updateVendorGst(event.target.value); }} />
                 <FieldError message={errors.vendorGstRate?.message} />
                 {!hasVendorGstin ? <p className="mt-1 text-xs text-brand-muted">No GSTIN is on file. Use 0%, or contact GiftPing to update your tax details.</p> : null}
               </div>
               <div>
-                <Label htmlFor="vendorGstAmount">GST amount (₹)</Label>
+                <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor="vendorGstAmount">GST amount (₹)</Label><MetricInfo term="Vendor GST amount" /></div>
                 <Input id="vendorGstAmount" className="bg-brand-accent/20" value={tax} readOnly placeholder="Calculated" />
                 <p className="mt-1 text-xs text-brand-muted">Calculated for you</p>
               </div>
               <div>
-                <Label htmlFor="basePrice">Your price including GST (₹)</Label>
+                <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor="basePrice">Your price including GST (₹)</Label><MetricInfo term="Vendor price including GST" /></div>
                 <Input id="basePrice" className="border-brand-primary/40 font-semibold" type="number" step="0.01" min="0" {...grossField} onChange={(event) => { void grossField.onChange(event); updateGross(event.target.value); }} />
                 <FieldError message={errors.basePrice?.message} />
               </div>
@@ -486,7 +487,7 @@ export function ProductForm({
               <FieldError message={errors.variants?.[index]?.value?.message} />
             </div>
             <div>
-              <Label htmlFor={`variants.${index}.priceAdjustment`}>Your price adjustment ±₹</Label>
+              <div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor={`variants.${index}.priceAdjustment`}>Your price adjustment ±₹</Label><MetricInfo term="Vendor price adjustment" /></div>
               <Input id={`variants.${index}.priceAdjustment`} type="number" step="0.01" {...register(`variants.${index}.priceAdjustment`)} />
             </div>
             <div>

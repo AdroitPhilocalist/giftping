@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { CreateSettlementButton } from "@/components/admin/SettlementControls";
 import { VendorIdentity, VendorMark } from "@/components/admin/VendorIdentity";
@@ -49,7 +50,7 @@ const netFor = (r: { payable: number; open_adjustments: number }) => Number(r.pa
         <h1 className="font-heading text-3xl text-brand-dark">Vendor payouts</h1>
         <p className="mt-1 text-sm text-brand-muted">
           A delivered line becomes payable after the {holdDays}-day payout hold and the return window have both ended. An open return keeps that line out of settlements until resolved. Create a settlement, pay it by bank transfer, then record the reference —
-          each line can be settled exactly once. <span className="text-brand-dark/80">Total payable now: <strong>{formatCurrency(totalPayable)}</strong></span>
+          each line can be settled exactly once. <span className="text-brand-dark/80">Total payable now: <strong>{formatCurrency(totalPayable)}</strong> <MetricInfo term="Payable now" /></span>
         </p>
       </div>
 
@@ -65,7 +66,7 @@ const netFor = (r: { payable: number; open_adjustments: number }) => Number(r.pa
             { label: "Estimated remaining", value: incomplete ? null : totals.remaining, hint: "Includes holds and settlements in progress" },
             { label: "Payable now", value: overview.truncated ? null : totalPayable, hint: "Eligible lines after open deductions" },
             { label: "In settlement", value: overview.truncated || settlementData.truncated ? null : totals.inProgress, hint: "Created but not marked paid" },
-          ].map((card) => <div key={card.label} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{card.label}</p><p className="mt-2 font-heading text-2xl text-brand-dark">{card.value === null ? "Unavailable" : formatCurrency(card.value)}</p><p className="mt-1 text-xs text-brand-muted">{card.hint}</p></div>)}
+          ].map((card) => <div key={card.label} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{card.label} <MetricInfo term={card.label} /></p><p className="mt-2 font-heading text-2xl text-brand-dark">{card.value === null ? "Unavailable" : formatCurrency(card.value)}</p><p className="mt-1 text-xs text-brand-muted">{card.hint}</p></div>)}
         </div>
         {totals.overpaid > 0 && !incomplete ? <p className="mt-3 text-sm text-brand-muted">{formatCurrency(totals.overpaid)} has been paid above current net earnings for some vendors, such as after refunds. It is shown separately and does not offset other vendors’ balances.</p> : null}
         <p className="mt-3 text-xs text-brand-muted">Remaining is an estimate across paid orders, including undelivered items. It is not the amount ready to transfer; returns, cancellations and refund adjustments can change it. Payouts are marked paid manually and do not confirm a bank transfer.</p>
@@ -83,11 +84,11 @@ const netFor = (r: { payable: number; open_adjustments: number }) => Number(r.pa
                   <VendorMark url={logoById.get(r.vendor_id)} name={r.business_name} size="sm" />
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 font-medium text-brand-dark">{r.business_name} {r.status === "suspended" ? <Badge variant="gold">suspended</Badge> : null}</p>
-                    <p className="text-xs text-brand-muted">In hold {formatCurrency(Number(r.in_hold))} · paid so far {formatCurrency(Number(r.settled))}{r.open_settlements > 0 ? ` · ${r.open_settlements} awaiting payment` : ""}{Number(r.open_adjustments) < 0 ? ` · ${formatCurrency(-Number(r.open_adjustments))} of refunds to deduct` : ""}</p>
+                    <p className="text-xs text-brand-muted">In hold {formatCurrency(Number(r.in_hold))} <MetricInfo term="Delivered, still on hold" /> · paid so far {formatCurrency(Number(r.settled))} <MetricInfo term="Paid to vendors" />{r.open_settlements > 0 ? ` · ${r.open_settlements} awaiting payment` : ""}{Number(r.open_adjustments) < 0 ? ` · ${formatCurrency(-Number(r.open_adjustments))} of refunds to deduct` : ""}{Number(r.open_adjustments) < 0 ? <MetricInfo term="Open refund deductions" /> : null}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="text-right"><p className="font-heading text-lg text-brand-dark">{formatCurrency(Math.max(0, netFor(r)))}</p><p className="text-xs text-brand-muted">payable · {r.payable_items} {r.payable_items === 1 ? "line" : "lines"}</p></div>
+                  <div className="text-right"><p className="font-heading text-lg text-brand-dark">{formatCurrency(Math.max(0, netFor(r)))}</p><p className="text-xs text-brand-muted">payable <MetricInfo term="Payable now" /> · {r.payable_items} {r.payable_items === 1 ? "line" : "lines"}</p></div>
                   <CreateSettlementButton vendorId={r.vendor_id} name={r.business_name} amountLabel={formatCurrency(Math.max(0, netFor(r)))} disabled={netFor(r) <= 0} />
                 </div>
               </li>
@@ -97,7 +98,7 @@ const netFor = (r: { payable: number; open_adjustments: number }) => Number(r.pa
       </section>
 
       <section aria-labelledby="hist-heading">
-        <h2 id="hist-heading" className="font-heading text-xl text-brand-dark">Settlements</h2>
+        <h2 id="hist-heading" className="font-heading text-xl text-brand-dark">Settlements <MetricInfo term="Settlement amount" /></h2>
         {(settlements ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-muted">None yet.</p> : (
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
             {(settlements ?? []).map((s) => (

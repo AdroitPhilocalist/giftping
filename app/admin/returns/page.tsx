@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { BookReturnPickupButton, DecideReturnButtons, RetryRefundButton } from "@/components/admin/ReturnRefundControls";
 import { VendorIdentity } from "@/components/admin/VendorIdentity";
@@ -31,7 +32,7 @@ export default async function AdminReturnsPage({ searchParams }: { searchParams:
             {unfinished.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
-                  <p className="text-red-900"><Link href={`/admin/orders/${r.order_id}`} className="font-medium underline">{one(r.order)?.order_number}</Link> · {one(r.item)?.product_name} · {formatCurrency(Number(r.amount))} · {r.status}</p>
+                  <p className="text-red-900"><Link href={`/admin/orders/${r.order_id}`} className="font-medium underline">{one(r.order)?.order_number}</Link> · {one(r.item)?.product_name} · {formatCurrency(Number(r.amount))} <MetricInfo term="Refund amount" /> · {r.status}</p>
                   {r.failure_reason ? <p className="text-xs text-red-800">{r.failure_reason}</p> : null}
                 </div>
                 <RetryRefundButton refundId={r.id} />

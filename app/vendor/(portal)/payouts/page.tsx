@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import { Download } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { createAdminClient } from "@/lib/db/admin";
@@ -71,7 +72,7 @@ export default async function VendorPayoutsPage() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["Gross agreed earnings", grossEarnings], ["Earnings reversed by refunds", refundedEarnings], ["Paid so far", paid], ["Payable now", payable], ["In settlement", inPayment], ["Waiting for hold period", inHold], ["On hold for returns", returnHold], ["Open refund deductions", -debits]].map(([label, value]) => (
-          <div key={label as string} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4"><p className="text-xs uppercase tracking-wide text-brand-muted">{label as string}</p><p className="mt-1 font-heading text-2xl text-brand-dark">{formatCurrency(value as number)}</p></div>
+          <div key={label as string} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4"><p className="text-xs uppercase tracking-wide text-brand-muted">{label as string} <MetricInfo term={label as string} /></p><p className="mt-1 font-heading text-2xl text-brand-dark">{formatCurrency(value as number)}</p></div>
         ))}
       </div>
       <p className="text-sm text-brand-muted">Gross agreed earnings are vendor amounts on paid orders before refunds, including orders not yet delivered. They are not customer sale prices. Paid and in-settlement amounts are net settlement totals; refund deductions can affect a later settlement.</p>
@@ -79,12 +80,12 @@ export default async function VendorPayoutsPage() {
       <section>
         <h2 className="font-heading text-xl text-brand-dark">Earnings by order</h2>
         <p className="mt-1 text-sm text-brand-muted">Each line shows your agreed amount, any reversal and its current payout stage. Settlement statements include payment-level adjustments.</p>
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-brand-dark/10 bg-brand-surface"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-brand-light text-xs uppercase tracking-wide text-brand-muted"><tr>{["Order / product", "Units", "Agreed", "Refund reversal", "Net earning", "Payout stage"].map((heading) => <th key={heading} scope="col" className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead><tbody className="divide-y divide-brand-dark/10">{breakdown.map((row) => <tr key={row.id}><td className="px-4 py-3"><span className="block font-medium text-brand-dark">{row.order?.order_number}</span><span className="text-brand-muted">{row.product_name}</span></td><td className="px-4 py-3">{row.quantity}</td><td className="px-4 py-3">{row.financial ? formatCurrency(row.gross) : "—"}</td><td className="px-4 py-3">{row.financial ? formatCurrency(row.refunded) : "—"}</td><td className="px-4 py-3 font-medium">{row.financial ? formatCurrency(row.net) : "—"}</td><td className="px-4 py-3"><Badge>{row.status}</Badge>{row.financial?.settlement_id && <a className="mt-1 block text-xs text-brand-primary underline" href={`/api/settlements/${row.financial.settlement_id}/csv`}>Settlement statement</a>}</td></tr>)}{breakdown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-brand-muted">No earnings yet.</td></tr>}</tbody></table></div>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-brand-dark/10 bg-brand-surface"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-brand-light text-xs uppercase tracking-wide text-brand-muted"><tr>{["Order / product", "Units", "Agreed", "Refund reversal", "Net earning", "Payout stage"].map((heading) => <th key={heading} scope="col" className="px-4 py-3 font-medium">{heading} <MetricInfo term={heading} /></th>)}</tr></thead><tbody className="divide-y divide-brand-dark/10">{breakdown.map((row) => <tr key={row.id}><td className="px-4 py-3"><span className="block font-medium text-brand-dark">{row.order?.order_number}</span><span className="text-brand-muted">{row.product_name}</span></td><td className="px-4 py-3">{row.quantity}</td><td className="px-4 py-3">{row.financial ? formatCurrency(row.gross) : "—"}</td><td className="px-4 py-3">{row.financial ? formatCurrency(row.refunded) : "—"}</td><td className="px-4 py-3 font-medium">{row.financial ? formatCurrency(row.net) : "—"}</td><td className="px-4 py-3"><Badge>{row.status}</Badge>{row.financial?.settlement_id && <a className="mt-1 block text-xs text-brand-primary underline" href={`/api/settlements/${row.financial.settlement_id}/csv`}>Settlement statement</a>}</td></tr>)}{breakdown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-brand-muted">No earnings yet.</td></tr>}</tbody></table></div>
       </section>
 
       {(openDebits ?? []).length > 0 ? (
         <section>
-          <h2 className="font-heading text-xl text-brand-dark">Refund deductions</h2>
+          <h2 className="font-heading text-xl text-brand-dark">Refund deductions <MetricInfo term="Open refund deductions" /></h2>
           <p className="mt-1 text-sm text-brand-muted">Refunds on items that were already paid out. They&apos;re taken off your next payout{dueLines + debits < 0 ? " — right now they exceed what's payable, so they carry forward" : ""}.</p>
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface text-sm">
             {(openDebits ?? []).map((a) => (
@@ -95,7 +96,7 @@ export default async function VendorPayoutsPage() {
       ) : null}
 
       <section>
-        <h2 className="font-heading text-xl text-brand-dark">Settlements</h2>
+        <h2 className="font-heading text-xl text-brand-dark">Settlements <MetricInfo term="Settlement amount" /></h2>
         {(settlements ?? []).length === 0 ? <p className="mt-3 text-sm text-brand-muted">No payouts yet.</p> : (
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface">
             {(settlements ?? []).map((s) => (
@@ -114,7 +115,7 @@ export default async function VendorPayoutsPage() {
 
       {upcoming.length > 0 ? (
         <section>
-          <h2 className="font-heading text-xl text-brand-dark">Coming up</h2>
+          <h2 className="font-heading text-xl text-brand-dark">Coming up <MetricInfo term="Waiting for hold period" /></h2>
           <ul className="mt-3 divide-y divide-brand-dark/10 overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface text-sm">
             {upcoming.slice(0, 15).map((l) => (
               <li key={l.order_item_id} className="flex flex-wrap justify-between gap-2 p-3">

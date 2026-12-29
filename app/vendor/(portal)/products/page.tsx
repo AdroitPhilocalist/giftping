@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { ProductImage } from "@/components/shop/ProductImage";
 import { ProductRowActions } from "@/components/vendor/ProductRowActions";
@@ -51,7 +52,7 @@ export default async function VendorProductsPage() {
                     {product.name}
                   </Link>
                   <p className="text-xs text-brand-muted">
-                    {category?.name ?? "Uncategorised"} · {product.vendor_price ? `Your price ${formatCurrency(product.vendor_price.unit_amount)}` : "Set your price"} ·{" "}
+                    {category?.name ?? "Uncategorised"} · {product.vendor_price ? `Your price ${formatCurrency(product.vendor_price.unit_amount)}` : "Set your price"} <MetricInfo term="Vendor price including GST" /> ·{" "}
                     {product.stock_quantity} in stock
                   </p>
                   {product.status === "inactive" && !product.thumbnail_url ? (

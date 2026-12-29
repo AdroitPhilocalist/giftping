@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { ArrowLeft, Download } from "lucide-react";
 import { ProductImportForm } from "@/components/vendor/ProductImportForm";
@@ -51,7 +52,7 @@ export default async function ImportProductsPage() {
           <dl className="mt-3 space-y-2">
             {COLUMNS.map(([name, kind, help]) => (
               <div key={name} className="grid gap-x-3 sm:grid-cols-[13rem_5rem_1fr]">
-                <dt className="font-mono text-xs text-brand-dark">{name}</dt>
+                <dt className="font-mono text-xs text-brand-dark">{name} <MetricInfo term={name === "price" ? "Vendor price including GST" : name === "variants" ? "Vendor price adjustment" : ""} /></dt>
                 <dd className="text-xs text-brand-muted">{kind}</dd>
                 <dd className="text-brand-dark/70">{help}</dd>
               </div>

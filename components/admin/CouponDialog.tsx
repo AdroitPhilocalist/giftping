@@ -1,4 +1,5 @@
 "use client";
+import { MetricInfo } from "@/components/ui/MetricInfo";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -61,7 +62,7 @@ export function CouponDialog({ initial, vendors, categories }: { initial?: Coupo
   }
 
   const field = (label: string, id: string, node: React.ReactNode, hint?: string) => (
-    <div><Label htmlFor={id}>{label}</Label>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
+    <div><div className="flex flex-wrap items-center gap-1 [&>label]:mb-0"><Label htmlFor={id}>{label}</Label><MetricInfo term={id === "cp-val" ? "Coupon discount" : id === "cp-min" ? "Minimum order" : id === "cp-max" ? "Maximum discount" : ""} /></div>{node}{hint ? <p className="mt-1 text-xs text-brand-muted">{hint}</p> : null}</div>
   );
 
   return (

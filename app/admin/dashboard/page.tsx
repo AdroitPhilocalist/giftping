@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { AlertTriangle, BarChart3, Download, ShieldCheck, Sparkles } from "lucide-react";
 import { VendorMark } from "@/components/admin/VendorIdentity";
@@ -37,8 +38,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   const tile = (label: string, value: string, sub?: string) => (
     <div className="group relative overflow-hidden rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 shadow-card transition-transform duration-300 hover:-translate-y-1">
-      <div className="absolute right-0 top-0 h-14 w-14 rounded-bl-full bg-brand-accent/55" aria-hidden="true" />
-      <p className="text-xs uppercase tracking-wide text-brand-muted">{label}</p>
+      <div className="pointer-events-none absolute right-0 top-0 h-14 w-14 rounded-bl-full bg-brand-accent/55" aria-hidden="true" />
+      <p className="text-xs uppercase tracking-wide text-brand-muted">{label} <MetricInfo term={label} /></p>
       <p className="mt-2 font-heading text-3xl text-brand-dark">{value}</p>
       {sub ? <p className="text-xs text-brand-muted">{sub}</p> : null}
     </div>
@@ -61,7 +62,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           </nav>
         </div>
         <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-brand-on-primary/15 bg-brand-on-primary/10 p-3"><BarChart3 className="h-4 w-4 text-brand-secondary" /><p className="mt-2 text-xl font-semibold">{formatCurrency(stats.gmv)}</p><p className="text-xs text-brand-on-primary/65">GMV · {days} days</p></div>
+          <div className="rounded-xl border border-brand-on-primary/15 bg-brand-on-primary/10 p-3"><BarChart3 className="h-4 w-4 text-brand-secondary" /><p className="mt-2 text-xl font-semibold">{formatCurrency(stats.gmv)}</p><p className="text-xs text-brand-on-primary/65">GMV · {days} days <MetricInfo term="GMV" /></p></div>
           <div className="rounded-xl border border-brand-on-primary/15 bg-brand-on-primary/10 p-3"><ShieldCheck className="h-4 w-4 text-brand-secondary" /><p className="mt-2 text-xl font-semibold">{attention.length}</p><p className="text-xs text-brand-on-primary/65">items to review</p></div>
         </div>
       </section>
@@ -122,7 +123,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       <div className="grid gap-4 md:grid-cols-2">
         {([["Top products", stats.topProducts], ["Top boutiques", stats.topVendors]] as const).map(([title, list]) => (
           <section key={title} className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4">
-            <h2 className="font-heading text-lg text-brand-dark">{title}</h2>
+            <h2 className="font-heading text-lg text-brand-dark">{title} <MetricInfo term="Ranked product sales" /></h2>
             {list.length === 0 ? <p className="mt-2 text-sm text-brand-muted">No sales in this period.</p> : (
               <ol className="mt-2 space-y-1.5 text-sm">
                 {list.map((x, i) => (

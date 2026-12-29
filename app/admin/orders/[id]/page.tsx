@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import { wrapStyleLabel } from "@/lib/commerce/wrap-styles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -88,9 +89,9 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
                   </div>
                 </div>
                 <div className="text-right">
-                  <p>{formatCurrency(Number(i.total_price) - Number(i.discount_amount))}</p>
+                  <p>{formatCurrency(Number(i.total_price) - Number(i.discount_amount))} <MetricInfo term="Order item amount" /></p>
                   {Number(i.refunded_amount) > 0 ? <p className="text-xs text-red-700">refunded {formatCurrency(Number(i.refunded_amount))}</p> : null}
-                  {fin ? <p className="text-xs text-brand-muted">{fin.pricing_model === "fixed" ? "margin" : `commission (${Number(fin.commission_rate)}%)`} {formatCurrency(Number(fin.commission_amount) - Number(fin.refunded_commission))} · vendor {formatCurrency(Number(fin.vendor_payout) - Number(fin.refunded_payout))}</p> : null}
+                  {fin ? <p className="text-xs text-brand-muted">{fin.pricing_model === "fixed" ? "margin" : `commission (${Number(fin.commission_rate)}%)`} {formatCurrency(Number(fin.commission_amount) - Number(fin.refunded_commission))} <MetricInfo term="Platform margin / commission" /> · vendor {formatCurrency(Number(fin.vendor_payout) - Number(fin.refunded_payout))} <MetricInfo term="Net earning" /></p> : null}
                   {paidOrder && i.fulfilment_status === "delivered" && fin ? (
                     <div className="mt-1 flex justify-end">
                       <RefundLineButton
@@ -110,11 +111,11 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
         </ul>
         <dl className="mt-3 space-y-1 border-t border-brand-dark/10 pt-3 text-sm">
           {[["Subtotal", order.subtotal], [gameReward ? `Member game reward (${gameReward}%)` : "Discount" + (order.coupon_code ? ` (${order.coupon_code})` : ""), -Number(order.discount_amount)], ["Delivery", order.delivery_charge], [`Gift wrap${wrapStyleLabel(order.gift_wrap_style) ? ` (${wrapStyleLabel(order.gift_wrap_style)})` : ""}`, order.gift_wrap_charge]].map(([l, v]) => Number(v) !== 0 ? (
-            <div key={String(l)} className="flex justify-between"><dt className="text-brand-muted">{l}</dt><dd>{formatCurrency(Number(v))}</dd></div>
+            <div key={String(l)} className="flex justify-between"><dt className="text-brand-muted">{l} <MetricInfo term={String(l).startsWith("Discount") || String(l).startsWith("Member game") ? "Discount" : String(l).startsWith("Gift wrap") ? "Gift wrap" : String(l)} /></dt><dd>{formatCurrency(Number(v))}</dd></div>
           ) : null)}
-          <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatCurrency(Number(order.total_amount))}</dd></div>
-          <div className="flex justify-between text-brand-muted"><dt>Includes GST</dt><dd>{formatCurrency(Number(order.gst_amount))}</dd></div>
-          <div className="flex justify-between text-brand-muted"><dt>Platform margin / commission</dt><dd>{formatCurrency(commission)}</dd></div>
+          <div className="flex justify-between font-medium"><dt>Total <MetricInfo term="Total" /></dt><dd>{formatCurrency(Number(order.total_amount))}</dd></div>
+          <div className="flex justify-between text-brand-muted"><dt>Includes GST <MetricInfo term="Includes GST" /></dt><dd>{formatCurrency(Number(order.gst_amount))}</dd></div>
+          <div className="flex justify-between text-brand-muted"><dt>Platform margin / commission <MetricInfo term="Platform margin / commission" /></dt><dd>{formatCurrency(commission)}</dd></div>
         </dl>
       </section>
 
@@ -128,7 +129,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
           {order.gift_message ? <p className="mt-2 italic text-brand-dark/70">Card: “{order.gift_message}”</p> : null}
         </section>
         <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 text-sm">
-          <h2 className="font-heading text-lg text-brand-dark">Payments</h2>
+          <h2 className="font-heading text-lg text-brand-dark">Payments <MetricInfo term="Payment amount" /></h2>
           {order.payments.length === 0 ? <p className="mt-2 text-brand-muted">No payment attempt.</p> : (
             <ul className="mt-2 space-y-2">
               {order.payments.map((p) => (
@@ -147,7 +148,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
         <section className="rounded-2xl border border-brand-dark/10 bg-brand-surface p-4 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-heading text-lg text-brand-dark">Returns &amp; refunds</h2>
-            {totalRefunded > 0 ? <p className="text-brand-muted">Refunded so far: <strong className="text-brand-dark">{formatCurrency(totalRefunded)}</strong></p> : null}
+            {totalRefunded > 0 ? <p className="text-brand-muted">Refunded so far: <strong className="text-brand-dark">{formatCurrency(totalRefunded)}</strong> <MetricInfo term="Refund amount" /></p> : null}
           </div>
           {order.return_requests.length > 0 ? (
             <ul className="mt-3 space-y-3">

@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import { Badge } from "@/components/ui/Badge";
 import { VendorReturnDetails } from "@/components/vendor/VendorReturnDetails";
 import { RETURN_REASONS, type ReturnReason } from "@/lib/commerce/refunds";
@@ -83,7 +84,7 @@ export default async function VendorReturnsPage() {
             {(refunds ?? []).map((r) => (
               <li key={r.id} className="flex flex-wrap justify-between gap-2 p-3">
                 <span>{one(r.order)?.order_number} · {one(r.item)?.product_name}</span>
-                <span className="text-brand-dark/70">{formatCurrency(Number(r.amount))} refunded · {r.reason}</span>
+                <span className="text-brand-dark/70">{formatCurrency(Number(r.amount))} refunded <MetricInfo term="Refunded to customer" /> · {r.reason}</span>
               </li>
             ))}
           </ul>

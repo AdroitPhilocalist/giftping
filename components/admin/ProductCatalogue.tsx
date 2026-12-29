@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import Link from "next/link";
 import { AlertCircle, ArrowDownUp, ArrowRight, Boxes, CheckCircle2, ClipboardList, Download, Package, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { ProductImage } from "@/components/shop/ProductImage";
@@ -75,8 +76,8 @@ export function ProductCatalogue({ filters, data }: { filters: ProductFilters; d
                 <th scope="col" className="hidden px-3 py-3 @[1050px]:table-cell">Category</th>
                 <th scope="col" className="px-3 py-3">Status</th>
                 <th scope="col" className="px-3 py-3">Stock</th>
-                <th scope="col" className="px-3 py-3">Customer price</th>
-                <th scope="col" className="px-3 py-3">Vendor price</th>
+                <th scope="col" className="px-3 py-3">Customer price <MetricInfo term="Customer price" /></th>
+                <th scope="col" className="px-3 py-3">Vendor price <MetricInfo term="Vendor price" /></th>
                 <th scope="col" className="hidden px-3 py-3 @[1050px]:table-cell">Sold</th>
                 <th scope="col" className="w-[66px] px-3 py-3"><span className="sr-only">Details</span></th>
               </tr>
@@ -104,7 +105,7 @@ export function ProductCatalogue({ filters, data }: { filters: ProductFilters; d
           const href = `/admin/products/${p.id}?${new URLSearchParams({ back })}`;
           return <li key={p.id} className="px-4 py-4">
             <div className="flex items-center gap-3"><ProductImage src={p.thumbnail_url} alt="" className="h-14 w-14 shrink-0 rounded-xl border border-brand-dark/10" sizes="56px" /><div className="min-w-0 flex-1"><Link href={href} className="font-medium text-brand-dark hover:text-brand-primary">{p.name}</Link><p className="mt-1 text-xs text-brand-muted">Vendor: {vendor?.business_name ?? "Unknown vendor"}</p></div><Link href={href} aria-label={`View ${p.name}`} className="text-xs font-semibold text-brand-primary">View →</Link></div>
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-brand-accent/15 p-3 text-sm sm:grid-cols-4"><div><dt className="text-xs text-brand-muted">Status</dt><dd className="mt-1"><Badge variant={p.status === "active" ? "primary" : p.status === "pending" ? "gold" : "neutral"}>{displayStatus[p.status] ?? p.status}</Badge></dd></div><div><dt className="text-xs text-brand-muted">Stock</dt><dd className="mt-1 tabular-nums">{p.stock_quantity}{p.stock_quantity <= 10 ? <span className="text-xs text-brand-muted"> · {p.stock_quantity === 0 ? "Out of stock" : "Low stock"}</span> : null}</dd></div><div><dt className="text-xs text-brand-muted">Customer price</dt><dd className="mt-1 tabular-nums">{p.base_price > 0 ? formatCurrency(Number(price)) : "Not priced"}</dd></div><div><dt className="text-xs text-brand-muted">Vendor price</dt><dd className="mt-1 tabular-nums">{cost ? formatCurrency(Number(cost.unit_amount)) : "—"}</dd></div></dl>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-brand-accent/15 p-3 text-sm sm:grid-cols-4"><div><dt className="text-xs text-brand-muted">Status</dt><dd className="mt-1"><Badge variant={p.status === "active" ? "primary" : p.status === "pending" ? "gold" : "neutral"}>{displayStatus[p.status] ?? p.status}</Badge></dd></div><div><dt className="text-xs text-brand-muted">Stock</dt><dd className="mt-1 tabular-nums">{p.stock_quantity}{p.stock_quantity <= 10 ? <span className="text-xs text-brand-muted"> · {p.stock_quantity === 0 ? "Out of stock" : "Low stock"}</span> : null}</dd></div><div><dt className="text-xs text-brand-muted">Customer price <MetricInfo term="Customer price" /></dt><dd className="mt-1 tabular-nums">{p.base_price > 0 ? formatCurrency(Number(price)) : "Not priced"}</dd></div><div><dt className="text-xs text-brand-muted">Vendor price <MetricInfo term="Vendor price" /></dt><dd className="mt-1 tabular-nums">{cost ? formatCurrency(Number(cost.unit_amount)) : "—"}</dd></div></dl>
           </li>;
         })}</ul>
       </>}

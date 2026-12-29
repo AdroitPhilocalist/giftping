@@ -12,14 +12,16 @@ export interface ModalProps {
   description?: string;
   children: ReactNode;
   className?: string;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
-export function Modal({ open, onOpenChange, title, description, children, className }: ModalProps) {
+export function Modal({ open, onOpenChange, title, description, children, className, onCloseAutoFocus }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-brand-dark/40 backdrop-blur-sm" />
         <Dialog.Content
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
             "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-brand-light p-6 shadow-xl focus:outline-none",
             className,
@@ -34,7 +36,7 @@ export function Modal({ open, onOpenChange, title, description, children, classN
                 </Dialog.Description>
               ) : null}
             </div>
-            <Dialog.Close className="rounded-full p-1 text-brand-muted hover:bg-brand-dark/5 hover:text-brand-dark">
+            <Dialog.Close aria-label="Close dialog" className="rounded-full p-1 text-brand-muted hover:bg-brand-dark/5 hover:text-brand-dark">
               <X className="h-5 w-5" />
             </Dialog.Close>
           </div>

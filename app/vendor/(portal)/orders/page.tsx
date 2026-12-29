@@ -1,3 +1,4 @@
+import { MetricInfo } from "@/components/ui/MetricInfo";
 import { Zap } from "lucide-react";
 import { OrderFulfilment } from "@/components/vendor/OrderFulfilment";
 import { VendorOrderDetails } from "@/components/vendor/VendorOrderDetails";
@@ -55,7 +56,7 @@ export default async function VendorOrdersPage({ searchParams }: { searchParams:
                     {order.placedAt ? <p className="text-xs text-brand-muted">{new Date(order.placedAt).toLocaleString("en-IN")}</p> : null}
                   </div>
                   <div className="text-right text-sm">
-                    <p className="text-brand-muted">Your earnings</p>
+                    <p className="text-brand-muted">Your earnings <MetricInfo term="Your earnings" /></p>
                     <p className="font-medium text-brand-dark">{formatCurrency(order.payout)}</p>
                   </div>
                 </div>
