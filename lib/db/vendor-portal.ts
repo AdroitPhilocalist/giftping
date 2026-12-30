@@ -156,7 +156,7 @@ export interface VendorOrder {
   giftWrapStyle: string | null;
   /** Only THIS vendor's own speed choice — never the raw delivery_speed blob, which also holds every other vendor's choice on a multi-vendor order. */
   expressRequested: boolean;
-  deliveryPlan?: { speed: "cheapest" | "fastest"; courierRatePaise: number; bufferPaise?: number; etdDays: number; package: { weightGrams: number; lengthCm: number; breadthCm: number; heightCm: number } } | null;
+  deliveryPlan?: { speed: "cheapest" | "fastest"; courierRatePaise: number; bufferPaise?: number; etdDays: number; source?: "demo_backfill"; package: { weightGrams: number; lengthCm: number; breadthCm: number; heightCm: number } } | null;
   items: VendorOrderItem[];
   shipment: VendorOrderShipment | null;
   payout: number;

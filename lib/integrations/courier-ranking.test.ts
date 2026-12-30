@@ -24,10 +24,15 @@ describe("courier quote selection", () => {
     expect(eligibleCouriers(options, { maxRatePaise: 10000, maxDeliveryDays: 2 }).map((c) => c.courierId)).toEqual([4, 1]);
     expect(eligibleCouriers(options, { maxRatePaise: -1, maxDeliveryDays: 2 })).toEqual([]);
   });
-  it("uses the ₹5 buffer and falls back to the next cheapest when none meets the original estimate", () => {
+  it("offers all qualifying couriers in the order of the customer's selected priority", () => {
+    const options = response([quote(1, 102, 1, 4), quote(2, 95, 2, 3), quote(3, 106, 1, 5), quote(4, 90, 3, 5)]);
+    expect(dispatchOptions(options, {speed:"cheapest",courierRatePaise:10000,bufferPaise:500,etdDays:2}).options.map(c=>c.courierId)).toEqual([2,1]);
+    expect(dispatchOptions(options, {speed:"fastest",courierRatePaise:10000,bufferPaise:500,etdDays:2}).options.map(c=>c.courierId)).toEqual([1,2]);
+  });
+  it("uses the ₹5 buffer and offers no courier when none meets both limits", () => {
     const options = response([quote(1, 105, 2, 4), quote(2, 110, 1, 5)]);
     expect(dispatchOptions(options, { speed: "fastest", courierRatePaise: 10000, etdDays: 2 })).toMatchObject({ fallback: false, options: [{ courierId: 1 }] });
-    expect(dispatchOptions(options, { speed: "fastest", courierRatePaise: 9000, etdDays: 1 })).toMatchObject({ fallback: true, options: [{ courierId: 1 }] });
-    expect(dispatchOptions(options, { speed: "fastest", courierRatePaise: 10000, bufferPaise: 1000, etdDays: 2 })).toMatchObject({ fallback: false, options: [{ courierId: 2 }] });
+    expect(dispatchOptions(options, { speed: "fastest", courierRatePaise: 9000, etdDays: 1 })).toMatchObject({ fallback: false, options: [] });
+    expect(dispatchOptions(options, { speed: "fastest", courierRatePaise: 10000, bufferPaise: 1000, etdDays: 2 }).options.map((c) => c.courierId)).toEqual([2, 1]);
   });
 });

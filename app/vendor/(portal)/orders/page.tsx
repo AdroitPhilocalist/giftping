@@ -61,10 +61,12 @@ export default async function VendorOrdersPage({ searchParams }: { searchParams:
                   </div>
                 </div>
 
-                {order.expressRequested ? (
+                {order.deliveryPlan ? (
                   <p className="flex items-center gap-1.5 rounded-xl bg-brand-secondary/15 px-3 py-2 text-xs font-semibold text-brand-secondary-dark">
-                    <Zap className="h-3.5 w-3.5" /> Customer paid for Express delivery — please accept and dispatch promptly.
+                    <Zap className="h-3.5 w-3.5" /> {order.deliveryPlan.source === "demo_backfill" ? "Demo delivery plan" : "Customer selected"}: {order.deliveryPlan.speed === "fastest" ? "Fastest" : "Lowest cost"} · about {order.deliveryPlan.etdDays} days after dispatch.
                   </p>
+                ) : order.expressRequested ? (
+                  <p className="flex items-center gap-1.5 rounded-xl bg-brand-secondary/15 px-3 py-2 text-xs font-semibold text-brand-secondary-dark"><Zap className="h-3.5 w-3.5" /> Customer selected Express delivery — please accept and dispatch promptly.</p>
                 ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-dark/10 bg-brand-light/50 px-3 py-2.5">

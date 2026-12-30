@@ -53,17 +53,13 @@ export function eligibleCouriers(response: unknown, promise: { maxRatePaise: num
     .sort((a, b) => a.ratePaise - b.ratePaise || a.deliveryDays - b.deliveryDays || ratingOrder(a, b));
 }
 
-/** Prefer choices within the checkout buffer and delivery time; otherwise expose the next cheapest quote. */
+/** Show only couriers within both the saved shipping budget and promised estimate. */
 export function dispatchOptions(response: unknown, plan: { speed: "cheapest" | "fastest"; courierRatePaise: number; etdDays: number; bufferPaise?: number }): { options: RankedCourier[]; fallback: boolean } {
   if (!Number.isSafeInteger(plan.courierRatePaise) || plan.courierRatePaise < 0 || !Number.isFinite(plan.etdDays) || plan.etdDays <= 0) return { options: [], fallback: false };
-  const all = parseCourierQuotes(response);
   const buffer = Number.isSafeInteger(plan.bufferPaise) && (plan.bufferPaise ?? -1) >= 0 ? plan.bufferPaise! : 500;
-  const within = all.filter((c) => c.ratePaise <= plan.courierRatePaise + buffer && c.deliveryDays <= plan.etdDays);
-  if (within.length) {
-    const best = plan.speed === "cheapest" ? Math.min(...within.map((c) => c.ratePaise)) : Math.min(...within.map((c) => c.deliveryDays));
-    return { options: within.filter((c) => plan.speed === "cheapest" ? c.ratePaise === best : c.deliveryDays === best).sort((a, b) => a.ratePaise - b.ratePaise || a.deliveryDays - b.deliveryDays || ratingOrder(a, b)), fallback: false };
-  }
-  if (!all.length) return { options: [], fallback: false };
-  const best = Math.min(...all.map((c) => c.ratePaise));
-  return { options: all.filter((c) => c.ratePaise === best).sort((a, b) => a.deliveryDays - b.deliveryDays || ratingOrder(a, b)), fallback: true };
+  const options = parseCourierQuotes(response).filter((c) => c.ratePaise <= plan.courierRatePaise + buffer && c.deliveryDays <= plan.etdDays);
+  options.sort((a, b) => plan.speed === "fastest"
+    ? a.deliveryDays - b.deliveryDays || a.ratePaise - b.ratePaise || ratingOrder(a, b)
+    : a.ratePaise - b.ratePaise || a.deliveryDays - b.deliveryDays || ratingOrder(a, b));
+  return { options, fallback: false };
 }
